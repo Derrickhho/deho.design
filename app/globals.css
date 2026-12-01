@@ -141,9 +141,9 @@ body {
 }
 
 /* Text selection. Light mode uses a pale blue; dark mode keeps the deeper blue.
-   :where() keeps every theme rule as weak as a bare ::selection. Linecove hides
-   the square native highlight with a more specific rule and paints the rounded
-   one; a stronger rule here would paint the square highlight over it. */
+   :where() keeps every theme rule as weak as a bare ::selection, so each one
+   wins by coming later. Inside its containers, linecove hides the native
+   highlight with !important and paints a rounded one in the same colors. */
 ::selection {
   background-color: #ADD6FF;
   color: #202020;

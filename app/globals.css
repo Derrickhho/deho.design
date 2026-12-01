@@ -140,7 +140,10 @@ body {
   background-color: var(--finder-background);
 }
 
-/* Text selection. Light mode uses a pale blue; dark mode keeps the deeper blue. */
+/* Text selection. Light mode uses a pale blue; dark mode keeps the deeper blue.
+   :where() keeps every theme rule as weak as a bare ::selection. Linecove hides
+   the square native highlight with a more specific rule and paints the rounded
+   one; a stronger rule here would paint the square highlight over it. */
 ::selection {
   background-color: #ADD6FF;
   color: #202020;
@@ -152,33 +155,33 @@ body {
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) ::selection {
+  :where(:root:not([data-theme="light"])) ::selection {
     background-color: #007acc;
     color: #ffffff;
   }
 
-  :root:not([data-theme="light"]) ::-moz-selection {
+  :where(:root:not([data-theme="light"])) ::-moz-selection {
     background-color: #007acc;
     color: #ffffff;
   }
 }
 
-html[data-theme="dark"] ::selection {
+:where(html[data-theme="dark"]) ::selection {
   background-color: #007acc;
   color: #ffffff;
 }
 
-html[data-theme="light"] ::selection {
+:where(html[data-theme="light"]) ::selection {
   background-color: #ADD6FF;
   color: #202020;
 }
 
-html[data-theme="dark"] ::-moz-selection {
+:where(html[data-theme="dark"]) ::-moz-selection {
   background-color: #007acc;
   color: #ffffff;
 }
 
-html[data-theme="light"] ::-moz-selection {
+:where(html[data-theme="light"]) ::-moz-selection {
   background-color: #ADD6FF;
   color: #202020;
 }

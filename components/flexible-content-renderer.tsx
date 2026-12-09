@@ -91,11 +91,13 @@ function thumbnailImages(block: { images?: string[]; imageLeft?: string; image?:
   return listed.filter((src): src is string => Boolean(src) && src !== "/placeholder.jpg")
 }
 
-function PhotoGallery({ images }: { images: string[] }) {
+function PhotoGallery({ images, enterStep }: { images: string[]; enterStep?: number }) {
   const { theme } = useTheme()
   const rowRef = useRef<HTMLDivElement>(null)
   const [ratios, setRatios] = useState<number[]>(() => images.map((src) => photoTrait(src).ratio))
   const [fade, setFade] = useState({ left: false, right: false })
+  const enterClassName = enterMotionClass(enterStep)
+  const motion = enterClassName ? ` ${enterClassName}` : ""
 
   const updateFade = () => {
     const el = rowRef.current
@@ -129,7 +131,7 @@ function PhotoGallery({ images }: { images: string[] }) {
         onDragStart={blockPhotoDrag}
         decoding="sync"
         fetchPriority="high"
-        className={`mb-3 h-40 w-full select-none rounded-sm object-cover [-webkit-user-drag:none] ${photoTrait(src).position}`}
+        className={`mb-3 h-40 w-full select-none rounded-sm object-cover [-webkit-user-drag:none] ${photoTrait(src).position}${motion}`}
         onError={() => {
           console.error('❌ Image failed to load:', src)
           console.error('Attempted URL:', getImageUrl(src))
@@ -145,7 +147,7 @@ function PhotoGallery({ images }: { images: string[] }) {
         : "w-[calc(100%-0.5rem-var(--photo-ratio-0)*10rem*0.9)]"
     return (
       <div
-        className="mb-3 flex h-40 w-full min-w-0 gap-2"
+        className={`mb-3 flex h-40 w-full min-w-0 gap-2${motion}`}
         style={{
           "--photo-ratio-0": ratios[0] || photoTrait(images[0]).ratio,
           "--photo-ratio-1": ratios[1] || photoTrait(images[1]).ratio,
@@ -182,7 +184,7 @@ function PhotoGallery({ images }: { images: string[] }) {
   }
 
   return (
-    <div className="relative mb-3 min-w-0 max-w-full">
+    <div className={`relative mb-3 min-w-0 max-w-full${motion}`}>
       <div
         ref={rowRef}
         className="flex h-40 w-full min-w-0 gap-2 overflow-x-auto overscroll-x-contain scrollbar-hide"
@@ -239,13 +241,13 @@ function ThumbnailBlockRenderer({ block, enterStart }: { block: any; enterStart?
   const hasImages = images.length > 0
   const hasDate = Boolean(block.dateRange)
   let step = enterStart
-  if (hasImages && step !== undefined) step += 1
+  const imageStep = hasImages && step !== undefined ? step++ : undefined
   const dateStep = hasDate && step !== undefined ? step++ : undefined
   const descriptionStep = block.description && step !== undefined ? step++ : undefined
 
   return (
     <div className="flex min-w-0 flex-col">
-      {hasImages ? <PhotoGallery key={images.join("|")} images={images} /> : null}
+      {hasImages ? <PhotoGallery key={images.join("|")} images={images} enterStep={imageStep} /> : null}
 
       {hasDate ? (
         <DateLine enterStep={dateStep} className={hasImages ? "pt-3" : undefined}>{block.dateRange}</DateLine>

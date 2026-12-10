@@ -1,5 +1,6 @@
 import type React from "react"
 import { Placeholder } from "./article"
+import { pathLength } from "./path-length"
 import styles from "./portfolio-page.module.css"
 
 /*
@@ -10,11 +11,49 @@ import styles from "./portfolio-page.module.css"
 export type Rect = { x: number; y: number; w: number; h: number }
 
 /**
- * A hand-drawn mark from `public/portfolio/overview`, placed at its rendered size. With `boil`, its brush
- * edges jitter like a redrawn animation frame. With `draw`, the mark's centerline (in its own viewBox), it
- * draws itself in along that line when the slide loads.
+ * How a doodle enters. A line draws along its centerline at an even pace, so longer lines take longer; a
+ * circle draws in one gesture of fixed length; an arrow draws its shaft, then its head; a pop springs up from
+ * its center. Every typed doodle also boils, its brush edges jittering like redrawn animation frames.
  */
-export type Doodle = Rect & { src: string; rotate?: number; boil?: boolean; draw?: string }
+export type DoodleType = "line" | "circle" | "arrow" | "pop"
+
+/**
+ * A hand-drawn mark from `public/portfolio/overview`: one filled path with the id "mark", in a viewBox the
+ * mark's size in slide pixels. Drawn types carry their centerlines in that viewBox, in drawing order (an
+ * arrow's shaft first). Without a type, the mark sits still.
+ */
+export type DoodleArt = { w: number; h: number; type?: DoodleType; strokes?: string[] }
+
+/** A doodle placed on a slide. `delay` is when its entrance starts, in seconds after the slide loads. */
+export type Doodle = DoodleArt & { src: string; x: number; y: number; rotate?: number; delay?: number }
+
+const DOODLE_DELAY = 0.15
+/** Slide pixels per second for lines, kept within a range so short marks don't flash and long ones don't drag */
+const LINE_SPEED = 450
+const LINE_DURATION = [0.3, 0.8]
+const CIRCLE_DURATION = 0.55
+const ARROW_SHAFT_DURATION = [0.25, 0.6]
+const ARROW_HEAD_DURATION = 0.15
+
+const clamp = (value: number, [min, max]: number[]) => Math.min(max, Math.max(min, value))
+
+/** When each centerline draws: strokes run back to back, sharing their type's duration by length. */
+function strokeTimings({ type, strokes = [], delay = DOODLE_DELAY }: Doodle) {
+  const lengths = strokes.map(pathLength)
+  const total = lengths.reduce((sum, length) => sum + length, 0)
+  const durations =
+    type === "arrow"
+      ? lengths.map((length, i) => (i === 0 ? clamp(length / LINE_SPEED, ARROW_SHAFT_DURATION) : ARROW_HEAD_DURATION))
+      : lengths.map(
+          (length) => ((type === "circle" ? CIRCLE_DURATION : clamp(total / LINE_SPEED, LINE_DURATION)) * length) / total,
+        )
+  let start = delay
+  return strokes.map((d, i) => {
+    const timing = { d, duration: durations[i], delay: start }
+    start += durations[i]
+    return timing
+  })
+}
 
 function box({ x, y, w, h }: Rect, extra?: React.CSSProperties) {
   return { "--x": x, "--y": y, "--w": w, "--h": h, ...extra } as React.CSSProperties
@@ -29,13 +68,16 @@ function Canvas({ children }: { children: React.ReactNode }) {
 }
 
 function DoodleMark({ doodle }: { doodle: Doodle }) {
-  const style = box(doodle, doodle.rotate ? { transform: `rotate(${doodle.rotate}deg)` } : undefined)
-  if (!doodle.boil && !doodle.draw) {
+  const style = box(
+    { x: doodle.x, y: doodle.y, w: doodle.w, h: doodle.h },
+    doodle.rotate ? { transform: `rotate(${doodle.rotate}deg)` } : undefined,
+  )
+  if (!doodle.type) {
     return <img src={doodle.src} alt="" aria-hidden className={styles.ovBox} style={style} />
   }
   // Drawn inline so filters and masks work everywhere; Safari is unreliable with SVG filters on <img>.
-  // Each doodle file is one path with the id "mark", and its viewBox is the doodle's size.
-  const maskId = doodle.draw ? `doodle-draw-${doodle.src.replace(/\W/g, "-")}` : undefined
+  const drawn = doodle.type !== "pop" && !!doodle.strokes?.length
+  const maskId = drawn ? `doodle-draw-${doodle.src.replace(/\W/g, "-")}` : undefined
   return (
     <svg
       aria-hidden
@@ -44,31 +86,40 @@ function DoodleMark({ doodle }: { doodle: Doodle }) {
       className={`${styles.ovBox} ${styles.ovDoodle}`}
       style={style}
     >
-      {doodle.boil && <BoilFilter />}
-      {doodle.draw && (
+      <BoilFilter />
+      {drawn && (
         <mask id={maskId} maskUnits="userSpaceOnUse" x={-10} y={-10} width={doodle.w + 20} height={doodle.h + 20}>
           {/*
-           * Wider than the 10px brush plus its jitter, with round caps to uncover the brush's ends. The dash
-           * starts just past the line's start so its cap stays hidden until the draw begins.
+           * Wider than the 10px brush plus its jitter, with round caps to uncover the brush's ends. Each dash
+           * starts just past its line's start so the cap stays hidden until that stroke begins.
            */}
-          <path
-            d={doodle.draw}
-            pathLength={1}
-            fill="none"
-            stroke="white"
-            strokeWidth={18}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeDasharray="1 2"
-            className="animate-doodle-draw motion-reduce:animate-none"
-          />
+          {strokeTimings(doodle).map(({ d, duration, delay }, i) => (
+            <path
+              key={i}
+              d={d}
+              pathLength={1}
+              fill="none"
+              stroke="white"
+              strokeWidth={18}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeDasharray="1 2"
+              className="animate-doodle-draw motion-reduce:animate-none"
+              style={{ "--doodle-duration": `${duration}s`, "--doodle-delay": `${delay}s` } as React.CSSProperties}
+            />
+          ))}
         </mask>
       )}
-      <use
-        href={`${doodle.src}#mark`}
-        className={doodle.boil ? styles.ovBoil : undefined}
-        mask={maskId && `url(#${maskId})`}
-      />
+      <g
+        className={
+          doodle.type === "pop"
+            ? "origin-center animate-doodle-pop [transform-box:fill-box] motion-reduce:animate-none"
+            : undefined
+        }
+        style={{ "--doodle-delay": `${doodle.delay ?? DOODLE_DELAY}s` } as React.CSSProperties}
+      >
+        <use href={`${doodle.src}#mark`} className={styles.ovBoil} mask={maskId && `url(#${maskId})`} />
+      </g>
     </svg>
   )
 }

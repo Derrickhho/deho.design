@@ -12,23 +12,16 @@ import {
 } from "../../../components/portfolio-page/overview-slides"
 import { CraftIllustration } from "../../../components/portfolio-page/illustrations/craft"
 import { author } from "../site"
+import { type DoodleName, doodles } from "./doodles"
 
 export const overview = {
   name: "Overview",
   summary: "Product designer leading the Core Agent experience at Harvey in SF.",
 }
 
-/** Doodle placements, in pixels of the 1920 × 1080 slide. */
-function doodle(name: string, x: number, y: number, w: number, h: number, rotate?: number): Doodle {
-  return { src: `/portfolio/overview/${name}.svg`, x, y, w, h, rotate }
-}
-
-/** Centerlines of the line doodles, from their Figma vectors, in each doodle's own viewBox. */
-const strokes = {
-  squiggle:
-    "M3.12 28.28C3.12 28.28 17.3 3.28 20.97 3.28C24.64 3.28 37.53 26.24 40.7 26.24C43.87 26.24 62.82 3.28 67.68 3.28C72.53 3.28 78.19 20.75 81.56 20.87C84.93 21 109.33 3.28 113.79 3.28C118.25 3.28 134.12 22.54 134.12 22.54",
-  circle:
-    "M193.51 41.59C171.56 0.55 125.79 -9.52 65.57 22.7C21.37 46.35 -11.67 98.57 10.29 139.62C34.97 185.74 96.18 179.55 141.08 143.81C182.11 111.14 191.69 81.3 177.14 37.17",
+/** Places a doodle from the table by its top-left corner, in pixels of the 1920 × 1080 slide. */
+function doodle(name: DoodleName, x: number, y: number, options?: { rotate?: number; delay?: number }): Doodle {
+  return { ...doodles[name], src: `/portfolio/overview/${name}.svg`, x, y, ...options }
 }
 
 /** The photo story after the title slide. A photo listed twice stays put while its doodle changes. */
@@ -46,16 +39,16 @@ const photos: Rect[] = [
 ]
 
 const story: { photo: number; doodle?: Doodle }[] = [
-  { photo: 0, doodle: { ...doodle("circle", 790.7, 445.1, 193.2, 174.5), boil: true, draw: strokes.circle } },
-  { photo: 1, doodle: doodle("rays", 569.1, 87.9, 91.1, 89.1) },
-  { photo: 2, doodle: doodle("heart", 1132.7, 913.2, 88.9, 81.4, 11.92) },
-  { photo: 3, doodle: doodle("glasses", 532.1, 200.7, 161.4, 59.9) },
-  { photo: 4, doodle: doodle("curl", 1236, 434.1, 280.3, 166.6) },
-  { photo: 5, doodle: doodle("swirl", 1536.4, 732.6, 113.6, 85) },
-  { photo: 6, doodle: doodle("loop", 1080.2, 169.4, 78.3, 74.6) },
-  { photo: 7, doodle: doodle("cross", 932.2, 76.6, 58.4, 72.5) },
-  { photo: 8, doodle: doodle("squiggle", 495.9, 964.7, 136.4, 29.9) },
-  { photo: 9, doodle: doodle("loop", 1161.2, 120.4, 78.3, 74.6) },
+  { photo: 0, doodle: doodle("circle", 790.7, 445.1) },
+  { photo: 1, doodle: doodle("rays", 569.1, 87.9) },
+  { photo: 2, doodle: doodle("heart", 1132.7, 913.2, { rotate: 11.92 }) },
+  { photo: 3, doodle: doodle("glasses", 532.1, 200.7) },
+  { photo: 4, doodle: doodle("curl", 1236, 434.1) },
+  { photo: 5, doodle: doodle("swirl", 1536.4, 732.6) },
+  { photo: 6, doodle: doodle("loop", 1080.2, 169.4) },
+  { photo: 7, doodle: doodle("cross", 932.2, 76.6) },
+  { photo: 8, doodle: doodle("squiggle", 495.9, 964.7) },
+  { photo: 9, doodle: doodle("loop", 1161.2, 120.4) },
 ]
 
 const companies = [
@@ -121,7 +114,7 @@ export const slides: SlideData[] = [
   {
     id: "intro",
     title: "Intro",
-    content: <TitleCardSlide title={author.split(" ")[0]} doodle={{ ...doodle("squiggle", 106.9, 768.7, 136.4, 29.9), boil: true, draw: strokes.squiggle }} />,
+    content: <TitleCardSlide title={author.split(" ")[0]} doodle={doodle("squiggle", 106.9, 768.7)} />,
   },
   ...story.map(({ photo, doodle: mark }, i) => {
     const previous = story[i - 1]?.photo
@@ -144,7 +137,7 @@ export const slides: SlideData[] = [
     title: "Work experience",
     section: "work-experience",
     content: (
-      <TitleCardSlide title="Work experience" doodle={doodle("sparkle", 188.6, 642, 68.2, 77.7)} rule={1282} />
+      <TitleCardSlide title="Work experience" doodle={doodle("sparkle", 188.6, 642)} rule={1282} />
     ),
   },
   ...companies.flatMap((company) =>
@@ -166,7 +159,7 @@ export const slides: SlideData[] = [
     id: "design-principles",
     title: "Design principles",
     section: "design-principles",
-    content: <TitleCardSlide title="Design principles" doodle={{ ...doodle("dashes", 639.2, 432.2, 58.5, 53.1), boil: true }} />,
+    content: <TitleCardSlide title="Design principles" doodle={doodle("dashes", 639.2, 432.2)} />,
   },
   { id: "principles", title: operating.title, section: "design-principles", content: principleSlide() },
   ...principles.map((p, i) => ({

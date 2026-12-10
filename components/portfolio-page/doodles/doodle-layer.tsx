@@ -16,13 +16,16 @@ const CIRCLE_DURATION = 0.55
 const ARROW_SHAFT_DURATION = [0.25, 0.6]
 const ARROW_HEAD_DURATION = 0.15
 const BURST_DURATION = 0.26
-const BURST_STAGGER = 0.04
+/** How far into a burst stroke's flick it is fully drawn, matching `doodle-flick`; the next stroke starts there */
+const BURST_DRAWN = 0.65
 
 const clamp = (value: number, [min, max]: number[]) => Math.min(max, Math.max(min, value))
 
 /** When each stroke enters: strokes run back to back, sharing their type's duration by length. */
 function timings({ type, strokes, delay = DELAY }: Doodle) {
-  if (type === "burst") return strokes.map((_, i) => ({ duration: BURST_DURATION, delay: delay + i * BURST_STAGGER }))
+  if (type === "burst") {
+    return strokes.map((_, i) => ({ duration: BURST_DURATION, delay: delay + i * BURST_DURATION * BURST_DRAWN }))
+  }
   const lengths = strokes.map(pathLength)
   const total = lengths.reduce((sum, length) => sum + length, 0)
   const durations =

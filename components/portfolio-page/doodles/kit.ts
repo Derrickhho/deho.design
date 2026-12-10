@@ -20,7 +20,7 @@ import {
 /**
  * How a doodle's strokes draw in. A line's draw one after another at an even pace, so longer lines take
  * longer; a circle draws in one gesture of fixed length; an arrow draws its shaft, then its head; a burst's
- * strokes shoot out from its origin almost together and snap into place.
+ * strokes shoot out from its origin one after another, each snapping into place.
  */
 export type DoodleType = "line" | "circle" | "arrow" | "burst"
 

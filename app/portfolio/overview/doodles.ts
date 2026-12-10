@@ -20,7 +20,7 @@ export const doodles = {
   glasses: { w: 161.4, h: 59.9 },
   heart: { w: 88.9, h: 81.4 },
   loop: { w: 78.3, h: 74.6 },
-  rays: { w: 91.1, h: 89.1 },
+  rays: { w: 91.1, h: 89.1, type: "pop" },
   sparkle: { w: 68.2, h: 77.7 },
   squiggle: {
     w: 136.4,

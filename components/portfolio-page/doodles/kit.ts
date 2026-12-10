@@ -18,18 +18,17 @@ import {
  */
 
 /**
- * How a doodle enters. A line draws along its centerline at an even pace, so longer lines take longer; a
- * circle draws in one gesture of fixed length; an arrow draws its shaft, then its head; a pop springs out
- * from its origin, stroke by stroke; a burst's strokes shoot out from its origin almost together and snap
- * into place.
+ * How a doodle's strokes draw in. A line's draw one after another at an even pace, so longer lines take
+ * longer; a circle draws in one gesture of fixed length; an arrow draws its shaft, then its head; a burst's
+ * strokes shoot out from its origin almost together and snap into place.
  */
-export type DoodleType = "line" | "circle" | "arrow" | "pop" | "burst"
+export type DoodleType = "line" | "circle" | "arrow" | "burst"
 
 export type Doodle = {
   type: DoodleType
   /** Centerlines in slide pixels, in drawing order (an arrow's shaft first) */
   strokes: string[]
-  /** Where a pop springs and a burst shoots from */
+  /** Where a burst shoots from */
   origin?: Point
   /** When the entrance starts, in seconds after the slide loads */
   delay?: number
@@ -39,7 +38,7 @@ type Rect = { x: number; y: number; w: number; h: number }
 
 /**
  * The set, from the hand-drawn Figma doodles, each in its own coordinates (its vector's top-left at 0, 0).
- * Bursts note the point their strokes radiate from.
+ * Bursts note the point their strokes radiate from, and their strokes run outward from it.
  */
 const shapes = {
   squiggle: {
@@ -87,16 +86,16 @@ const shapes = {
     ],
   },
   rays: {
-    type: "pop",
+    type: "burst",
     origin: [105.9, 103.2],
     strokes: [
-      "M68.61 0C73.53 11.11 83.8 26.78 85.45 47.94",
-      "M0 9.55C15.67 18.55 50.53 42.23 64.63 65.03",
+      "M85.45 47.94C83.8 26.78 73.53 11.11 68.61 0",
+      "M64.63 65.03C50.53 42.23 15.67 18.55 0 9.55",
       "M51.98 84.05C41.92 81.51 20.12 75 13.41 69.24",
     ],
   },
   dashes: {
-    type: "pop",
+    type: "burst",
     origin: [8.8, 52.1],
     strokes: [
       "M27.6 47.49C28.15 47.42 28.69 47.35 32.06 46.32C35.43 45.29 41.61 43.31 45.82 42.08C50.04 40.85 52.1 40.45 54.24 40.03",
@@ -105,11 +104,11 @@ const shapes = {
     ],
   },
   cross: {
-    type: "pop",
+    type: "line",
     strokes: ["M53.07 69.66C35.09 50.62 -0.63 11.64 0.33 8.05", "M47.93 0C45.67 8.46 24.12 32.94 13.63 44.13L0 52"],
   },
   sparkle: {
-    type: "pop",
+    type: "line",
     strokes: [
       "M28.6 0C28.6 0.05 28.55 4.8 28.26 13.07C27.94 22.38 25.1 26.63 22.86 30.31C20.75 33.78 17.08 35.49 10.8 37.85C4.33 40.28 -0.56 40.66 0.05 40.7C8.05 41.16 13.21 43.1 19.5 47.77C22.44 49.95 24.36 54.04 26.35 58.04C29.95 65.25 29.44 73.48 29.69 74.11C31.56 78.68 30.88 64.33 32.16 61.17C36.61 50.2 40.27 46.91 43.75 43.58C49.15 38.4 58.9 36.55 59.61 36.08C65.7 32.06 50.3 35.36 42.72 29.93C36.56 25.52 33.18 20.04 31.46 17.26C30.48 15.5 29.3 11.95 27.97 7.2C27.5 5.35 27.48 4.65 27.45 3.94",
     ],
@@ -117,11 +116,6 @@ const shapes = {
 } satisfies Record<string, { type: DoodleType; strokes: string[]; origin?: Point }>
 
 export type ShapeName = keyof typeof shapes
-
-function center(paths: string[]): Point {
-  const box = bounds(paths)
-  return [box.x + box.w / 2, box.y + box.h / 2]
-}
 
 /**
  * A shape from the set. `x` and `y` place its top-left corner, and it turns clockwise around that corner, as
@@ -145,7 +139,7 @@ export function shape(
   return {
     type: art.type,
     strokes: art.strokes.map((d) => transformPath(d, matrix)),
-    origin: art.type === "pop" ? apply(matrix, art.origin ?? center(art.strokes)) : undefined,
+    origin: art.origin && apply(matrix, art.origin),
     delay,
   }
 }

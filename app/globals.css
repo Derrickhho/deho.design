@@ -125,7 +125,6 @@
 
   /* Doodle entrances in the portfolio overview. Each element sets its own --doodle-duration and --doodle-delay. */
   --animate-doodle-draw: doodle-draw var(--doodle-duration) cubic-bezier(0.65, 0, 0.35, 1) var(--doodle-delay) both;
-  --animate-doodle-pop: doodle-pop 0.4s cubic-bezier(0.22, 1, 0.36, 1) var(--doodle-delay) both;
   --animate-doodle-flick: doodle-flick var(--doodle-duration) cubic-bezier(0.16, 1, 0.3, 1) var(--doodle-delay) both;
 
   /* Hidden until it starts: even an empty dash shows its round cap */
@@ -158,18 +157,6 @@
     }
     to {
       stroke-dashoffset: 0;
-      transform: none;
-    }
-  }
-
-  @keyframes doodle-pop {
-    from {
-      transform: scale(0) rotate(-15deg);
-    }
-    60% {
-      transform: scale(1.12) rotate(4deg);
-    }
-    to {
       transform: none;
     }
   }

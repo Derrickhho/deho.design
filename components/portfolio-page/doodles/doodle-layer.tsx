@@ -15,7 +15,6 @@ const LINE_DURATION = [0.3, 0.8]
 const CIRCLE_DURATION = 0.55
 const ARROW_SHAFT_DURATION = [0.25, 0.6]
 const ARROW_HEAD_DURATION = 0.15
-const POP_STAGGER = 0.05
 const BURST_DURATION = 0.26
 const BURST_STAGGER = 0.04
 
@@ -23,7 +22,6 @@ const clamp = (value: number, [min, max]: number[]) => Math.min(max, Math.max(mi
 
 /** When each stroke enters: strokes run back to back, sharing their type's duration by length. */
 function timings({ type, strokes, delay = DELAY }: Doodle) {
-  if (type === "pop") return strokes.map((_, i) => ({ duration: 0, delay: delay + i * POP_STAGGER }))
   if (type === "burst") return strokes.map((_, i) => ({ duration: BURST_DURATION, delay: delay + i * BURST_STAGGER }))
   const lengths = strokes.map(pathLength)
   const total = lengths.reduce((sum, length) => sum + length, 0)
@@ -77,36 +75,22 @@ function BrushStrokes({ doodle }: { doodle: Doodle }) {
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        {timings(doodle).map(({ duration, delay }, i) =>
-          doodle.type === "pop" ? (
-            <path
-              key={i}
-              d={doodle.strokes[i]}
-              className="animate-doodle-pop motion-reduce:animate-none"
-              style={
-                {
-                  "--doodle-delay": `${delay}s`,
-                  transformOrigin: doodle.origin && `${doodle.origin[0]}px ${doodle.origin[1]}px`,
-                } as React.CSSProperties
-              }
-            />
-          ) : (
-            <path
-              key={i}
-              d={doodle.strokes[i]}
-              pathLength={1}
-              strokeDasharray="1 2"
-              className={`${doodle.type === "burst" ? "animate-doodle-flick" : "animate-doodle-draw"} motion-reduce:animate-none`}
-              style={
-                {
-                  "--doodle-duration": `${duration}s`,
-                  "--doodle-delay": `${delay}s`,
-                  transformOrigin: doodle.origin && `${doodle.origin[0]}px ${doodle.origin[1]}px`,
-                } as React.CSSProperties
-              }
-            />
-          ),
-        )}
+        {timings(doodle).map(({ duration, delay }, i) => (
+          <path
+            key={i}
+            d={doodle.strokes[i]}
+            pathLength={1}
+            strokeDasharray="1 2"
+            className={`${doodle.type === "burst" ? "animate-doodle-flick" : "animate-doodle-draw"} motion-reduce:animate-none`}
+            style={
+              {
+                "--doodle-duration": `${duration}s`,
+                "--doodle-delay": `${delay}s`,
+                transformOrigin: doodle.origin && `${doodle.origin[0]}px ${doodle.origin[1]}px`,
+              } as React.CSSProperties
+            }
+          />
+        ))}
       </g>
     </>
   )

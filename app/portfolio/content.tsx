@@ -40,19 +40,19 @@ export const paths = {
   index: "/llms.txt",
 }
 
-/** The menu under the project name. Project 2 has no page yet. */
-export const projects = [
-  { label: "Overview", href: "/" },
-  { label: "Project 1", href: paths.page, current: true },
-  { label: "Project 2", href: "#" },
-]
-
 export const project = {
-  name: "Project name",
+  name: "Project 1",
   company: "Company",
   year: "2025",
   summary: "One line on what this project is and why it mattered.",
 }
+
+/** The menu under the project name. Project 2 has no page yet. */
+export const projects = [
+  { label: "Overview", href: "/" },
+  { label: project.name, href: paths.page, current: true },
+  { label: "Project 2", href: "#" },
+]
 
 /**
  * Presentation mode: the same story, stripped back to one idea per slide.

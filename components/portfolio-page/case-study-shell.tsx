@@ -110,9 +110,11 @@ export function CaseStudyShell({
     setMode(next)
   }
 
-  const railEntries: TocEntry[] = presenting ? slides.map((s) => ({ id: s.id, title: s.title })) : tracked.entries
-  const railCurrent = presenting ? slide : tracked.current
+  const groups = slideGroups(slides)
+  const railEntries: TocEntry[] = presenting ? groups : tracked.entries
+  const railCurrent = presenting ? groups.findLastIndex((g) => g.start <= slide) : tracked.current
   const selectSection = (i: number) => scrollToSection(tracked.entries[i].id)
+  const selectSlideGroup = (i: number) => setSlide(groups[i].start)
 
   return (
     <div className={styles.root}>
@@ -123,7 +125,7 @@ export function CaseStudyShell({
         onModeChange={changeMode}
         entries={railEntries}
         current={railCurrent}
-        onSelect={presenting ? setSlide : selectSection}
+        onSelect={presenting ? selectSlideGroup : selectSection}
       />
 
       <main className={styles.main}>
@@ -152,6 +154,13 @@ export function CaseStudyShell({
         />
       )}
     </div>
+  )
+}
+
+/** Runs of consecutive slides with the same title, so the rail lists each part of the deck once. */
+function slideGroups(slides: SlideData[]) {
+  return slides.flatMap((s, i) =>
+    i > 0 && slides[i - 1].title === s.title ? [] : [{ id: s.id, title: s.title, start: i }],
   )
 }
 

@@ -562,6 +562,210 @@
   letter-spacing: 0;
 }
 
+/*
+ * Overview slides. They lay out on a 1920 × 1080 canvas centered in the stage: --px is one Figma pixel,
+ * and boxes take their position and size from --x, --y, --w and --h in those pixels. Panels and rules
+ * bleed past the canvas to the stage edges when the stage isn't 16:9.
+ */
+
+.ov {
+  --gray-1: #202020;
+  --gray-2: #4f4f4f;
+  --gray-3: #828282;
+  --bleed-x: calc((100cqw - 100 * var(--u)) / 2);
+  --bleed-y: calc((100cqh - 56.25 * var(--u)) / 2);
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--gray-1);
+  letter-spacing: 0;
+}
+
+.ovCanvas {
+  --px: calc(var(--u) / 19.2);
+
+  position: absolute;
+  inset: 0;
+  width: calc(1920 * var(--px));
+  height: calc(1080 * var(--px));
+  margin: auto;
+}
+
+.ovBox {
+  position: absolute;
+  left: calc(var(--x) * var(--px));
+  top: calc(var(--y) * var(--px));
+  width: calc(var(--w) * var(--px));
+  height: calc(var(--h) * var(--px));
+  max-width: none;
+}
+
+.ovPhoto .placeholder {
+  border-radius: calc(8 * var(--px));
+}
+
+.ovTitle {
+  position: absolute;
+  left: calc(96 * var(--px));
+  top: calc(501 * var(--px));
+  margin: 0;
+  font-size: calc(64 * var(--px));
+  line-height: normal;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.ovRule {
+  position: absolute;
+  top: calc(-1 * var(--bleed-y));
+  bottom: calc(-1 * var(--bleed-y));
+  left: calc(var(--x) * var(--px));
+  border-left: 1px dashed rgba(79, 79, 79, 0.35);
+}
+
+.ovSide {
+  position: absolute;
+  left: calc(96 * var(--px));
+  top: calc(80 * var(--px));
+  bottom: calc(80 * var(--px));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: calc(448 * var(--px));
+}
+
+.ovSideText {
+  display: flex;
+  flex-direction: column;
+  gap: calc(24 * var(--px));
+}
+
+.ovHeading {
+  margin: 0;
+  font-size: calc(40 * var(--px));
+  line-height: normal;
+  font-weight: 600;
+}
+
+.ovBody {
+  margin: 0;
+  color: var(--gray-2);
+  font-size: calc(24 * var(--px));
+  line-height: 1.5;
+  font-weight: 300;
+}
+
+.ovLogo {
+  display: flex;
+  width: calc(64 * var(--px));
+  height: calc(64 * var(--px));
+}
+
+.ovLogo .placeholder {
+  border-radius: calc(16 * var(--px));
+}
+
+.ovPanel {
+  position: absolute;
+  top: calc(-1 * var(--bleed-y));
+  right: calc(-1 * var(--bleed-x));
+  bottom: calc(-1 * var(--bleed-y));
+  left: calc(640 * var(--px));
+  border-left: 1px dashed rgba(79, 79, 79, 0.35);
+}
+
+.ovPanel::before,
+.ovRowActive::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/portfolio/overview/hatch.png") center / cover;
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+.ovRows {
+  position: absolute;
+  top: calc(-1 * var(--bleed-y));
+  right: calc(-1 * var(--bleed-x));
+  bottom: calc(-1 * var(--bleed-y));
+  left: calc(640 * var(--px));
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ovRow {
+  position: relative;
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+  padding: calc(80 * var(--px)) calc(72 * var(--px));
+  border-bottom: 1px solid rgba(60, 60, 67, 0.16);
+}
+
+.ovRow:last-child {
+  border-bottom: none;
+}
+
+.ovRowActive {
+  justify-content: flex-start;
+  gap: calc(40 * var(--px));
+  border-left: calc(3 * var(--px)) solid var(--gray-3);
+}
+
+.ovRowActive::before {
+  opacity: 0.24;
+}
+
+.ovRowMuted {
+  flex: none;
+  padding-top: calc(40 * var(--px));
+  padding-bottom: calc(40 * var(--px));
+}
+
+.ovRowMuted .ovRowTitle {
+  opacity: 0.2;
+}
+
+.ovRowTitle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(24 * var(--px));
+  font-size: calc(32 * var(--px));
+  line-height: normal;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.ovRowIcon {
+  display: flex;
+  width: calc(36 * var(--px));
+}
+
+.ovRowIcon svg {
+  width: calc(24 * var(--px));
+  height: calc(24 * var(--px));
+}
+
+.ovIllustration {
+  position: relative;
+  display: flex;
+  width: calc(1136 * var(--px));
+  height: calc(484 * var(--px));
+}
+
+.ovIllustration .placeholder {
+  border-radius: calc(8 * var(--px));
+  background: #f3f3f3;
+}
+
 /* Header */
 
 .header {

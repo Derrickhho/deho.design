@@ -1,15 +1,15 @@
-import {
-  A,
-  ArticleHeader,
-  DefinitionList,
-  P,
-  ProjectCard,
-  ProjectList,
-  Section,
-} from "../../components/portfolio-page/article"
+import { IconCodeBrackets, IconLightBulb, IconSparklesTwo, IconTarget } from "@central-icons-react/round-outlined-radius-2-stroke-2"
+import { ArticleHeader, BentoFigure, Figure, P, Section, Subheading } from "../../components/portfolio-page/article"
 import type { SlideData } from "../../components/portfolio-page/deck"
-import { ListSlide, TitleSlide, VisualSlide } from "../../components/portfolio-page/slides"
-import { project as project1 } from "./project-1/content"
+import {
+  CompanySlide,
+  type Doodle,
+  PhotoSlide,
+  type Principle,
+  PrinciplesSlide,
+  type Rect,
+  TitleCardSlide,
+} from "../../components/portfolio-page/overview-slides"
 import { author } from "./site"
 
 export const overview = {
@@ -17,88 +17,188 @@ export const overview = {
   summary: "Product designer leading the Core Agent experience at Harvey in SF.",
 }
 
-const project2 = {
-  name: "Project 2",
-  href: "#",
-  meta: "Company, Year",
-  summary: "One line on what this project is and why it mattered.",
+/** Doodle placements, in pixels of the 1920 × 1080 slide. */
+function doodle(name: string, x: number, y: number, w: number, h: number, rotate?: number): Doodle {
+  return { src: `/portfolio/overview/${name}.svg`, x, y, w, h, rotate }
 }
 
-const experience = [
-  { company: "Harvey", href: "https://harvey.ai", work: "Leading the Core Agent experience." },
-  { company: "Watershed", href: "https://watershed.com", work: "Learned about climate." },
-  { company: "Common Room", href: "https://commonroom.io", work: "Launched from stealth." },
-  { company: "Robinhood", href: "https://robinhood.com", work: "Scaled through Gamestop and an IPO." },
-  { company: "Dropbox", href: "https://dropbox.com", work: "Designed delightful experiences with Dropbox Paper." },
+/** The photo story after the title slide. A photo listed twice stays put while its doodle changes. */
+const photos: Rect[] = [
+  { x: 331, y: 115, w: 1258, h: 851 },
+  { x: 654, y: 167, w: 1092, h: 614 },
+  { x: 199, y: 257, w: 910, h: 697 },
+  { x: 483, y: 126, w: 1252, h: 705 },
+  { x: 243, y: 240, w: 1086, h: 725 },
+  { x: 566, y: 93, w: 1028, h: 682 },
+  { x: 185, y: 225, w: 1024, h: 768 },
+  { x: 272, y: 49, w: 671, h: 898 },
+  { x: 672, y: 278, w: 759, h: 732 },
+  { x: 342, y: 140, w: 858, h: 571 },
 ]
 
-const contact = [
-  { label: "Email", text: "derrickhho@gmail.com", href: "mailto:derrickhho@gmail.com" },
-  { label: "LinkedIn", text: "/in/derrickhho", href: "https://linkedin.com/in/derrickhho" },
-  { label: "Twitter", text: "@derrickhho", href: "https://x.com/derrickhho" },
+const story: { photo: number; doodle?: Doodle }[] = [
+  { photo: 0 },
+  { photo: 0, doodle: doodle("circle", 790.7, 445.1, 193.2, 174.5) },
+  { photo: 1, doodle: doodle("rays", 569.1, 87.9, 91.1, 89.1) },
+  { photo: 2, doodle: doodle("heart", 1132.7, 913.2, 88.9, 81.4, 11.92) },
+  { photo: 3, doodle: doodle("glasses", 532.1, 200.7, 161.4, 59.9) },
+  { photo: 4, doodle: doodle("curl", 1236, 434.1, 280.3, 166.6) },
+  { photo: 5, doodle: doodle("swirl", 1536.4, 732.6, 113.6, 85) },
+  { photo: 6, doodle: doodle("loop", 1080.2, 169.4, 78.3, 74.6) },
+  { photo: 7, doodle: doodle("cross", 932.2, 76.6, 58.4, 72.5) },
+  { photo: 8, doodle: doodle("squiggle", 495.9, 964.7, 136.4, 29.9) },
+  { photo: 9, doodle: doodle("loop", 1161.2, 120.4, 78.3, 74.6) },
 ]
+
+const companies = [
+  {
+    id: "watershed",
+    name: "Watershed",
+    description: "Measure, report, and act on your carbon footprint.",
+    tint: "#e4f1ff",
+    visuals: 2,
+  },
+  {
+    id: "common-room",
+    name: "Common Room",
+    description:
+      "Track any customer interaction, spot signals from noise, and take action with context—all in one place.",
+    tint: "#bacbcf",
+    visuals: 2,
+  },
+  {
+    id: "robinhood",
+    name: "Robinhood",
+    description:
+      "Focused on democratizing finance for all by allowing you to invest, manage your money, and plan for the future—in a way that’s as easy to understand as possible.",
+    tint: "#bfdecb",
+    visuals: 2,
+  },
+  {
+    id: "dropbox",
+    name: "Dropbox",
+    description:
+      "Store, access, and edit your files from anywhere. Dropbox Paper also is the built in text editor allowing you to share docs easily and delightfully across your team.",
+    tint: "#b6d2ea",
+    visuals: 3,
+  },
+]
+
+const operating = {
+  title: "How do I operate",
+  description: "My work principles and things I believe makes design an integral part of the process.",
+}
+
+const principles: Principle[] = [
+  { title: "Craft and attention to details", icon: <IconSparklesTwo /> },
+  { title: "Don’t point out problems, solve them", icon: <IconLightBulb /> },
+  { title: "Engineering partnership", icon: <IconCodeBrackets /> },
+  { title: "The customer knows best (mostly)", icon: <IconTarget /> },
+]
+
+const principleSlide = (active?: number) => (
+  <PrinciplesSlide
+    title={operating.title}
+    description={operating.description}
+    principles={principles}
+    active={active}
+  />
+)
 
 export const slides: SlideData[] = [
   {
     id: "intro",
     title: "Intro",
-    content: <TitleSlide eyebrow="Portfolio" title={author} subtitle={overview.summary} />,
+    content: <TitleCardSlide title={author.split(" ")[0]} doodle={doodle("squiggle", 106.9, 768.7, 136.4, 29.9)} />,
   },
+  ...story.map(({ photo, doodle: mark }, i) => {
+    const previous = story[i - 1]?.photo
+    return {
+      id: `about-${i + 1}`,
+      title: "About",
+      section: "about",
+      content: (
+        <PhotoSlide
+          photo={photos[photo]}
+          previous={previous !== undefined && previous !== photo ? photos[previous] : undefined}
+          label={`Photo ${photo + 1}`}
+          doodle={mark}
+        />
+      ),
+    }
+  }),
   {
-    id: "project-1",
-    title: project1.name,
-    section: "work",
-    content: <VisualSlide label={project1.name} caption={project1.summary} />,
+    id: "work-experience",
+    title: "Work experience",
+    section: "work-experience",
+    content: (
+      <TitleCardSlide title="Work experience" doodle={doodle("sparkle", 188.6, 642, 68.2, 77.7)} rule={1282} />
+    ),
   },
+  ...companies.flatMap((company) =>
+    Array.from({ length: company.visuals }, (_, i) => ({
+      id: `${company.id}-${i + 1}`,
+      title: company.name,
+      section: "work-experience",
+      content: (
+        <CompanySlide
+          name={company.name}
+          description={company.description}
+          tint={company.tint}
+          label={`${company.name} ${i + 1}`}
+        />
+      ),
+    })),
+  ),
   {
-    id: "project-2",
-    title: project2.name,
-    content: <VisualSlide label={project2.name} caption={project2.summary} />,
+    id: "design-principles",
+    title: "Design principles",
+    section: "design-principles",
+    content: <TitleCardSlide title="Design principles" doodle={doodle("dashes", 639.2, 432.2, 58.5, 53.1)} />,
   },
-  {
-    id: "experience",
-    title: "Experience",
-    section: "experience",
-    content: <ListSlide label="Experience" items={experience.map((e) => e.company)} />,
-  },
-  {
-    id: "contact",
-    title: "Contact",
-    section: "contact",
-    content: <ListSlide label="Contact" items={contact.map((c) => c.text)} />,
-  },
+  { id: "principles", title: operating.title, section: "design-principles", content: principleSlide() },
+  ...principles.map((p, i) => ({
+    id: `principle-${i + 1}`,
+    title: operating.title,
+    section: "design-principles",
+    content: principleSlide(i),
+  })),
 ]
 
-/** The overview page. Like the case studies, it is also converted to Markdown for agents. */
+/** The overview page. It follows the slides, and like the case studies it is also converted to Markdown for agents. */
 export const overviewContent = (
   <article>
-    <ArticleHeader title={author} date="Selected work" />
+    <ArticleHeader title={author} date={overview.name} />
 
-    <P>
-      Introduce yourself in a sentence or two: what you design, who you design for, and what you care about. Then
-      point people to the work below.
-    </P>
-
-    <Section id="work" title="Work">
-      <ProjectList>
-        <ProjectCard
-          href={project1.path}
-          title={project1.name}
-          meta={`${project1.company}, ${project1.year}`}
-          summary={project1.summary}
-        />
-        <ProjectCard href={project2.href} title={project2.name} meta={project2.meta} summary={project2.summary} />
-      </ProjectList>
+    <Section id="about" title="About">
+      <P>
+        Introduce yourself in a sentence or two: where you grew up, what you care about, and what you do outside of
+        work. The photos tell the rest.
+      </P>
+      <BentoFigure caption="A few photos, from childhood to now." />
     </Section>
 
-    <Section id="experience" title="Experience">
-      <DefinitionList
-        items={experience.map((e) => ({ term: <A href={e.href}>{e.company}</A>, body: e.work }))}
-      />
+    <Section id="work-experience" title="Work experience">
+      {companies.map((company) => (
+        <div key={company.id}>
+          <Subheading>{company.name}</Subheading>
+          <P>{company.description}</P>
+          {Array.from({ length: company.visuals }, (_, i) => (
+            <Figure key={i} ratio="1014 / 747" label={`${company.name} ${i + 1}`} />
+          ))}
+        </div>
+      ))}
     </Section>
 
-    <Section id="contact" title="Contact">
-      <DefinitionList items={contact.map((c) => ({ term: c.label, body: <A href={c.href}>{c.text}</A> }))} />
+    <Section id="design-principles" title="Design principles">
+      <P>{operating.description}</P>
+      {principles.map((p) => (
+        <div key={p.title}>
+          <Subheading>{p.title}</Subheading>
+          <P>A sentence or two on what this principle means in practice, with an example from your work.</P>
+          <Figure ratio="1136 / 484" label="Illustration" />
+        </div>
+      ))}
     </Section>
   </article>
 )

@@ -20,15 +20,16 @@ import {
 /**
  * How a doodle enters. A line draws along its centerline at an even pace, so longer lines take longer; a
  * circle draws in one gesture of fixed length; an arrow draws its shaft, then its head; a pop springs out
- * from its origin, stroke by stroke.
+ * from its origin, stroke by stroke; a burst's strokes shoot out from its origin almost together and snap
+ * into place.
  */
-export type DoodleType = "line" | "circle" | "arrow" | "pop"
+export type DoodleType = "line" | "circle" | "arrow" | "pop" | "burst"
 
 export type Doodle = {
   type: DoodleType
   /** Centerlines in slide pixels, in drawing order (an arrow's shaft first) */
   strokes: string[]
-  /** Where a pop springs from */
+  /** Where a pop springs and a burst shoots from */
   origin?: Point
   /** When the entrance starts, in seconds after the slide loads */
   delay?: number
@@ -224,9 +225,9 @@ export function underline({ x, y, w, delay }: { x: number; y: number; w: number;
 }
 
 /**
- * Short strokes radiating out of a point, like emphasis marks, drawn one after another from the point
- * outward. `angle` is the middle stroke's direction in degrees, clockwise from pointing right; the rest fan
- * out `spread` degrees apart.
+ * Short strokes radiating out of a point, like emphasis marks. `angle` is the middle stroke's direction in
+ * degrees, clockwise from pointing right; the rest fan out `spread` degrees apart. `length` is the outer
+ * strokes' length; strokes grow toward the middle, which is half again as long.
  */
 export function burst({
   at,
@@ -253,7 +254,9 @@ export function burst({
       const [px, py] = along(r)
       return [px - Math.sin(a) * side, py + Math.cos(a) * side]
     }
-    return smooth([along(gap), bow(gap + length / 2, 2), along(gap + length)])
+    const middle = (count - 1) / 2
+    const reach = length * (1 + 0.5 * (middle ? 1 - Math.abs(i - middle) / middle : 1))
+    return smooth([along(gap), bow(gap + reach / 2, 2), along(gap + reach)])
   })
-  return { type: "line", strokes, delay }
+  return { type: "burst", strokes, origin: at, delay }
 }

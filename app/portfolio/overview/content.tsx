@@ -34,7 +34,7 @@ const photos: Rect[] = [
 
 const story: { photo: number; doodle: Doodle }[] = [
   { photo: 0, doodle: shape("circle", { x: 794.05, y: 448.74 }) },
-  { photo: 1, doodle: burst({ at: [675.9, 192.5], angle: -135, spread: 25, gap: 57, length: 55 }) },
+  { photo: 1, doodle: burst({ at: [675.9, 192.5], angle: -135, spread: 25, gap: 57, length: 48 }) },
   { photo: 2, doodle: shape("heart", { x: 1145.22, y: 910, rotate: 11.92 }) },
   { photo: 3, doodle: shape("glasses", { x: 535, y: 204 }) },
   { photo: 4, doodle: shape("curl", { x: 1239.2, y: 437.5 }) },

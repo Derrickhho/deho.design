@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import styles from "./portfolio-page.module.css"
-import { scrollToSection, useSections } from "./use-sections"
+import type { TocEntry } from "./use-sections"
 
 const RING_SIZE = 14
 const RING_STROKE = 1.5
@@ -13,8 +13,17 @@ const RING_LENGTH = 2 * Math.PI * RING_RADIUS
  * Floating pill that names the section being read and opens the table of contents.
  * Only shown on narrow screens, where the left rail doesn't fit.
  */
-export function SectionPill() {
-  const { entries, current, progress } = useSections()
+export function SectionPill({
+  entries,
+  current,
+  progress,
+  onSelect,
+}: {
+  entries: TocEntry[]
+  current: number
+  progress: number
+  onSelect: (index: number) => void
+}) {
   const [open, setOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
 
@@ -48,7 +57,7 @@ export function SectionPill() {
               className={`${styles.tocItem} ${i === current ? styles.tocItemActive : ""}`}
               onClick={() => {
                 setOpen(false)
-                scrollToSection(entry.id)
+                onSelect(i)
               }}
             >
               {entry.title}

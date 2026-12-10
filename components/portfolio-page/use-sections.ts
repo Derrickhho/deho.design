@@ -7,13 +7,15 @@ export type TocEntry = { id: string; title: string }
 /**
  * Sections are discovered from `[data-toc-title]`, so adding a <Section> is enough to list it.
  * `current` is the last section whose top has passed 40% of the viewport, or -1 above the first.
+ * Tracking pauses while `enabled` is false, since hidden sections have no layout to measure.
  */
-export function useSections() {
+export function useSections(enabled = true) {
   const [entries, setEntries] = useState<TocEntry[]>([])
   const [current, setCurrent] = useState(-1)
   const [progress, setProgress] = useState(0)
 
   useEffect(() => {
+    if (!enabled) return
     const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-toc-title]"))
     setEntries(sections.map((el) => ({ id: el.id, title: el.dataset.tocTitle ?? "" })))
 
@@ -35,11 +37,12 @@ export function useSections() {
       window.removeEventListener("scroll", update)
       window.removeEventListener("resize", update)
     }
-  }, [])
+  }, [enabled])
 
   return { entries, current, progress }
 }
 
 export function scrollToSection(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })
+  history.replaceState(null, "", `#${id}`)
 }

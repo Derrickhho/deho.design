@@ -85,17 +85,27 @@
   white-space: nowrap;
 }
 
+.railToggle {
+  margin-top: 16px;
+}
+
 .railToc {
-  margin: 20px 0 0;
+  margin: 16px 0 0;
   padding: 0;
   list-style: none;
 }
 
 .root .railTocItem {
   display: block;
+  width: 100%;
   padding: 2px 0;
+  border: none;
+  background: none;
   color: var(--pp-faint);
-  text-decoration: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
   transition: color 150ms ease;
 }
 
@@ -108,17 +118,326 @@
   color: var(--pp-text);
 }
 
-.root .mobileName {
+.mobileBar {
   display: none;
-  margin-bottom: 24px;
+}
+
+@media (max-width: 960px) {
+  .mobileBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+}
+
+.root .mobileName {
   color: var(--pp-muted);
   text-decoration: none;
 }
 
-@media (max-width: 960px) {
-  .root .mobileName {
-    display: inline-block;
+/* View toggle */
+
+.modeToggle {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.045);
+}
+
+.modeButton {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--pp-faint);
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.modeButton:hover {
+  color: var(--pp-muted);
+}
+
+.modeButtonActive,
+.modeButtonActive:hover {
+  background: #ffffff;
+  color: var(--pp-text);
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.06),
+    0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.modeButton:focus-visible,
+.deckButton:focus-visible,
+.railTocItem:focus-visible {
+  outline: 2px solid var(--pp-accent);
+  outline-offset: 2px;
+}
+
+/* Presentation view: the stage runs from the article's left edge toward the right of the viewport */
+
+@media (min-width: 961px) {
+  .mainPresentation {
+    max-width: none;
+    width: min(880px, calc(50vw + 227px));
+    margin-left: calc(50vw - 295px);
+    margin-right: 0;
   }
+}
+
+.deck {
+  animation: deckIn 200ms ease;
+}
+
+@keyframes deckIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--pp-rule);
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  container-type: inline-size;
+}
+
+.deckFrame:fullscreen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--pp-bg);
+  cursor: pointer;
+}
+
+.deckFrame:fullscreen .stage {
+  width: min(100vw, calc(100vh * 16 / 9));
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.slideFrame {
+  position: absolute;
+  inset: 0;
+  animation: slideIn 220ms ease;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.6cqw);
+  }
+}
+
+.deckControls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+
+.deckTitle {
+  flex: 1;
+  color: var(--pp-muted);
+}
+
+.deckCount {
+  margin-right: 8px;
+  color: var(--pp-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.deckButton {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--pp-muted);
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.deckButton:hover:not(:disabled) {
+  background: var(--pp-surface);
+  color: var(--pp-text);
+}
+
+.deckButton:disabled {
+  color: var(--pp-rule);
+  cursor: default;
+}
+
+/* Slide layouts. Sizes are in container units of the stage (1cqw = 1% of its width). */
+
+.slide {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 5cqw 5.5cqw;
+  box-sizing: border-box;
+}
+
+.slideSplit {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4cqw;
+}
+
+.slideColumn {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.slideLabel {
+  margin-bottom: 2.4cqw;
+  color: var(--pp-muted);
+  font-size: max(10px, 1.45cqw);
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+.slideTitle {
+  margin: auto 0 0;
+  font-size: 5.4cqw;
+  line-height: 1.04;
+  font-weight: 560;
+  letter-spacing: -0.03em;
+}
+
+.slideSubtitle {
+  margin: 1.8cqw 0 0;
+  color: var(--pp-muted);
+  font-size: max(11px, 1.9cqw);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.slideStatement {
+  margin: auto 0 0;
+  font-size: 3.1cqw;
+  line-height: 1.18;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.slideStatementLarge {
+  max-width: 82%;
+  font-size: 4.4cqw;
+  line-height: 1.12;
+}
+
+.slideBody {
+  margin: 1.6cqw 0 0;
+  color: var(--pp-muted);
+  font-size: max(10px, 1.6cqw);
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+
+.slideVisual {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.slideVisual > .placeholder {
+  border-radius: 1.2cqw;
+}
+
+.slideCaption {
+  margin: 1.2cqw 0 0;
+  color: var(--pp-muted);
+  font-size: max(10px, 1.35cqw);
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-align: center;
+}
+
+.slideCompare {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr;
+  gap: 2cqw;
+  min-height: 0;
+}
+
+.slideCompareItem {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.slideList {
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 2.6cqw;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.slideList li {
+  display: flex;
+  align-items: baseline;
+  gap: 2cqw;
+  padding: 1.5cqw 0;
+  border-top: 1px solid var(--pp-rule);
+}
+
+.slideListNumber {
+  color: var(--pp-faint);
+  font-size: max(9px, 1.5cqw);
+  font-variant-numeric: tabular-nums;
+}
+
+.slideMetrics {
+  display: grid;
+  gap: 3cqw;
+  margin-top: auto;
+}
+
+.slideMetricValue {
+  font-size: 7cqw;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.slideMetricLabel {
+  margin-top: 1.2cqw;
+  padding-top: 1.2cqw;
+  border-top: 1px solid var(--pp-rule);
+  color: var(--pp-muted);
+  font-size: max(10px, 1.5cqw);
+  line-height: 1.35;
+  letter-spacing: 0;
 }
 
 /* Header */

@@ -60,7 +60,7 @@
 .rail {
   position: fixed;
   top: 88px;
-  left: max(20px, calc(50% - 275px - 160px));
+  left: 40px;
   width: 136px;
   max-height: calc(100vh - 120px);
   overflow-y: auto;

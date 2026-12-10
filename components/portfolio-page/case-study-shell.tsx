@@ -91,7 +91,7 @@ export function CaseStudyShell({
         onSelect={presenting ? setSlide : selectSection}
       />
 
-      <main className={`${styles.main} ${presenting ? styles.mainPresentation : ""}`}>
+      <main className={styles.main}>
         <div className={styles.mobileBar}>
           <a href={home} className={styles.mobileName}>
             {name}

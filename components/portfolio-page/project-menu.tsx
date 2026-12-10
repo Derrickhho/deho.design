@@ -3,12 +3,18 @@
 import { IconCheckmark1Small, IconChevronDownSmall } from "@central-icons-react/round-outlined-radius-2-stroke-2"
 import Link from "next/link"
 import { useEffect, useId, useRef, useState } from "react"
+import type { ViewMode } from "./mode-toggle"
 import styles from "./portfolio-page.module.css"
 
 export type ProjectLink = { label: string; href: string; current?: boolean }
 
-/** The project name, which opens a list of the other projects to jump to. */
-export function ProjectMenu({ name, projects }: { name: string; projects: ProjectLink[] }) {
+/** A link to another portfolio page that opens it in the same view. */
+function withView(href: string, view: ViewMode) {
+  return view === "case-study" || !href.startsWith("/") ? href : `${href}?view=${view}`
+}
+
+/** The project name, which opens a list of the other projects to jump to. Links keep the current view. */
+export function ProjectMenu({ name, projects, view }: { name: string; projects: ProjectLink[]; view: ViewMode }) {
   const [open, setOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -50,7 +56,7 @@ export function ProjectMenu({ name, projects }: { name: string; projects: Projec
           {projects.map((p) => (
             <li key={p.label}>
               <Link
-                href={p.href}
+                href={withView(p.href, view)}
                 className={styles.projectItem}
                 aria-current={p.current ? "page" : undefined}
                 onClick={() => setOpen(false)}

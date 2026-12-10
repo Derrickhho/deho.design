@@ -25,7 +25,7 @@ export function LeftRail({
 }) {
   return (
     <nav className={styles.rail} aria-label="Contents">
-      <ProjectMenu name={name} projects={projects} />
+      <ProjectMenu name={name} projects={projects} view={mode} />
       <ol className={styles.railToc}>
         {entries.map((entry, i) => (
           <li key={entry.id}>

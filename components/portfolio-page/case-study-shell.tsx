@@ -130,7 +130,7 @@ export function CaseStudyShell({
 
       <main className={styles.main}>
         <div className={styles.mobileBar}>
-          <ProjectMenu name={name} projects={projects} />
+          <ProjectMenu name={name} projects={projects} view={mode} />
           <ModeToggle mode={mode} onChange={changeMode} />
         </div>
 

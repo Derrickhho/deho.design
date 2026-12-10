@@ -40,6 +40,13 @@ export const paths = {
   index: "/llms.txt",
 }
 
+/** The menu under the project name. Project 2 has no page yet. */
+export const projects = [
+  { label: "Overview", href: "/" },
+  { label: "Project 1", href: paths.page, current: true },
+  { label: "Project 2", href: "#" },
+]
+
 export const project = {
   name: "Project name",
   company: "Company",

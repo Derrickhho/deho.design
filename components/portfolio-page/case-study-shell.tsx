@@ -6,6 +6,7 @@ import { AgentView } from "./agent-view"
 import { Deck, type SlideData } from "./deck"
 import { LeftRail } from "./left-rail"
 import { ModeToggle, type ViewMode } from "./mode-toggle"
+import { type ProjectLink, ProjectMenu } from "./project-menu"
 import styles from "./portfolio-page.module.css"
 import { SectionPill } from "./section-pill"
 import { scrollToSection, type TocEntry, useSections } from "./use-sections"
@@ -17,7 +18,7 @@ import { scrollToSection, type TocEntry, useSections } from "./use-sections"
  */
 export function CaseStudyShell({
   name,
-  home,
+  projects,
   slides,
   sections,
   markdownHref,
@@ -25,7 +26,8 @@ export function CaseStudyShell({
   children,
 }: {
   name: string
-  home: string
+  /** Shown in the menu under the project name. */
+  projects: ProjectLink[]
   slides: SlideData[]
   /** The article's sections, in order. */
   sections: TocEntry[]
@@ -116,7 +118,7 @@ export function CaseStudyShell({
     <div className={styles.root}>
       <LeftRail
         name={name}
-        href={home}
+        projects={projects}
         mode={mode}
         onModeChange={changeMode}
         entries={railEntries}
@@ -126,9 +128,7 @@ export function CaseStudyShell({
 
       <main className={styles.main}>
         <div className={styles.mobileBar}>
-          <a href={home} className={styles.mobileName}>
-            {name}
-          </a>
+          <ProjectMenu name={name} projects={projects} />
           <ModeToggle mode={mode} onChange={changeMode} />
         </div>
 

@@ -1,13 +1,14 @@
 "use client"
 
 import { ModeToggle, type ViewMode } from "./mode-toggle"
+import { type ProjectLink, ProjectMenu } from "./project-menu"
 import styles from "./portfolio-page.module.css"
 import type { TocEntry } from "./use-sections"
 
-/** Project name, the contents for whichever view is showing, and the view toggle at the foot. */
+/** The project switcher, the contents for whichever view is showing, and the view toggle at the foot. */
 export function LeftRail({
   name,
-  href,
+  projects,
   mode,
   onModeChange,
   entries,
@@ -15,7 +16,7 @@ export function LeftRail({
   onSelect,
 }: {
   name: string
-  href: string
+  projects: ProjectLink[]
   mode: ViewMode
   onModeChange: (mode: ViewMode) => void
   entries: TocEntry[]
@@ -24,9 +25,7 @@ export function LeftRail({
 }) {
   return (
     <nav className={styles.rail} aria-label="Contents">
-      <a href={href} className={styles.railName}>
-        {name}
-      </a>
+      <ProjectMenu name={name} projects={projects} />
       <ol className={styles.railToc}>
         {entries.map((entry, i) => (
           <li key={entry.id}>

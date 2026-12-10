@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next"
 import { CaseStudyShell } from "../../components/portfolio-page/case-study-shell"
 import { listSections } from "../../components/portfolio-page/to-markdown"
-import { author, caseStudy, paths, project, slides } from "./content"
+import { author, caseStudy, paths, project, projects, slides } from "./content"
 
 export const metadata: Metadata = {
   title: `${project.name} — ${author}`,
@@ -14,13 +14,11 @@ export const viewport: Viewport = {
   colorScheme: "light",
 }
 
-const HOME = "/"
-
 export default function CaseStudyPage() {
   return (
     <CaseStudyShell
       name={project.name}
-      home={HOME}
+      projects={projects}
       slides={slides}
       sections={listSections(caseStudy)}
       markdownHref={paths.markdown}

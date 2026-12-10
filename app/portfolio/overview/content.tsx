@@ -9,7 +9,7 @@ import {
   type Rect,
   TitleCardSlide,
 } from "../../../components/portfolio-page/overview-slides"
-import { burst, type Doodle, shape } from "../../../components/portfolio-page/doodles/kit"
+import { shape } from "../../../components/portfolio-page/doodles/kit"
 import { CraftIllustration } from "../../../components/portfolio-page/illustrations/craft"
 import { author } from "../site"
 
@@ -18,7 +18,7 @@ export const overview = {
   summary: "Product designer leading the Core Agent experience at Harvey in SF.",
 }
 
-/** The photo story after the title slide. A photo listed twice stays put while its doodle changes. */
+/** The photo story after the title slide, each photo with the previous one faded behind it. */
 const photos: Rect[] = [
   { x: 331, y: 115, w: 1258, h: 851 },
   { x: 654, y: 167, w: 1092, h: 614 },
@@ -30,19 +30,6 @@ const photos: Rect[] = [
   { x: 272, y: 49, w: 671, h: 898 },
   { x: 672, y: 278, w: 759, h: 732 },
   { x: 342, y: 140, w: 858, h: 571 },
-]
-
-const story: { photo: number; doodle: Doodle }[] = [
-  { photo: 0, doodle: shape("circle", { x: 794.05, y: 448.74 }) },
-  { photo: 1, doodle: burst({ at: [675.9, 192.5], angle: -135, spread: 25, gap: 57, length: 48 }) },
-  { photo: 2, doodle: shape("heart", { x: 1145.22, y: 910, rotate: 11.92 }) },
-  { photo: 3, doodle: shape("glasses", { x: 535, y: 204 }) },
-  { photo: 4, doodle: shape("curl", { x: 1239.2, y: 437.5 }) },
-  { photo: 5, doodle: shape("swirl", { x: 1540, y: 736 }) },
-  { photo: 6, doodle: shape("loop", { x: 1080, y: 173 }) },
-  { photo: 7, doodle: shape("cross", { x: 935.53, y: 77 }) },
-  { photo: 8, doodle: shape("squiggle", { x: 499.02, y: 967.98 }) },
-  { photo: 9, doodle: shape("loop", { x: 1161.04, y: 124.04 }) },
 ]
 
 const companies = [
@@ -110,29 +97,17 @@ export const slides: SlideData[] = [
     title: "Intro",
     content: <TitleCardSlide title={author.split(" ")[0]} annotations={[shape("squiggle", { x: 110, y: 772 })]} />,
   },
-  ...story.map(({ photo, doodle }, i) => {
-    const previous = story[i - 1]?.photo
-    return {
-      id: `about-${i + 1}`,
-      title: "About",
-      section: "about",
-      content: (
-        <PhotoSlide
-          photo={photos[photo]}
-          previous={previous !== undefined && previous !== photo ? photos[previous] : undefined}
-          label={`Photo ${photo + 1}`}
-          annotations={[doodle]}
-        />
-      ),
-    }
-  }),
+  ...photos.map((photo, i) => ({
+    id: `about-${i + 1}`,
+    title: "About",
+    section: "about",
+    content: <PhotoSlide photo={photo} previous={photos[i - 1]} label={`Photo ${i + 1}`} />,
+  })),
   {
     id: "work-experience",
     title: "Work experience",
     section: "work-experience",
-    content: (
-      <TitleCardSlide title="Work experience" annotations={[shape("sparkle", { x: 193, y: 642 })]} rule={1282} />
-    ),
+    content: <TitleCardSlide title="Work experience" rule={1282} />,
   },
   ...companies.flatMap((company) =>
     Array.from({ length: company.visuals }, (_, i) => ({
@@ -153,7 +128,7 @@ export const slides: SlideData[] = [
     id: "design-principles",
     title: "Design principles",
     section: "design-principles",
-    content: <TitleCardSlide title="Design principles" annotations={[shape("dashes", { x: 643, y: 434 })]} />,
+    content: <TitleCardSlide title="Design principles" />,
   },
   { id: "principles", title: operating.title, section: "design-principles", content: principleSlide() },
   ...principles.map((p, i) => ({

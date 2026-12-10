@@ -754,11 +754,15 @@
   height: calc(24 * var(--px));
 }
 
+/* At least the Figma size, and stretched to the row's bottom padding when the stage is taller than 16:9 */
 .ovIllustration {
   position: relative;
   display: flex;
+  flex: 1 0 calc(484 * var(--px));
   width: calc(1136 * var(--px));
-  height: calc(484 * var(--px));
+  border-radius: calc(8 * var(--px));
+  background: #f3f3f3;
+  overflow: hidden;
 }
 
 .ovIllustration .placeholder {

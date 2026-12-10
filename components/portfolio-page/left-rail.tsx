@@ -4,7 +4,7 @@ import { ModeToggle, type ViewMode } from "./mode-toggle"
 import styles from "./portfolio-page.module.css"
 import type { TocEntry } from "./use-sections"
 
-/** Author name, the contents for whichever view is showing, and the view toggle at the foot. */
+/** Project name, the contents for whichever view is showing, and the view toggle at the foot. */
 export function LeftRail({
   name,
   href,

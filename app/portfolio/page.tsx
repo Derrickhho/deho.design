@@ -19,7 +19,7 @@ const HOME = "/"
 export default function CaseStudyPage() {
   return (
     <CaseStudyShell
-      name={author}
+      name={project.name}
       home={HOME}
       slides={slides}
       sections={listSections(caseStudy)}

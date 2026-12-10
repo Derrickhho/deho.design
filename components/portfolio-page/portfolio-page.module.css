@@ -55,21 +55,17 @@
   }
 }
 
-/* Left rail: author name with the table of contents beneath it */
+/* Left rail: author name, the table of contents, and the view toggle pinned to the bottom */
 
 .rail {
   position: fixed;
   top: 88px;
+  bottom: 21px;
   left: 40px;
   width: 136px;
-  max-height: calc(100vh - 120px);
-  overflow-y: auto;
-  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
   z-index: 10;
-}
-
-.rail::-webkit-scrollbar {
-  display: none;
 }
 
 @media (max-width: 960px) {
@@ -85,14 +81,23 @@
   white-space: nowrap;
 }
 
-.railToggle {
-  margin-top: 16px;
-}
-
 .railToc {
+  flex: 1;
+  min-height: 0;
   margin: 16px 0 0;
   padding: 0;
   list-style: none;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.railToc::-webkit-scrollbar {
+  display: none;
+}
+
+.railFooter {
+  flex: none;
+  padding-top: 16px;
 }
 
 .root .railTocItem {

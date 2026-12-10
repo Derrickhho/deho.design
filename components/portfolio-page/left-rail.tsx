@@ -4,7 +4,7 @@ import { ModeToggle, type ViewMode } from "./mode-toggle"
 import styles from "./portfolio-page.module.css"
 import type { TocEntry } from "./use-sections"
 
-/** Author name, the view toggle, and the contents for whichever view is showing. */
+/** Author name, the contents for whichever view is showing, and the view toggle at the foot. */
 export function LeftRail({
   name,
   href,
@@ -27,9 +27,6 @@ export function LeftRail({
       <a href={href} className={styles.railName}>
         {name}
       </a>
-      <div className={styles.railToggle}>
-        <ModeToggle mode={mode} onChange={onModeChange} />
-      </div>
       <ol className={styles.railToc}>
         {entries.map((entry, i) => (
           <li key={entry.id}>
@@ -44,6 +41,9 @@ export function LeftRail({
           </li>
         ))}
       </ol>
+      <div className={styles.railFooter}>
+        <ModeToggle mode={mode} onChange={onModeChange} />
+      </div>
     </nav>
   )
 }

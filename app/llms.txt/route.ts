@@ -1,5 +1,7 @@
 import portfolioJson from "../../content/portfolio.json"
-import { author, paths, project } from "../portfolio/content"
+import { overview } from "../portfolio/content"
+import { project as project1 } from "../portfolio/project-1/content"
+import { OVERVIEW_PATH, author, markdownPath } from "../portfolio/site"
 
 type Block = { type: string; content?: string; items?: { content: string; url: string }[] }
 type Node = { id: string; children?: Node[]; content?: { blocks: Block[] } }
@@ -25,9 +27,12 @@ export function GET(request: Request) {
     `# ${author}`,
     `> Product designer. ${about[0] ?? ""}`.trim(),
     ...about.slice(1),
-    "Every case study is available as plain Markdown. Requesting a case study page with `Accept: text/markdown` returns the same Markdown.",
-    "## Case studies",
-    `- [${project.name}](${origin}${paths.markdown}): ${project.summary}`,
+    "Every portfolio page is available as plain Markdown. Requesting a page with `Accept: text/markdown` returns the same Markdown.",
+    "## Portfolio",
+    [
+      `- [Overview](${origin}${markdownPath(OVERVIEW_PATH)}): ${overview.summary} Lists all case studies.`,
+      `- [${project1.name}](${origin}${markdownPath(project1.path)}): ${project1.summary}`,
+    ].join("\n"),
     "## Contact",
     contact.map((c) => `- [${c.content}](${c.url})`).join("\n"),
   ].join("\n\n")

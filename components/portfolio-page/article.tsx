@@ -162,6 +162,34 @@ export function Card({ caption, ratio = "4 / 3", label }: { caption: React.React
   )
 }
 
+export function ProjectList({ children }: { children: React.ReactNode }) {
+  return <div className={styles.projectCards}>{children}</div>
+}
+
+/** A linked thumbnail, title and one-line summary for a project. */
+export function ProjectCard({
+  href,
+  title,
+  meta,
+  summary,
+}: {
+  href: string
+  title: string
+  meta?: string
+  summary: React.ReactNode
+}) {
+  return (
+    <a href={href} className={styles.projectCard}>
+      <Placeholder ratio="16 / 10" />
+      <span className={styles.projectCardHeading}>
+        <span className={styles.projectCardTitle}>{title}</span>
+        {meta && <span className={styles.projectCardMeta}>{meta}</span>}
+      </span>
+      <span className={styles.projectCardSummary}>{summary}</span>
+    </a>
+  )
+}
+
 /** A quoted prompt or problem statement, set apart from the body. */
 export function Brief({ label, children }: { label?: string; children: React.ReactNode }) {
   return (

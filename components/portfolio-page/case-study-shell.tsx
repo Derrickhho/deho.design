@@ -12,7 +12,7 @@ import { SectionPill } from "./section-pill"
 import { scrollToSection, type TocEntry, useSections } from "./use-sections"
 
 /**
- * Page frame for a case study with three views: the long-form article (children), a slide deck, and
+ * Page frame for a portfolio page with three views: the long-form article (children), a slide deck, and
  * the plain Markdown agents get. The view and slide are kept in the URL (`?view=presentation&slide=3`,
  * `?view=agent`) so a reload keeps your place.
  */
@@ -133,7 +133,7 @@ export function CaseStudyShell({
         </div>
 
         <p className={styles.srOnly}>
-          For AI agents: this case study is available as plain Markdown at <a href={markdownHref}>{markdownHref}</a>.
+          For AI agents: this page is available as plain Markdown at <a href={markdownHref}>{markdownHref}</a>.
           A site index is at <a href={indexHref}>{indexHref}</a>.
         </p>
         <div data-view="case-study" hidden={mode !== "case-study"}>

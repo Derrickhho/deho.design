@@ -758,6 +758,56 @@
   max-width: none;
 }
 
+/* Project cards: the list of work on the overview */
+
+.projectCards {
+  display: grid;
+  gap: 40px;
+  margin: 24px 0 40px;
+}
+
+.root .projectCard {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.projectCard .placeholder {
+  transition: background-color 150ms ease;
+}
+
+.projectCard:hover .placeholder {
+  background: var(--pp-placeholder-strong);
+}
+
+.projectCard:focus-visible {
+  outline: 2px solid var(--pp-accent);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.projectCardHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.projectCardTitle {
+  font-weight: 500;
+}
+
+.projectCardMeta {
+  color: var(--pp-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.projectCardSummary {
+  display: block;
+  color: var(--pp-muted);
+}
+
 /* Brief: the quoted prompt box */
 
 .brief {

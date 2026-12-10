@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server"
 
-const MARKDOWN = "/portfolio.md"
 const INDEX = "/llms.txt"
 
 /** The q-value the Accept header gives `type`, using the most specific range that matches it. */
@@ -27,14 +26,18 @@ function wantsMarkdown(accept: string | null) {
   return markdown > 0 && markdown >= quality(accept, "text/html")
 }
 
+/** Every portfolio page has a Markdown version at `${path}.md`. */
 export function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl
+  if (pathname.includes(".")) return NextResponse.next()
+  const markdown = `${pathname.replace(/\/$/, "")}.md`
   if (wantsMarkdown(request.headers.get("accept"))) {
-    return NextResponse.rewrite(new URL(MARKDOWN, request.url))
+    return NextResponse.rewrite(new URL(markdown, request.url))
   }
   const response = NextResponse.next()
   response.headers.set("Vary", "Accept")
-  response.headers.set("Link", `<${MARKDOWN}>; rel="alternate"; type="text/markdown", <${INDEX}>; rel="describedby"`)
+  response.headers.set("Link", `<${markdown}>; rel="alternate"; type="text/markdown", <${INDEX}>; rel="describedby"`)
   return response
 }
 
-export const config = { matcher: ["/portfolio"] }
+export const config = { matcher: ["/portfolio/:path*"] }

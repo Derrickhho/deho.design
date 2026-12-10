@@ -15,6 +15,8 @@ import {
   P,
   Pair,
   Placeholder,
+  ProjectCard,
+  ProjectList,
   Section,
   Subheading,
   Table,
@@ -22,7 +24,7 @@ import {
 import { SteppedFigure } from "./stepped-figure"
 
 /*
- * Converts the case study's JSX into Markdown for agents, so the human page and the
+ * Converts a page's JSX into Markdown for agents, so the human page and the
  * agent version come from the same source and can't drift. Each article component maps
  * to plain Markdown: sections become headings, figures become their captions, and
  * decoration (margin notes, placeholders, layout grids) is dropped.
@@ -102,6 +104,17 @@ function blocks(node: ReactNode, baseUrl: string): string[] {
       const items = children().map((b) => `- ${b}`)
       return items.length ? [items.join("\n")] : []
     }
+    case ProjectList: {
+      const items = children().map((b) => `- ${b}`)
+      return items.length ? [items.join("\n")] : []
+    }
+    case ProjectCard: {
+      const meta = props.meta ? ` (${props.meta})` : ""
+      if (props.href === "#") return [`${props.title}${meta}: ${text(props.summary)}`]
+      // Every page has a Markdown version at `${path}.md`.
+      const markdown = props.href.startsWith("/") ? ` Markdown: ${absolute(`${props.href}.md`, baseUrl)}` : ""
+      return [`[${props.title}](${absolute(props.href, baseUrl)})${meta}: ${text(props.summary)}${markdown}`]
+    }
     case Brief:
       return [`> ${props.label ? `${props.label}: ` : ""}${text(props.children)}`]
     case AnnotatedFigure:
@@ -135,7 +148,7 @@ function blocks(node: ReactNode, baseUrl: string): string[] {
   }
 }
 
-/** The case study's top-level sections, in order, as they appear in the rail. */
+/** A page's top-level sections, in order, as they appear in the rail. */
 export function listSections(node: ReactNode): { id: string; title: string }[] {
   if (Array.isArray(node)) return node.flatMap(listSections)
   if (!isValidElement(node)) return []
@@ -144,7 +157,7 @@ export function listSections(node: ReactNode): { id: string; title: string }[] {
   return listSections(props.children)
 }
 
-export function caseStudyToMarkdown({
+export function pageToMarkdown({
   content,
   title,
   summary,
@@ -162,6 +175,7 @@ export function caseStudyToMarkdown({
   pagePath: string
   indexPath: string
 }) {
+  const body = blocks(content, baseUrl)
   const header = [
     `# ${title}`,
     `> ${summary}`,
@@ -170,7 +184,9 @@ export function caseStudyToMarkdown({
       `- Web version: ${absolute(pagePath, baseUrl)}`,
       `- Site index for agents: ${absolute(indexPath, baseUrl)}`,
     ].join("\n"),
-    "Images are not included. Each one is described by its caption in square brackets.",
   ]
-  return [...header, ...blocks(content, baseUrl)].join("\n\n") + "\n"
+  if (body.some((b) => b.includes("[Image: "))) {
+    header.push("Images are not included. Each one is described by its caption in square brackets.")
+  }
+  return [...header, ...body].join("\n\n") + "\n"
 }

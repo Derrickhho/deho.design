@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next"
 import { CaseStudyShell } from "../../components/portfolio-page/case-study-shell"
 import { listSections } from "../../components/portfolio-page/to-markdown"
-import { author, caseStudy, paths, project, projects, slides } from "./content"
+import { overview, overviewContent, slides } from "./content"
+import { INDEX_PATH, OVERVIEW_PATH, author, markdownPath, projectMenu } from "./site"
 
 export const metadata: Metadata = {
-  title: `${project.name} — ${author}`,
-  description: project.summary,
-  alternates: { types: { "text/markdown": paths.markdown } },
+  title: `${author} — Portfolio`,
+  description: overview.summary,
+  alternates: { types: { "text/markdown": markdownPath(OVERVIEW_PATH) } },
 }
 
 export const viewport: Viewport = {
@@ -14,17 +15,17 @@ export const viewport: Viewport = {
   colorScheme: "light",
 }
 
-export default function CaseStudyPage() {
+export default function OverviewPage() {
   return (
     <CaseStudyShell
-      name={project.name}
-      projects={projects}
+      name={overview.name}
+      projects={projectMenu(OVERVIEW_PATH)}
       slides={slides}
-      sections={listSections(caseStudy)}
-      markdownHref={paths.markdown}
-      indexHref={paths.index}
+      sections={listSections(overviewContent)}
+      markdownHref={markdownPath(OVERVIEW_PATH)}
+      indexHref={INDEX_PATH}
     >
-      {caseStudy}
+      {overviewContent}
     </CaseStudyShell>
   )
 }

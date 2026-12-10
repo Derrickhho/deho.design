@@ -17,24 +17,28 @@ import {
  */
 
 /**
- * How a doodle's lines draw in, one after another: `draw` traces them at an even, eased pace, so longer lines
- * take longer; `flick` snaps each one out quickly, whatever its length.
+ * How a line draws in. `draw` traces it at an even, eased pace, so longer lines take longer; `flick` snaps it
+ * out quickly, whatever its length; `stutter` slows into the line's corner (where its first segment ends, as
+ * at an arrowhead's tip), catches there for a beat, then finishes.
  */
-export type Motion = "draw" | "flick"
+export type Motion = "draw" | "flick" | "stutter"
 
-/** A doodle is a set of lines. */
+/** A doodle is a set of lines, drawn one after another. */
 export type Doodle = {
   /** Centerlines in slide pixels, in drawing order (an arrow's shaft first) */
   lines: string[]
-  /** `draw` unless set */
-  motion?: Motion
+  /** One for all its lines, or one per line; `draw` unless set */
+  motion?: Motion | Motion[]
   /** When the entrance starts, in seconds after the slide loads */
   delay?: number
 }
 
 type Rect = { x: number; y: number; w: number; h: number }
 
-/** The set, from the hand-drawn Figma doodles, each in its own coordinates (its vector's top-left at 0, 0). */
+/**
+ * The set, from the hand-drawn Figma doodles, each in its own coordinates (its vector's top-left at 0, 0): its
+ * lines, or its lines and how they move.
+ */
 const shapes = {
   squiggle: [
     "M0 25C0 25 14.18 0 17.85 0C21.52 0 34.41 22.96 37.58 22.96C40.76 22.96 59.7 0 64.56 0C69.42 0 75.07 17.47 78.44 17.59C81.81 17.72 106.21 0 110.67 0C115.13 0 131 19.26 131 19.26",
@@ -56,11 +60,15 @@ const shapes = {
   circle: [
     "M190.2 37.98C168.24 -3.06 122.48 -13.13 62.25 19.09C18.05 42.74 -14.98 94.97 6.97 136.01C31.65 182.14 92.87 175.94 137.76 140.2C178.79 107.54 188.37 77.69 173.82 33.56",
   ],
-  curl: [
-    // From the tail, around the loop the way the pen moves, to the tip
-    "M275.05 85.27C244.35 107.08 204.35 124.6 166.05 114.88C156.35 112.42 147.2 107.21 139.58 100.25C127.98 89.64 119.94 74.95 118.94 59.7C117.37 35.83 125.82 11.02 149.65 2.34C162.07 -2.18 174.89 -0.67 182.21 11.41C193.38 29.86 181.65 58.08 169.32 72.84C160.8 83.04 150.73 92.24 139.58 100.25C100.41 128.37 47.9 141.68 2.06 131.63",
-    "M36.94 160.13C28.11 154.39 8.36 140.66 0 131.68C9.22 126.59 29.92 114.32 38.9 105.96",
-  ],
+  curl: {
+    motion: ["draw", "stutter"],
+    lines: [
+      // From the tail, around the loop the way the pen moves, to the tip
+      "M275.05 85.27C244.35 107.08 204.35 124.6 166.05 114.88C156.35 112.42 147.2 107.21 139.58 100.25C127.98 89.64 119.94 74.95 118.94 59.7C117.37 35.83 125.82 11.02 149.65 2.34C162.07 -2.18 174.89 -0.67 182.21 11.41C193.38 29.86 181.65 58.08 169.32 72.84C160.8 83.04 150.73 92.24 139.58 100.25C100.41 128.37 47.9 141.68 2.06 131.63",
+      // The head, from its upper barb through the tip
+      "M38.9 105.96C29.92 114.32 9.22 126.59 0 131.68C8.36 140.66 28.11 154.39 36.94 160.13",
+    ],
+  },
   rays: [
     "M85.45 47.94C83.8 26.78 73.53 11.11 68.61 0",
     "M64.63 65.03C50.53 42.23 15.67 18.55 0 9.55",
@@ -75,7 +83,7 @@ const shapes = {
   sparkle: [
     "M28.6 0C28.6 0.05 28.55 4.8 28.26 13.07C27.94 22.38 25.1 26.63 22.86 30.31C20.75 33.78 17.08 35.49 10.8 37.85C4.33 40.28 -0.56 40.66 0.05 40.7C8.05 41.16 13.21 43.1 19.5 47.77C22.44 49.95 24.36 54.04 26.35 58.04C29.95 65.25 29.44 73.48 29.69 74.11C31.56 78.68 30.88 64.33 32.16 61.17C36.61 50.2 40.27 46.91 43.75 43.58C49.15 38.4 58.9 36.55 59.61 36.08C65.7 32.06 50.3 35.36 42.72 29.93C36.56 25.52 33.18 20.04 31.46 17.26C30.48 15.5 29.3 11.95 27.97 7.2C27.5 5.35 27.48 4.65 27.45 3.94",
   ],
-} satisfies Record<string, string[]>
+} satisfies Record<string, string[] | Pick<Doodle, "lines" | "motion">>
 
 export type ShapeName = keyof typeof shapes
 
@@ -95,11 +103,12 @@ export function shape(
     delay,
   }: { x: number; y: number; rotate?: number; scale?: number; flip?: boolean; motion?: Motion; delay?: number },
 ): Doodle {
-  const lines: string[] = shapes[name]
+  const art: string[] | Pick<Doodle, "lines" | "motion"> = shapes[name]
+  const { lines, motion: own } = Array.isArray(art) ? { lines: art, motion: undefined } : art
   const box = bounds(lines)
   let matrix: Matrix = flip ? compose(scaling(-1, 1), translate(2 * box.x + box.w, 0)) : [1, 0, 0, 1, 0, 0]
   matrix = compose(compose(compose(matrix, scaling(scale)), rotation(rotate)), translate(x, y))
-  return { lines: lines.map((d) => transformPath(d, matrix)), motion, delay }
+  return { lines: lines.map((d) => transformPath(d, matrix)), motion: motion ?? own, delay }
 }
 
 /**
@@ -132,8 +141,9 @@ export function arrow({
     to[0] + Math.cos(back + turn) * size,
     to[1] + Math.sin(back + turn) * size,
   ]
-  const [left, right] = [barb(0.55, head), barb(-0.5, head * 0.85)]
-  return { lines: [shaft, smooth([left, to, right])], delay }
+  // Drawn from the upper barb, through the tip, to the lower
+  const [first, last] = [barb(0.55, head), barb(-0.5, head * 0.85)].sort((a, b) => a[1] - b[1])
+  return { lines: [shaft, smooth([first, to, last])], motion: ["draw", "stutter"], delay }
 }
 
 /**

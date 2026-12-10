@@ -46,7 +46,6 @@ const photos: Rect[] = [
 ]
 
 const story: { photo: number; doodle?: Doodle }[] = [
-  { photo: 0 },
   { photo: 0, doodle: { ...doodle("circle", 790.7, 445.1, 193.2, 174.5), boil: true, draw: strokes.circle } },
   { photo: 1, doodle: doodle("rays", 569.1, 87.9, 91.1, 89.1) },
   { photo: 2, doodle: doodle("heart", 1132.7, 913.2, 88.9, 81.4, 11.92) },

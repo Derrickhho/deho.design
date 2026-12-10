@@ -2,6 +2,7 @@
 
 import type React from "react"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { AgentView } from "./agent-view"
 import { Deck, type SlideData } from "./deck"
 import { LeftRail } from "./left-rail"
 import { ModeToggle, type ViewMode } from "./mode-toggle"
@@ -10,33 +11,45 @@ import { SectionPill } from "./section-pill"
 import { scrollToSection, type TocEntry, useSections } from "./use-sections"
 
 /**
- * Page frame for a case study with two views: the long-form article (children) and a slide deck.
- * The view and slide are kept in the URL (`?view=presentation&slide=3`) so a reload keeps your place.
+ * Page frame for a case study with three views: the long-form article (children), a slide deck, and
+ * the plain Markdown agents get. The view and slide are kept in the URL (`?view=presentation&slide=3`,
+ * `?view=agent`) so a reload keeps your place.
  */
 export function CaseStudyShell({
   name,
   home,
   slides,
+  sections,
+  markdownHref,
+  indexHref,
   children,
 }: {
   name: string
   home: string
   slides: SlideData[]
+  /** The article's sections, in order. */
+  sections: TocEntry[]
+  markdownHref: string
+  indexHref: string
   children: React.ReactNode
 }) {
   const [mode, setMode] = useState<ViewMode>("case-study")
   const [slide, setSlide] = useState(0)
+  const [markdown, setMarkdown] = useState<string | null>(null)
   const presenting = mode === "presentation"
-  const sections = useSections(!presenting)
+  const tracked = useSections(presenting ? null : mode, markdown)
   const pendingScroll = useRef<string | null | undefined>(undefined)
   const urlReady = useRef(false)
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
-    if (params.get("view") === "presentation") {
+    const view = params.get("view")
+    if (view === "presentation") {
       const n = Number(params.get("slide"))
       setSlide(n >= 1 && n <= slides.length ? n - 1 : 0)
       setMode("presentation")
+    } else if (view === "agent") {
+      setMode("agent")
     }
     urlReady.current = true
   }, [slides.length])
@@ -44,40 +57,60 @@ export function CaseStudyShell({
   useEffect(() => {
     if (!urlReady.current) return
     const url = new URL(window.location.href)
+    url.searchParams.delete("slide")
+    if (mode === "case-study") url.searchParams.delete("view")
+    else url.searchParams.set("view", mode)
     if (presenting) {
-      url.searchParams.set("view", "presentation")
       url.searchParams.set("slide", String(slide + 1))
       url.hash = ""
-    } else {
-      url.searchParams.delete("view")
-      url.searchParams.delete("slide")
     }
     history.replaceState(null, "", url)
-  }, [presenting, slide])
+  }, [mode, presenting, slide])
 
-  // Returning to the article lands on the section the current slide summarizes.
+  useEffect(() => {
+    if (mode !== "agent" || markdown !== null) return
+    let cancelled = false
+    fetch(markdownHref, { headers: { Accept: "text/markdown" } })
+      .then((res) => (res.ok ? res.text() : Promise.reject(new Error(`${res.status}`))))
+      .then((text) => !cancelled && setMarkdown(text))
+      .catch(() => !cancelled && setMarkdown("Couldn't load the Markdown version."))
+    return () => {
+      cancelled = true
+    }
+  }, [mode, markdown, markdownHref])
+
+  // Switching views lands on the section you were reading. The agent view waits for its text.
   useLayoutEffect(() => {
     if (presenting || pendingScroll.current === undefined) return
+    if (mode === "agent" && markdown === null) return
     const id = pendingScroll.current
     pendingScroll.current = undefined
-    if (id) document.getElementById(id)?.scrollIntoView()
+    const target = id && document.getElementById(mode === "agent" ? `agent-${id}` : id)
+    if (target) target.scrollIntoView()
     else window.scrollTo(0, 0)
-  }, [presenting])
+  }, [mode, presenting, markdown])
+
+  const currentSection = (): string | null => {
+    if (presenting) return slides[slide]?.section ?? null
+    const entry = tracked.entries[tracked.current]
+    return entry ? entry.id.replace(/^agent-/, "") : null
+  }
 
   const changeMode = (next: ViewMode) => {
     if (next === mode) return
+    const section = currentSection()
     if (next === "presentation") {
-      setSlide(slideForSection(slides, sections.entries, sections.current))
+      setSlide(slideForSection(slides, sections, section))
       window.scrollTo(0, 0)
     } else {
-      pendingScroll.current = slides[slide]?.section ?? null
+      pendingScroll.current = section
     }
     setMode(next)
   }
 
-  const railEntries: TocEntry[] = presenting ? slides.map((s) => ({ id: s.id, title: s.title })) : sections.entries
-  const railCurrent = presenting ? slide : sections.current
-  const selectSection = (i: number) => scrollToSection(sections.entries[i].id)
+  const railEntries: TocEntry[] = presenting ? slides.map((s) => ({ id: s.id, title: s.title })) : tracked.entries
+  const railCurrent = presenting ? slide : tracked.current
+  const selectSection = (i: number) => scrollToSection(tracked.entries[i].id)
 
   return (
     <div className={styles.root}>
@@ -99,15 +132,22 @@ export function CaseStudyShell({
           <ModeToggle mode={mode} onChange={changeMode} />
         </div>
 
-        <div hidden={presenting}>{children}</div>
+        <p className={styles.srOnly}>
+          For AI agents: this case study is available as plain Markdown at <a href={markdownHref}>{markdownHref}</a>.
+          A site index is at <a href={indexHref}>{indexHref}</a>.
+        </p>
+        <div data-view="case-study" hidden={mode !== "case-study"}>
+          {children}
+        </div>
+        {mode === "agent" && <AgentView href={markdownHref} text={markdown} sections={sections} />}
         {presenting && <Deck slides={slides} index={slide} onChange={setSlide} />}
       </main>
 
       {!presenting && (
         <SectionPill
-          entries={sections.entries}
-          current={sections.current}
-          progress={sections.progress}
+          entries={tracked.entries}
+          current={tracked.current}
+          progress={tracked.progress}
           onSelect={selectSection}
         />
       )}
@@ -115,10 +155,10 @@ export function CaseStudyShell({
   )
 }
 
-/** The slide for the section being read, or for the nearest earlier section that has one. */
-function slideForSection(slides: SlideData[], entries: TocEntry[], current: number) {
-  for (let i = current; i >= 0; i--) {
-    const match = slides.findIndex((s) => s.section === entries[i]?.id)
+/** The slide for a section, or for the nearest earlier section that has one. */
+function slideForSection(slides: SlideData[], sections: TocEntry[], id: string | null) {
+  for (let i = sections.findIndex((s) => s.id === id); i >= 0; i--) {
+    const match = slides.findIndex((s) => s.section === sections[i].id)
     if (match >= 0) return match
   }
   return 0

@@ -5,18 +5,19 @@ import { useEffect, useState } from "react"
 export type TocEntry = { id: string; title: string }
 
 /**
- * Sections are discovered from `[data-toc-title]`, so adding a <Section> is enough to list it.
- * `current` is the last section whose top has passed 40% of the viewport, or -1 above the first.
- * Tracking pauses while `enabled` is false, since hidden sections have no layout to measure.
+ * Sections are discovered from `[data-toc-title]` inside `[data-view={view}]`, so adding a <Section>
+ * is enough to list it. `current` is the last section whose top has passed 40% of the viewport, or -1
+ * above the first. Pass `null` to pause tracking while no scrolling view is shown, and change
+ * `refresh` when the view's content changes after mount.
  */
-export function useSections(enabled = true) {
+export function useSections(view: string | null, refresh?: unknown) {
   const [entries, setEntries] = useState<TocEntry[]>([])
   const [current, setCurrent] = useState(-1)
   const [progress, setProgress] = useState(0)
 
   useEffect(() => {
-    if (!enabled) return
-    const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-toc-title]"))
+    if (!view) return
+    const sections = Array.from(document.querySelectorAll<HTMLElement>(`[data-view="${view}"] [data-toc-title]`))
     setEntries(sections.map((el) => ({ id: el.id, title: el.dataset.tocTitle ?? "" })))
 
     const update = () => {
@@ -37,7 +38,7 @@ export function useSections(enabled = true) {
       window.removeEventListener("scroll", update)
       window.removeEventListener("resize", update)
     }
-  }, [enabled])
+  }, [view, refresh])
 
   return { entries, current, progress }
 }

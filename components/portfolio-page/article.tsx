@@ -49,6 +49,10 @@ export function Mono({ children }: { children: React.ReactNode }) {
   return <span className={styles.mono}>{children}</span>
 }
 
+export function Muted({ children }: { children: React.ReactNode }) {
+  return <span className={styles.muted}>{children}</span>
+}
+
 /** A top-level section. Its heading feeds the floating table of contents. */
 export function Section({
   id,

@@ -12,9 +12,12 @@ const DELAY = 0.15
 /** Slide pixels per second, kept within a range so short doodles don't flash and long ones don't drag */
 const SPEED = 450
 const DURATION = [0.3, 0.8]
+/** Each flicked line, however long */
+const FLICK_DURATION = 0.14
 
-/** When each line enters: lines run back to back, sharing the doodle's duration by length. */
-function timings({ lines, delay = DELAY }: Doodle) {
+/** When each line enters: lines run back to back, drawn ones sharing the doodle's duration by length. */
+function timings({ lines, motion, delay = DELAY }: Doodle) {
+  if (motion === "flick") return lines.map((_, i) => ({ duration: FLICK_DURATION, delay: delay + i * FLICK_DURATION }))
   const lengths = lines.map(pathLength)
   const total = lengths.reduce((sum, length) => sum + length, 0)
   const duration = Math.min(DURATION[1], Math.max(DURATION[0], total / SPEED))
@@ -68,7 +71,7 @@ function BrushStrokes({ doodle }: { doodle: Doodle }) {
             d={doodle.lines[i]}
             pathLength={1}
             strokeDasharray="1 2"
-            className="animate-doodle-draw motion-reduce:animate-none"
+            className={`${doodle.motion === "flick" ? "animate-doodle-flick" : "animate-doodle-draw"} motion-reduce:animate-none`}
             style={
               {
                 "--doodle-duration": `${duration}s`,

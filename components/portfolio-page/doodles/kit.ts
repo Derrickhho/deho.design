@@ -16,10 +16,18 @@ import {
  * named shape from the set, or generate an arrow, circle, underline or fan that fits what it points at.
  */
 
-/** A doodle is a set of lines, drawn one after another at an even pace, so longer lines take longer. */
+/**
+ * How a doodle's lines draw in, one after another: `draw` traces them at an even, eased pace, so longer lines
+ * take longer; `flick` snaps each one out quickly, whatever its length.
+ */
+export type Motion = "draw" | "flick"
+
+/** A doodle is a set of lines. */
 export type Doodle = {
   /** Centerlines in slide pixels, in drawing order (an arrow's shaft first) */
   lines: string[]
+  /** `draw` unless set */
+  motion?: Motion
   /** When the entrance starts, in seconds after the slide loads */
   delay?: number
 }
@@ -83,14 +91,15 @@ export function shape(
     rotate = 0,
     scale = 1,
     flip = false,
+    motion,
     delay,
-  }: { x: number; y: number; rotate?: number; scale?: number; flip?: boolean; delay?: number },
+  }: { x: number; y: number; rotate?: number; scale?: number; flip?: boolean; motion?: Motion; delay?: number },
 ): Doodle {
   const lines: string[] = shapes[name]
   const box = bounds(lines)
   let matrix: Matrix = flip ? compose(scaling(-1, 1), translate(2 * box.x + box.w, 0)) : [1, 0, 0, 1, 0, 0]
   matrix = compose(compose(compose(matrix, scaling(scale)), rotation(rotate)), translate(x, y))
-  return { lines: lines.map((d) => transformPath(d, matrix)), delay }
+  return { lines: lines.map((d) => transformPath(d, matrix)), motion, delay }
 }
 
 /**
@@ -168,7 +177,7 @@ export function underline({ x, y, w, delay }: { x: number; y: number; w: number;
 }
 
 /**
- * Short strokes fanning out of a point, like emphasis marks, drawn one after another. `angle` is the middle
+ * Short strokes fanning out of a point, like emphasis marks, flicked out one after another. `angle` is the middle
  * stroke's direction in degrees, clockwise from pointing right; the rest fan out `spread` degrees apart.
  * `length` is the outer strokes' length; strokes grow toward the middle, which is half again as long.
  */
@@ -201,5 +210,5 @@ export function fan({
     const reach = length * (1 + 0.5 * (middle ? 1 - Math.abs(i - middle) / middle : 1))
     return smooth([along(gap), bow(gap + reach / 2, 2), along(gap + reach)])
   })
-  return { lines, delay }
+  return { lines, motion: "flick", delay }
 }

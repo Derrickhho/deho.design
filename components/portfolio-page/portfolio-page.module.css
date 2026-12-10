@@ -22,45 +22,15 @@
   -webkit-font-smoothing: antialiased;
 }
 
-@media (prefers-color-scheme: dark) {
-  :global(html:not([data-theme="light"])) .root {
-    --pp-bg: #111112;
-    --pp-text: #ededed;
-    --pp-muted: rgba(255, 255, 255, 0.45);
-    --pp-faint: rgba(255, 255, 255, 0.3);
-    --pp-rule: rgba(255, 255, 255, 0.08);
-    --pp-placeholder: #1d1d1f;
-    --pp-placeholder-strong: #262628;
-    --pp-placeholder-text: rgba(255, 255, 255, 0.28);
-    --pp-surface: #18181a;
-    --pp-pill: #1d1d1f;
-    --pp-pill-border: rgba(255, 255, 255, 0.08);
-  }
-}
-
-:global(html[data-theme="dark"]) .root {
-  --pp-bg: #111112;
-  --pp-text: #ededed;
-  --pp-muted: rgba(255, 255, 255, 0.45);
-  --pp-faint: rgba(255, 255, 255, 0.3);
-  --pp-rule: rgba(255, 255, 255, 0.08);
-  --pp-placeholder: #1d1d1f;
-  --pp-placeholder-strong: #262628;
-  --pp-placeholder-text: rgba(255, 255, 255, 0.28);
-  --pp-surface: #18181a;
-  --pp-pill: #1d1d1f;
-  --pp-pill-border: rgba(255, 255, 255, 0.08);
-}
-
-/* Overscroll and the area behind the page use the article background. */
+/* The page is always light, regardless of system or site theme. */
 :global(html):has(.root) {
+  color-scheme: light;
   --finder-background: #fcfcfb;
 }
 
-@media (prefers-color-scheme: dark) {
-  :global(html:not([data-theme="light"])):has(.root) {
-    --finder-background: #111112;
-  }
+:global(html):has(.root) .root ::selection {
+  background-color: #add6ff;
+  color: #202020;
 }
 
 .root a {

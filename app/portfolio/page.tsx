@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import {
   A,
   ArticleHeader,
@@ -27,6 +27,11 @@ import styles from "../../components/portfolio-page/portfolio-page.module.css"
 export const metadata: Metadata = {
   title: "Portfolio — Derrick Ho",
   description: "Selected work by Derrick Ho, 2018 to now.",
+}
+
+export const viewport: Viewport = {
+  themeColor: "#fcfcfb",
+  colorScheme: "light",
 }
 
 const HOME = "/"

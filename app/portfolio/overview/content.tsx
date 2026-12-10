@@ -23,6 +23,12 @@ function doodle(name: string, x: number, y: number, w: number, h: number, rotate
   return { src: `/portfolio/overview/${name}.svg`, x, y, w, h, rotate }
 }
 
+/** Centerlines of the line doodles, from their Figma vectors, in each doodle's own viewBox. */
+const strokes = {
+  squiggle:
+    "M3.12 28.28C3.12 28.28 17.3 3.28 20.97 3.28C24.64 3.28 37.53 26.24 40.7 26.24C43.87 26.24 62.82 3.28 67.68 3.28C72.53 3.28 78.19 20.75 81.56 20.87C84.93 21 109.33 3.28 113.79 3.28C118.25 3.28 134.12 22.54 134.12 22.54",
+}
+
 /** The photo story after the title slide. A photo listed twice stays put while its doodle changes. */
 const photos: Rect[] = [
   { x: 331, y: 115, w: 1258, h: 851 },
@@ -114,7 +120,7 @@ export const slides: SlideData[] = [
   {
     id: "intro",
     title: "Intro",
-    content: <TitleCardSlide title={author.split(" ")[0]} doodle={{ ...doodle("squiggle", 106.9, 768.7, 136.4, 29.9), boil: true }} />,
+    content: <TitleCardSlide title={author.split(" ")[0]} doodle={{ ...doodle("squiggle", 106.9, 768.7, 136.4, 29.9), boil: true, draw: strokes.squiggle }} />,
   },
   ...story.map(({ photo, doodle: mark }, i) => {
     const previous = story[i - 1]?.photo

@@ -11,9 +11,10 @@ export type Rect = { x: number; y: number; w: number; h: number }
 
 /**
  * A hand-drawn mark from `public/portfolio/overview`, placed at its rendered size. With `boil`, its brush
- * edges jitter like a redrawn animation frame.
+ * edges jitter like a redrawn animation frame. With `draw`, the mark's centerline (in its own viewBox), it
+ * draws itself in along that line when the slide loads.
  */
-export type Doodle = Rect & { src: string; rotate?: number; boil?: boolean }
+export type Doodle = Rect & { src: string; rotate?: number; boil?: boolean; draw?: string }
 
 function box({ x, y, w, h }: Rect, extra?: React.CSSProperties) {
   return { "--x": x, "--y": y, "--w": w, "--h": h, ...extra } as React.CSSProperties
@@ -29,9 +30,12 @@ function Canvas({ children }: { children: React.ReactNode }) {
 
 function DoodleMark({ doodle }: { doodle: Doodle }) {
   const style = box(doodle, doodle.rotate ? { transform: `rotate(${doodle.rotate}deg)` } : undefined)
-  if (!doodle.boil) return <img src={doodle.src} alt="" aria-hidden className={styles.ovBox} style={style} />
-  // Drawn inline so the filter works everywhere; Safari is unreliable with SVG filters on <img>.
+  if (!doodle.boil && !doodle.draw) {
+    return <img src={doodle.src} alt="" aria-hidden className={styles.ovBox} style={style} />
+  }
+  // Drawn inline so filters and masks work everywhere; Safari is unreliable with SVG filters on <img>.
   // Each doodle file is one path with the id "mark", and its viewBox is the doodle's size.
+  const maskId = doodle.draw ? `doodle-draw-${doodle.src.replace(/\W/g, "-")}` : undefined
   return (
     <svg
       aria-hidden
@@ -40,8 +44,27 @@ function DoodleMark({ doodle }: { doodle: Doodle }) {
       className={`${styles.ovBox} ${styles.ovDoodle}`}
       style={style}
     >
-      <BoilFilter />
-      <use href={`${doodle.src}#mark`} className={styles.ovBoil} />
+      {doodle.boil && <BoilFilter />}
+      {doodle.draw && (
+        <mask id={maskId} maskUnits="userSpaceOnUse" x={-10} y={-10} width={doodle.w + 20} height={doodle.h + 20}>
+          {/* Wider than the 10px brush plus its jitter, with round caps to uncover the brush's ends */}
+          <path
+            d={doodle.draw}
+            pathLength={1}
+            fill="none"
+            stroke="white"
+            strokeWidth={18}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={styles.ovDraw}
+          />
+        </mask>
+      )}
+      <use
+        href={`${doodle.src}#mark`}
+        className={doodle.boil ? styles.ovBoil : undefined}
+        mask={maskId && `url(#${maskId})`}
+      />
     </svg>
   )
 }

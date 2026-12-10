@@ -224,8 +224,9 @@ export function underline({ x, y, w, delay }: { x: number; y: number; w: number;
 }
 
 /**
- * Short strokes radiating out of a point, like emphasis marks. `angle` is the middle stroke's direction in
- * degrees, clockwise from pointing right; the rest fan out `spread` degrees apart.
+ * Short strokes radiating out of a point, like emphasis marks, drawn one after another from the point
+ * outward. `angle` is the middle stroke's direction in degrees, clockwise from pointing right; the rest fan
+ * out `spread` degrees apart.
  */
 export function burst({
   at,
@@ -254,5 +255,5 @@ export function burst({
     }
     return smooth([along(gap), bow(gap + length / 2, 2), along(gap + length)])
   })
-  return { type: "pop", strokes, origin: at, delay }
+  return { type: "line", strokes, delay }
 }

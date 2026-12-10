@@ -27,6 +27,8 @@ function doodle(name: string, x: number, y: number, w: number, h: number, rotate
 const strokes = {
   squiggle:
     "M3.12 28.28C3.12 28.28 17.3 3.28 20.97 3.28C24.64 3.28 37.53 26.24 40.7 26.24C43.87 26.24 62.82 3.28 67.68 3.28C72.53 3.28 78.19 20.75 81.56 20.87C84.93 21 109.33 3.28 113.79 3.28C118.25 3.28 134.12 22.54 134.12 22.54",
+  circle:
+    "M193.51 41.59C171.56 0.55 125.79 -9.52 65.57 22.7C21.37 46.35 -11.67 98.57 10.29 139.62C34.97 185.74 96.18 179.55 141.08 143.81C182.11 111.14 191.69 81.3 177.14 37.17",
 }
 
 /** The photo story after the title slide. A photo listed twice stays put while its doodle changes. */
@@ -45,7 +47,7 @@ const photos: Rect[] = [
 
 const story: { photo: number; doodle?: Doodle }[] = [
   { photo: 0 },
-  { photo: 0, doodle: doodle("circle", 790.7, 445.1, 193.2, 174.5) },
+  { photo: 0, doodle: { ...doodle("circle", 790.7, 445.1, 193.2, 174.5), boil: true, draw: strokes.circle } },
   { photo: 1, doodle: doodle("rays", 569.1, 87.9, 91.1, 89.1) },
   { photo: 2, doodle: doodle("heart", 1132.7, 913.2, 88.9, 81.4, 11.92) },
   { photo: 3, doodle: doodle("glasses", 532.1, 200.7, 161.4, 59.9) },

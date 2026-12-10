@@ -24,9 +24,16 @@ import { SectionPill } from "../../components/portfolio-page/section-pill"
 import { SteppedFigure } from "../../components/portfolio-page/stepped-figure"
 import styles from "../../components/portfolio-page/portfolio-page.module.css"
 
+const project = {
+  name: "Project name",
+  company: "Company",
+  year: "2025",
+  summary: "One line on what this project is and why it mattered.",
+}
+
 export const metadata: Metadata = {
-  title: "Portfolio — Derrick Ho",
-  description: "Selected work by Derrick Ho, 2018 to now.",
+  title: `${project.name} — Derrick Ho`,
+  description: project.summary,
 }
 
 export const viewport: Viewport = {
@@ -36,7 +43,7 @@ export const viewport: Viewport = {
 
 const HOME = "/"
 
-export default function PortfolioPage() {
+export default function CaseStudyPage() {
   return (
     <div className={styles.root}>
       <LeftRail name="Derrick Ho" href={HOME} />
@@ -47,267 +54,227 @@ export default function PortfolioPage() {
         </a>
 
         <article>
-          <ArticleHeader title="Portfolio" date="December, 2026" />
+          <ArticleHeader title={project.name} date={`${project.company}, ${project.year}`} />
 
           <P>
-            This is where I keep the work I&apos;ve made over the last eight or so years: products I helped ship, the
-            systems underneath them, and a few things I made just for fun.
-            <FootnoteRef n={1} /> Most of it starts with the problem, because the pixels only make sense next to the
-            reason for them.
+            Open with the project in two or three sentences: what it is, who it&apos;s for, and what changed because of
+            it.
+            <FootnoteRef n={1} /> Someone who reads only this paragraph should still know why the project is worth their
+            time.
           </P>
 
-          <BentoFigure caption="A few things from the last eight years." />
+          <Figure ratio="16 / 10" label="Hero" caption="The shipped design, shown the way people actually used it." />
 
           <P>
-            I&apos;ve worked across legal, climate, community, finance and productivity. The products are very
-            different, but the job has mostly been the same: find the one thing a person is trying to get done, and
-            take everything else out of the way.
+            Follow with one short paragraph that sets up the story. Name the tension: what made this hard, and what
+            you were trying to protect while you changed it.
           </P>
 
-          <Section id="currently" title="Currently">
-            <P>
-              I lead design for the Core Assistant and Agent experience at <A href="https://harvey.ai">Harvey</A> in San
-              Francisco. Most days that means working out how much a lawyer should see of what an agent is doing, and
-              when it should stop and ask.
-            </P>
-
-            <Brief label="The question I keep coming back to">
-              How do you make an agent&apos;s work easy to trust without making the person read all of it?
-            </Brief>
-
-            <P note="still very much in progress">
-              It&apos;s the first time the thing I&apos;m designing can surprise me. A lot of the work below is about
-              making that feel like a good surprise.
-            </P>
-          </Section>
-
-          <Section id="whats-in-here" title="What's in here">
-            <Figure ratio="16 / 10" caption="Everything on this page, grouped by kind." />
-
+          <Section id="overview" title="Overview">
             <DefinitionList
               items={[
-                {
-                  term: <Mono>product/</Mono>,
-                  body: "End-to-end product work: research, flows, interface and the details that ship with it. Each one starts with the brief as it was given to me.",
-                },
-                {
-                  term: <Mono>systems/</Mono>,
-                  body: "Design systems, components and the rules that hold them together, mostly so a team can move fast without everything drifting apart.",
-                },
-                {
-                  term: <Mono>prototypes/</Mono>,
-                  body: "Code prototypes for interactions that a static mock can't explain, like motion, streaming text or anything that responds to a cursor.",
-                },
-                {
-                  term: <Mono>side-projects/</Mono>,
-                  body: "Things I made on my own time: a card game for learning Cantonese, a small open-source library and a lot of doodles.",
-                },
-                {
-                  term: <Mono>notes/</Mono>,
-                  body: "Short write-ups on what I learned along the way, including the parts that didn't work.",
-                },
+                { term: "Role", body: "Your title on the project, and what you personally owned versus contributed to." },
+                { term: "Team", body: "Who you worked with: design, engineering, product, research, and anyone else." },
+                { term: "Timeline", body: "How long it took from kickoff to launch, and when it shipped." },
+                { term: "Platform", body: "Web, iOS, Android, desktop, or a mix." },
+                { term: "Outcome", body: "The one result you'd lead with if you only had a sentence." },
               ]}
             />
           </Section>
 
-          <Section id="how-i-work" title="How I work">
+          <Section id="context" title="Context">
             <P>
-              Every project is different, but most of mine move through the same five stages. Here&apos;s one feature
-              going from the first conversation to the version that shipped.
+              Describe the situation before the project started. Who uses the product, what was happening at the
+              company, and why this came up when it did.
             </P>
+            <P>Keep it short. Readers need just enough background to understand the problem, not the company history.</P>
+
+            <Brief label="The brief, as it was given">
+              Quote the original ask here, word for word if you can. It&apos;s often worth showing how the brief changed
+              once you understood the problem.
+            </Brief>
+          </Section>
+
+          <Section id="problem" title="The problem">
+            <P>
+              State the problem in one sentence, from the user&apos;s point of view. Then explain why it mattered to the
+              business.
+            </P>
+
+            <Figure ratio="16 / 10" caption="The experience before the project. Point at where it broke down." />
+
+            <P note="the real problem">
+              If the problem you ended up solving was different from the one in the brief, say so here. This is often
+              the most interesting part of a case study.
+            </P>
+          </Section>
+
+          <Section id="research" title="Research">
+            <P>
+              Explain how you learned about the problem: interviews, data, support tickets, competitive audits. Then
+              share the few findings that shaped the work.
+            </P>
+
+            <CardGrid>
+              <Card caption="Insight one. What you saw, and why it changed the direction." />
+              <Card caption="Insight two. A quote or a number makes it stick." />
+              <Card caption="Insight three. Something that surprised the team." />
+              <Card caption="Insight four. A constraint you discovered and had to design around." />
+            </CardGrid>
+
+            <P>Close with the principles or goals that came out of the research, so the decisions later have a reason.</P>
+          </Section>
+
+          <Section id="process" title="Process">
+            <P>Walk through how the work moved from the first idea to the shipped version.</P>
 
             <SteppedFigure
               steps={[
-                { label: "Listen", caption: "Sitting with the people who'll use it. What they say, and what they do instead." },
-                { label: "Frame", caption: "One sentence for the problem, and one for what success looks like." },
-                { label: "Sketch", caption: "Lots of rough options, quickly. Most of them are wrong, which is the point." },
-                { label: "Prototype", caption: "The best two or three, built for real, so the motion and timing can be felt." },
-                { label: "Ship", caption: "Polish, edge cases, and watching what happens once it's out." },
+                { label: "Explore", caption: "Wide, rough options. Show the range, not just the winner." },
+                { label: "Narrow", caption: "The two or three directions worth pushing on, and why the rest were cut." },
+                { label: "Prototype", caption: "The direction built for real, so the motion and timing could be felt." },
+                { label: "Test", caption: "What happened when real people used it." },
+                { label: "Refine", caption: "What changed because of testing, and what made it to launch." },
               ]}
             />
 
             <P>
-              Left to myself, I drift toward the prototype too early. The stages are there to keep me honest about
-              whether I actually understand the problem yet.
+              Then list the decisions that defined the project. Each one should say what you chose, and what you gave up.
             </P>
 
             <Table
-              head={["Stage", "What gets decided"]}
+              head={["Decision", "Why"]}
               rows={[
-                ["1. Listen", "Who it's for, what they're trying to get done, and what they do today."],
-                ["2. Frame", "The problem in one sentence, the constraints and how we'll know it worked."],
-                ["3. Sketch", "The shape of the solution. Breadth first, then a few directions worth pushing on."],
-                ["4. Prototype", "How it feels: the motion, the timing and the states a static mock hides."],
-                ["5. Ship", "The details, the edge cases and the follow-ups once real people use it."],
+                ["Decision one", "The reasoning, and the alternative you set aside."],
+                ["Decision two", "The trade-off, and who it was for."],
+                ["Decision three", "The constraint that forced it, technical or otherwise."],
+                ["Decision four", "What testing told you."],
               ]}
             />
           </Section>
 
-          <Section id="harvey" title="Harvey" meta="2025 – Present">
+          <Section id="explorations" title="Explorations">
             <P>
-              Leading the Core Assistant and Agent team, and learning a lot about the law. Harvey is used by lawyers at
-              firms and in-house teams, so every answer has to show its work.
+              Show the directions that didn&apos;t ship. They prove the final design was a choice, not the first idea.
             </P>
 
-            <Figure ratio="16 / 10" caption="The assistant, mid-task. The plan sits beside the answer, not above it." />
+            <Subheading>Direction A</Subheading>
+            <P>What it tried to do, what was good about it, and why it didn&apos;t go forward.</P>
+            <Figure ratio="16 / 9" caption="Direction A, at its most complete." />
 
-            <Subheading>Assistant</Subheading>
-            <P>
-              The assistant is where most people start. The work here was about making long, careful answers easy to
-              scan and easy to check against their sources.
-            </P>
-            <Figure ratio="16 / 9" caption="Citations open in place, so checking a source never loses your spot." />
-
-            <Subheading>Agents</Subheading>
-            <P>
-              Agents take on longer work and come back with something finished. The hard part is the middle: showing
-              enough progress to trust it, without asking anyone to watch.
-            </P>
-            <Grid>
+            <Subheading>Direction B</Subheading>
+            <P>Same again. If parts of it survived into the final design, point them out.</P>
+            <Grid columns={3}>
               <Placeholder ratio="4 / 5" />
               <Placeholder ratio="4 / 5" strong />
+              <Placeholder ratio="4 / 5" />
             </Grid>
-            <Figure caption="Left, the plan an agent proposes. Right, what it hands back.">
+            <Figure caption="Direction B, from first sketch to the version we tested.">
               <Placeholder ratio="16 / 7" />
             </Figure>
           </Section>
 
-          <Section id="watershed" title="Watershed" meta="2023 – 2025">
+          <Section id="solution" title="The solution">
             <P>
-              Did some things to reduce the world&apos;s carbon emissions, and learned a lot about science, regulation
-              and AI along the way.
+              Introduce what shipped. Lead with the core idea in a sentence, then walk through the key pieces one at a
+              time.
             </P>
 
-            <Pair
-              title="Measuring a footprint"
-              brief="Make it possible for a sustainability team to see where their emissions come from, and trust the number enough to act on it."
-              before={[
-                { at: 22, text: "every category shouting" },
-                { at: 58, text: "a number with no source" },
-                { at: 82, text: "three filters nobody used" },
-              ]}
-              after={[
-                { at: 30, text: "one number, then the why" },
-                { at: 70, text: "sources one click away" },
-              ]}
-            />
+            <BentoFigure caption="The final design at a glance." />
 
-            <P>
-              The first version answered every question at once. The one that shipped answers one, then lets you pull
-              on the thread.
-            </P>
-          </Section>
+            <Subheading>Key feature one</Subheading>
+            <P>What it does, the problem it solves, and the detail you&apos;re proudest of.</P>
+            <Figure ratio="16 / 10" caption="Caption the one thing to look at in this image." />
 
-          <Section id="common-room" title="Common Room" meta="2021 – 2023">
-            <P>
-              Reunited with some Dropboxers and worked on a little bit of everything. Launched a product from zero to GA,
-              and learned a lot about B2B and the art of customer obsession. Common Room was later acquired by Zoom.
-            </P>
+            <Subheading>Key feature two</Subheading>
+            <P>Mobile screens, flows, or states work well side by side.</P>
+            <Grid>
+              <Placeholder ratio="4 / 5" />
+              <Placeholder ratio="4 / 5" strong />
+            </Grid>
+            <Figure caption="Left, the default state. Right, what happens after the key interaction.">
+              <Placeholder ratio="16 / 7" />
+            </Figure>
 
-            <Figure ratio="16 / 10" caption="The community overview, from launch day." />
-
-            <CardGrid>
-              <Card caption="Member profiles pull in activity from every channel." />
-              <Card caption="Segments you build once and keep up to date on their own." />
-              <Card caption="Signals that surface the people worth reaching out to." />
-              <Card caption="The onboarding flow that took a new team from zero to first insight." />
-            </CardGrid>
-          </Section>
-
-          <Section id="robinhood" title="Robinhood" meta="2020 – 2021">
-            <P>
-              Built out the Growth team as we scaled through GameStop and an IPO. It was a strange, fast time, and most
-              of the work was about helping millions of new people feel at home quickly.
-            </P>
-
-            <Figure ratio="16 / 10" caption="Onboarding, rebuilt for a much bigger and much newer audience." />
-
-            <Subheading>Phones</Subheading>
-            <P>Almost everything at Robinhood happened on a phone, so most of the work did too.</P>
+            <Subheading>Key feature three</Subheading>
+            <P>For a flow, show it as steps on phones.</P>
             <Grid columns={3}>
               <Placeholder ratio="9 / 19" />
               <Placeholder ratio="9 / 19" strong />
               <Placeholder ratio="9 / 19" />
             </Grid>
-            <Figure caption="Referrals, from the invite to the first stock landing in a new account.">
-              <Placeholder ratio="16 / 6" />
-            </Figure>
           </Section>
 
-          <Section id="dropbox" title="Dropbox" meta="2018 – 2020">
-            <P>
-              Designed Dropbox Paper. Learned a lot, and made a lot of lifelong friends.
-              <FootnoteRef n={2} />
-            </P>
+          <Section id="before-and-after" title="Before and after">
+            <P>Put the old and new versions next to each other, and point at what changed.</P>
 
-            <Figure ratio="16 / 10" caption="A Paper doc, with comments, tasks and a teammate typing." />
-
-            <CardGrid>
-              <Card caption="Templates that start a doc with just enough structure." />
-              <Card caption="Comments that stay attached to the words they're about." />
-            </CardGrid>
-          </Section>
-
-          <Section id="side-projects" title="Side projects">
-            <P>Some things I make for no reason other than wanting them to exist.</P>
-
-            <Subheading>AiYa!</Subheading>
-            <P>
-              A Cantonese taboo game for learning the language with friends. My first time dabbling in print. It&apos;s
-              stocked at <A href="https://www.abacusrow.com/products/derrick-ho-game-card-aiya">Abacus Row</A> and{" "}
-              <A href="https://www.onwaverly.com/products/aiya-card-game">On Waverly</A>.
-            </P>
-            <Grid columns={3}>
-              <Placeholder ratio="1 / 1" />
-              <Placeholder ratio="1 / 1" strong />
-              <Placeholder ratio="1 / 1" />
-            </Grid>
-            <Figure caption="The box, the open box and the cards.">
-              <Placeholder ratio="16 / 7" />
-            </Figure>
-
-            <Subheading>Linecove</Subheading>
-            <P>
-              A small library that rounds the corners of the highlight when you select text, like the ones on <A href={HOME}>deho.design</A>.
-              Try it at <A href="https://linecove.deho.design">linecove.deho.design</A>, or read the source on{" "}
-              <A href="https://github.com/Derrickhho/linecove">GitHub</A>.
-            </P>
-            <Figure ratio="16 / 7" caption="Selection, before and after Linecove." />
-
-            <Subheading>Derrick.Doodles</Subheading>
-            <P note="just for fun">
-              Sometimes I like to draw. Some of them are for sale at{" "}
-              <A href="https://derrickdoodles.com">derrickdoodles.com</A>, and the rest end up on{" "}
-              <A href="https://instagram.com/derrick.doodles">Instagram</A>.
-            </P>
-            <CardGrid>
-              <Card ratio="1 / 1" caption="A forest." />
-              <Card ratio="1 / 1" caption="A cake." />
-            </CardGrid>
-          </Section>
-
-          <Section id="timeline" title="Timeline">
-            <Table
-              head={["Years", "Where"]}
-              rows={[
-                ["2025 – Present", <>Harvey. Core Assistant and Agent.</>],
-                ["2023 – 2025", <>Watershed. Climate, measurement and AI.</>],
-                ["2021 – 2023", <>Common Room. Zero to GA; acquired by Zoom.</>],
-                ["2020 – 2021", <>Robinhood. Growth, through GameStop and an IPO.</>],
-                ["2018 – 2020", <>Dropbox. Dropbox Paper.</>],
+            <Pair
+              title="The core screen"
+              brief="Restate the goal for this screen in one sentence."
+              before={[
+                { at: 22, text: "what was confusing" },
+                { at: 58, text: "what was missing" },
+                { at: 82, text: "what got in the way" },
+              ]}
+              after={[
+                { at: 30, text: "what's clearer now" },
+                { at: 70, text: "what's new" },
               ]}
             />
           </Section>
 
-          <Section id="for-now" title="For now">
+          <Section id="details" title="Details">
+            <P>The small things: interactions, motion, empty states and edge cases that show the level of care.</P>
+
+            <CardGrid>
+              <Card caption="A micro-interaction, and why it feels right." />
+              <Card caption="An empty state that helps someone get started." />
+              <Card caption="An error state, and how it recovers." />
+              <Card caption="A piece of motion that explains a change." />
+            </CardGrid>
+          </Section>
+
+          <Section id="results" title="Results">
             <P>
-              This page is a work in progress, like most of the things on it. I&apos;ll keep adding to it as projects
-              ship and as I find the time to write about the older ones.
+              Share what happened after launch. Numbers are best, but a quote from a customer or teammate works too.
+              <FootnoteRef n={2} />
             </P>
+
+            <Table
+              head={["Metric", "Change"]}
+              rows={[
+                ["Metric one", <Mono>+00%</Mono>],
+                ["Metric two", <Mono>−00%</Mono>],
+                ["Metric three", <Mono>00 → 00</Mono>],
+                ["Qualitative", "A line on how people reacted to it."],
+              ]}
+            />
+
+            <P>If the project is still running, say what&apos;s next and what you&apos;d measure.</P>
+          </Section>
+
+          <Section id="reflection" title="Reflection">
             <P>
-              If something here is interesting, or you&apos;re working on something you think I&apos;d like, I&apos;d
-              love to hear about it. Email me at <A href="mailto:derrickhho@gmail.com">derrickhho@gmail.com</A>, or find
-              me on <A href="https://linkedin.com/in/derrickhho">LinkedIn</A> and <A href="https://x.com/derrickhho">X</A>.
+              What you learned, what you&apos;d do differently, and what you&apos;d keep. Be honest. The parts that
+              didn&apos;t work often say more about how you think than the parts that did.
+            </P>
+            <P note="worth the space">
+              End with the one idea from this project you&apos;ve carried into everything since.
+            </P>
+          </Section>
+
+          <Section id="credits" title="Credits">
+            <Table
+              head={["Role", "People"]}
+              rows={[
+                ["Design", "Names"],
+                ["Engineering", "Names"],
+                ["Product", "Names"],
+                ["Research", "Names"],
+              ]}
+            />
+            <P>
+              <span className={styles.muted}>Next case study:</span> <A href="#">Another project</A>
             </P>
           </Section>
 
@@ -317,7 +284,7 @@ export default function PortfolioPage() {
                 Product names, logos and interfaces belong to their owners. Some work is shown in simplified form, and
                 anything confidential has been left out.
               </>,
-              <>Draft footnote. Use these for asides that would interrupt the main text.</>,
+              <>Note where your numbers come from, and over what period they were measured.</>,
             ]}
           />
         </article>

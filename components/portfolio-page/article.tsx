@@ -125,12 +125,12 @@ export function Figure({
   )
 }
 
-/** The opening grid of work, like a contact sheet of everything inside. */
+/** One wide tile over four smaller ones, for showing several pieces of a project together. */
 export function BentoFigure({ caption }: { caption?: React.ReactNode }) {
   return (
     <figure className={styles.figure}>
       <div className={styles.bento}>
-        <Placeholder height="100%" label="Hero" />
+        <Placeholder height="100%" />
         <Placeholder height="100%" />
         <Placeholder height="100%" strong />
         <Placeholder height="100%" strong />

@@ -10,6 +10,7 @@ import {
   type Rect,
   TitleCardSlide,
 } from "../../../components/portfolio-page/overview-slides"
+import { CraftIllustration } from "../../../components/portfolio-page/illustrations/craft"
 import { author } from "../site"
 
 export const overview = {
@@ -93,7 +94,7 @@ const principles: Principle[] = [
   {
     title: "Craft and attention to details",
     icon: <IconSparklesTwo />,
-    illustration: "/portfolio/overview/craft.svg",
+    illustration: <CraftIllustration />,
   },
   { title: "Don’t point out problems, solve them", icon: <IconLightBulb /> },
   { title: "Engineering partnership", icon: <IconCodeBrackets /> },
@@ -200,7 +201,9 @@ export const overviewContent = (
         <div key={p.title}>
           <Subheading>{p.title}</Subheading>
           <P>A sentence or two on what this principle means in practice, with an example from your work.</P>
-          <Figure ratio="1136 / 484" label="Illustration" src={p.illustration} />
+          <Figure ratio="1136 / 484" label="Illustration">
+            {p.illustration}
+          </Figure>
         </div>
       ))}
     </Section>

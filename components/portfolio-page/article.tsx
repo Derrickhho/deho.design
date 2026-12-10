@@ -115,26 +115,16 @@ export function Figure({
   caption,
   ratio,
   label,
-  src,
-  alt = "",
   children,
 }: {
   caption?: React.ReactNode
   ratio?: string
   label?: string
-  /** An image to show in place of the placeholder. */
-  src?: string
-  alt?: string
   children?: React.ReactNode
 }) {
   return (
     <figure className={styles.figure}>
-      {children ??
-        (src ? (
-          <img src={src} alt={alt} className={styles.figureImage} style={{ aspectRatio: ratio }} />
-        ) : (
-          <Placeholder ratio={ratio} label={label} />
-        ))}
+      {children ?? <Placeholder ratio={ratio} label={label} />}
       {caption && <Caption>{caption}</Caption>}
     </figure>
   )

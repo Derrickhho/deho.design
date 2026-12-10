@@ -47,7 +47,10 @@ function DoodleMark({ doodle }: { doodle: Doodle }) {
       {doodle.boil && <BoilFilter />}
       {doodle.draw && (
         <mask id={maskId} maskUnits="userSpaceOnUse" x={-10} y={-10} width={doodle.w + 20} height={doodle.h + 20}>
-          {/* Wider than the 10px brush plus its jitter, with round caps to uncover the brush's ends */}
+          {/*
+           * Wider than the 10px brush plus its jitter, with round caps to uncover the brush's ends. The dash
+           * starts just past the line's start so its cap stays hidden until the draw begins.
+           */}
           <path
             d={doodle.draw}
             pathLength={1}
@@ -56,7 +59,8 @@ function DoodleMark({ doodle }: { doodle: Doodle }) {
             strokeWidth={18}
             strokeLinecap="round"
             strokeLinejoin="round"
-            className={styles.ovDraw}
+            strokeDasharray="1 2"
+            className="animate-doodle-draw motion-reduce:animate-none"
           />
         </mask>
       )}

@@ -609,30 +609,9 @@
   filter: url(#doodle-boil);
 }
 
-/*
- * The dash starts just past the line's start, so its round cap stays hidden until the draw begins, then runs
- * the whole line at an even speed.
- */
-.ovDraw {
-  stroke-dasharray: 1 2;
-  stroke-dashoffset: 1.05;
-  animation: ov-draw 0.8s linear 0.25s forwards;
-}
-
-@keyframes ov-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .ovBoil {
     filter: none;
-  }
-
-  .ovDraw {
-    animation: none;
-    stroke-dashoffset: 0;
   }
 }
 

@@ -30,6 +30,8 @@ export type Doodle = {
   strokes: string[]
   /** Where a burst shoots from */
   origin?: Point
+  /** Draws its strokes at the same time instead of one after another */
+  together?: boolean
   /** When the entrance starts, in seconds after the slide loads */
   delay?: number
 }
@@ -55,8 +57,11 @@ const shapes = {
   },
   heart: {
     type: "line",
+    together: true,
+    // Both halves start at the notch and meet at the point
     strokes: [
-      "M41.73 32.68C37.11 30.17 20.49 -2.81 3.37 11.26C-13.75 25.33 39.59 73.66 46.68 73.66C52.35 73.66 98.87 10.16 74 1.23C49.13 -7.71 46.35 35.19 41.73 32.68",
+      "M41.73 32.68C37.11 30.17 20.49 -2.81 3.37 11.26C-13.75 25.33 39.59 73.66 46.68 73.66",
+      "M41.73 32.68C46.35 35.19 49.13 -7.71 74 1.23C98.87 10.16 52.35 73.66 46.68 73.66",
     ],
   },
   swirl: {
@@ -113,7 +118,7 @@ const shapes = {
       "M28.6 0C28.6 0.05 28.55 4.8 28.26 13.07C27.94 22.38 25.1 26.63 22.86 30.31C20.75 33.78 17.08 35.49 10.8 37.85C4.33 40.28 -0.56 40.66 0.05 40.7C8.05 41.16 13.21 43.1 19.5 47.77C22.44 49.95 24.36 54.04 26.35 58.04C29.95 65.25 29.44 73.48 29.69 74.11C31.56 78.68 30.88 64.33 32.16 61.17C36.61 50.2 40.27 46.91 43.75 43.58C49.15 38.4 58.9 36.55 59.61 36.08C65.7 32.06 50.3 35.36 42.72 29.93C36.56 25.52 33.18 20.04 31.46 17.26C30.48 15.5 29.3 11.95 27.97 7.2C27.5 5.35 27.48 4.65 27.45 3.94",
     ],
   },
-} satisfies Record<string, { type: DoodleType; strokes: string[]; origin?: Point }>
+} satisfies Record<string, Omit<Doodle, "delay">>
 
 export type ShapeName = keyof typeof shapes
 
@@ -132,7 +137,7 @@ export function shape(
     delay,
   }: { x: number; y: number; rotate?: number; scale?: number; flip?: boolean; delay?: number },
 ): Doodle {
-  const art: { type: DoodleType; strokes: string[]; origin?: Point } = shapes[name]
+  const art: Omit<Doodle, "delay"> = shapes[name]
   const box = bounds(art.strokes)
   let matrix: Matrix = flip ? compose(scaling(-1, 1), translate(2 * box.x + box.w, 0)) : [1, 0, 0, 1, 0, 0]
   matrix = compose(compose(compose(matrix, scaling(scale)), rotation(rotate)), translate(x, y))
@@ -140,6 +145,7 @@ export function shape(
     type: art.type,
     strokes: art.strokes.map((d) => transformPath(d, matrix)),
     origin: art.origin && apply(matrix, art.origin),
+    together: art.together,
     delay,
   }
 }

@@ -20,10 +20,17 @@ const BURST_STAGGER = 0.04
 
 const clamp = (value: number, [min, max]: number[]) => Math.min(max, Math.max(min, value))
 
-/** When each stroke enters: strokes run back to back, sharing their type's duration by length. */
-function timings({ type, strokes, delay = DELAY }: Doodle) {
+/**
+ * When each stroke enters: strokes run back to back, sharing their type's duration by length, or together,
+ * paced by the longest.
+ */
+function timings({ type, strokes, together, delay = DELAY }: Doodle) {
   if (type === "burst") return strokes.map((_, i) => ({ duration: BURST_DURATION, delay: delay + i * BURST_STAGGER }))
   const lengths = strokes.map(pathLength)
+  if (together) {
+    const duration = type === "circle" ? CIRCLE_DURATION : clamp(Math.max(...lengths) / LINE_SPEED, LINE_DURATION)
+    return strokes.map(() => ({ duration, delay }))
+  }
   const total = lengths.reduce((sum, length) => sum + length, 0)
   const durations =
     type === "arrow"

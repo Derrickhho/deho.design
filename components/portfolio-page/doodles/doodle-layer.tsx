@@ -13,7 +13,7 @@ const DELAY = 0.15
 const SPEED = 450
 const DURATION = [0.3, 0.8]
 /** Flicked and stuttered lines take the same time however long they are */
-const FIXED_DURATION: Partial<Record<Motion, number>> = { flick: 0.14, stutter: 0.4 }
+const FIXED_DURATION: Partial<Record<Motion, number>> = { flick: 0.14, stutter: 0.34 }
 const ANIMATION: Record<Motion, string> = {
   draw: "animate-doodle-draw",
   flick: "animate-doodle-flick",
@@ -34,7 +34,7 @@ function timings({ lines, motion, delay = DELAY }: Doodle) {
   })
 }
 
-/** How far a stuttered line's dash is from done while it catches at its corner */
+/** How far a stuttered line's dash is from done at its corner */
 function catchOffset(d: string) {
   const lengths = segmentLengths(d)
   return 1 - lengths[0] / lengths.reduce((sum, length) => sum + length, 0)

@@ -18,8 +18,8 @@ import {
 
 /**
  * How a line draws in. `draw` traces it at an even, eased pace, so longer lines take longer; `flick` snaps it
- * out quickly, whatever its length; `stutter` slows into the line's corner (where its first segment ends, as
- * at an arrowhead's tip), catches there for a beat, then finishes.
+ * out quickly, whatever its length; `stutter` slows almost to a stop at the line's corner (where its first
+ * segment ends, as at an arrowhead's tip), then picks straight back up.
  */
 export type Motion = "draw" | "flick" | "stutter"
 

@@ -142,7 +142,7 @@
     }
   }
 
-  /* Slows into the corner at --doodle-catch, holds there for a beat, then finishes */
+  /* Slows almost to a stop at the corner, at --doodle-catch, then picks straight back up */
   @keyframes doodle-stutter {
     from {
       stroke-dashoffset: 1;
@@ -152,10 +152,7 @@
     1% {
       opacity: 1;
     }
-    45% {
-      stroke-dashoffset: var(--doodle-catch);
-    }
-    62% {
+    50% {
       stroke-dashoffset: var(--doodle-catch);
       animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
     }

@@ -1,6 +1,7 @@
 "use client"
 
 import { IconCheckmark1Small, IconChevronDownSmall } from "@central-icons-react/round-outlined-radius-2-stroke-2"
+import Link from "next/link"
 import { useEffect, useId, useRef, useState } from "react"
 import styles from "./portfolio-page.module.css"
 
@@ -48,7 +49,7 @@ export function ProjectMenu({ name, projects }: { name: string; projects: Projec
         <ul id={menuId} className={styles.projectList}>
           {projects.map((p) => (
             <li key={p.label}>
-              <a
+              <Link
                 href={p.href}
                 className={styles.projectItem}
                 aria-current={p.current ? "page" : undefined}
@@ -56,7 +57,7 @@ export function ProjectMenu({ name, projects }: { name: string; projects: Projec
               >
                 {p.label}
                 {p.current && <IconCheckmark1Small size={14} aria-hidden />}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>

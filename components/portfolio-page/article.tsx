@@ -1,5 +1,6 @@
 import type React from "react"
 import { Caveat } from "next/font/google"
+import Link from "next/link"
 import styles from "./portfolio-page.module.css"
 
 const handwriting = Caveat({ subsets: ["latin"], weight: ["400"] })
@@ -179,14 +180,14 @@ export function ProjectCard({
   summary: React.ReactNode
 }) {
   return (
-    <a href={href} className={styles.projectCard}>
+    <Link href={href} className={styles.projectCard}>
       <Placeholder ratio="16 / 10" />
       <span className={styles.projectCardHeading}>
         <span className={styles.projectCardTitle}>{title}</span>
         {meta && <span className={styles.projectCardMeta}>{meta}</span>}
       </span>
       <span className={styles.projectCardSummary}>{summary}</span>
-    </a>
+    </Link>
   )
 }
 

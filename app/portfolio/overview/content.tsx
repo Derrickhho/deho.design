@@ -130,7 +130,13 @@ export const slides: SlideData[] = [
     id: "work-experience",
     title: "Work experience",
     section: "work-experience",
-    content: <TitleCardSlide title="Work experience" rule={1282} />,
+    content: (
+      <TitleCardSlide
+        title="Work experience"
+        rule={1282}
+        annotations={[shape("star", { x: 628, y: 418, scale: 0.5 })]}
+      />
+    ),
   },
   ...companies.flatMap((company) =>
     Array.from({ length: company.visuals }, (_, i) => ({

@@ -69,9 +69,25 @@ function casteljau(points: Point[], t: number): Point {
   )
 }
 
-/** The length of each drawn segment of a path, in order */
-export function segmentLengths(d: string): number[] {
-  const lengths: number[] = []
+/** Each drawn segment of a path, as a path of its own */
+export function splitPath(d: string): string[] {
+  const pieces: string[] = []
+  let current: Point = [0, 0]
+  let start: Point = [0, 0]
+  for (const { command, points } of parse(d)) {
+    if (command === "M") {
+      current = start = points[0]
+      continue
+    }
+    const segment: Segment = command === "Z" ? { command: "L", points: [start] } : { command, points }
+    pieces.push(serialize([{ command: "M", points: [current] }, segment]))
+    current = segment.points[segment.points.length - 1]
+  }
+  return pieces
+}
+
+export function pathLength(d: string): number {
+  let length = 0
   let current: Point = [0, 0]
   let start: Point = [0, 0]
   for (const { command, points } of parse(d)) {
@@ -81,20 +97,16 @@ export function segmentLengths(d: string): number[] {
     }
     const curve = command === "Z" ? [current, start] : [current, ...points]
     let previous = current
-    let length = 0
     const steps = curve.length === 2 ? 1 : 32
     for (let step = 1; step <= steps; step++) {
       const next = casteljau(curve, step / steps)
       length += Math.hypot(next[0] - previous[0], next[1] - previous[1])
       previous = next
     }
-    lengths.push(length)
     current = curve[curve.length - 1]
   }
-  return lengths
+  return length
 }
-
-export const pathLength = (d: string) => segmentLengths(d).reduce((sum, length) => sum + length, 0)
 
 /** Corners of a box holding the path, from its points and control points */
 export function bounds(paths: string[]): { x: number; y: number; w: number; h: number } {

@@ -126,7 +126,7 @@
   /* Doodle entrances in the portfolio overview. Each element sets its own --doodle-duration and --doodle-delay. */
   --animate-doodle-draw: doodle-draw var(--doodle-duration) cubic-bezier(0.65, 0, 0.35, 1) var(--doodle-delay) both;
   --animate-doodle-flick: doodle-draw var(--doodle-duration) cubic-bezier(0.16, 1, 0.3, 1) var(--doodle-delay) both;
-  --animate-doodle-stutter: doodle-stutter var(--doodle-duration) linear var(--doodle-delay) both;
+  --animate-doodle-stutter: doodle-draw var(--doodle-duration) cubic-bezier(0.33, 1, 0.68, 1) var(--doodle-delay) both;
 
   /* Hidden until it starts: even an empty dash shows its round cap */
   @keyframes doodle-draw {
@@ -136,25 +136,6 @@
     }
     1% {
       opacity: 1;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-
-  /* Slows almost to a stop at the corner, at --doodle-catch, then picks straight back up */
-  @keyframes doodle-stutter {
-    from {
-      stroke-dashoffset: 1;
-      opacity: 0;
-      animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
-    }
-    1% {
-      opacity: 1;
-    }
-    50% {
-      stroke-dashoffset: var(--doodle-catch);
-      animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
     }
     to {
       stroke-dashoffset: 0;

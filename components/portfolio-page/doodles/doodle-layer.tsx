@@ -1,7 +1,7 @@
 import type React from "react"
 import { useId } from "react"
 import styles from "./doodles.module.css"
-import { bounds, pathLength, segmentLengths } from "./geometry"
+import { bounds, pathLength, splitPath } from "./geometry"
 import type { Doodle, Motion } from "./kit"
 
 const COLOR = "#F2C94C"
@@ -12,32 +12,32 @@ const DELAY = 0.15
 /** Slide pixels per second, kept within a range so short doodles don't flash and long ones don't drag */
 const SPEED = 450
 const DURATION = [0.3, 0.8]
-/** Flicked and stuttered lines take the same time however long they are */
-const FIXED_DURATION: Partial<Record<Motion, number>> = { flick: 0.14, stutter: 0.34 }
+/** A flicked line, or a stuttered line's segment, takes the same time however long it is */
+const FIXED_DURATION: Partial<Record<Motion, number>> = { flick: 0.14, stutter: 0.17 }
 const ANIMATION: Record<Motion, string> = {
   draw: "animate-doodle-draw",
   flick: "animate-doodle-flick",
   stutter: "animate-doodle-stutter",
 }
 
-/** When each line enters: lines run back to back, drawn ones sharing the doodle's duration by length. */
-function timings({ lines, motion, delay = DELAY }: Doodle) {
+/**
+ * The paths to draw, and when: lines run back to back, drawn ones sharing the doodle's duration by length. A
+ * stuttered line draws a segment at a time, so it eases into each corner.
+ */
+function pieces({ lines, motion, delay = DELAY }: Doodle) {
   const motions = lines.map((_, i): Motion => (Array.isArray(motion) ? motion[i] : motion) ?? "draw")
   const lengths = lines.map(pathLength)
   const drawn = lengths.reduce((sum, length, i) => (motions[i] === "draw" ? sum + length : sum), 0)
   const pace = Math.min(DURATION[1], Math.max(DURATION[0], drawn / SPEED)) / drawn
   let start = delay
-  return motions.map((motion, i) => {
-    const timing = { motion, duration: FIXED_DURATION[motion] ?? lengths[i] * pace, delay: start }
-    start += timing.duration
-    return timing
+  return lines.flatMap((line, i) => {
+    const motion = motions[i]
+    return (motion === "stutter" ? splitPath(line) : [line]).map((d) => {
+      const piece = { d, motion, duration: FIXED_DURATION[motion] ?? lengths[i] * pace, delay: start }
+      start += piece.duration
+      return piece
+    })
   })
-}
-
-/** How far a stuttered line's dash is from done at its corner */
-function catchOffset(d: string) {
-  const lengths = segmentLengths(d)
-  return 1 - lengths[0] / lengths.reduce((sum, length) => sum + length, 0)
 }
 
 /** Doodles over a 1920 × 1080 slide canvas. */
@@ -76,10 +76,10 @@ function BrushStrokes({ doodle }: { doodle: Doodle }) {
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        {timings(doodle).map(({ motion, duration, delay }, i) => (
+        {pieces(doodle).map(({ d, motion, duration, delay }, i) => (
           <path
             key={i}
-            d={doodle.lines[i]}
+            d={d}
             pathLength={1}
             strokeDasharray="1 2"
             className={`${ANIMATION[motion]} motion-reduce:animate-none`}
@@ -87,7 +87,6 @@ function BrushStrokes({ doodle }: { doodle: Doodle }) {
               {
                 "--doodle-duration": `${duration}s`,
                 "--doodle-delay": `${delay}s`,
-                "--doodle-catch": motion === "stutter" ? catchOffset(doodle.lines[i]) : undefined,
               } as React.CSSProperties
             }
           />

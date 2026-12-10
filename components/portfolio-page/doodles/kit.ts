@@ -18,8 +18,8 @@ import {
 
 /**
  * How a line draws in. `draw` traces it at an even, eased pace, so longer lines take longer; `flick` snaps it
- * out quickly, whatever its length; `stutter` slows almost to a stop at the line's corner (where its first
- * segment ends, as at an arrowhead's tip), then picks straight back up.
+ * out quickly, whatever its length; `stutter` draws it a segment at a time, slowing almost to a stop at each
+ * corner (an arrowhead's tip, a star's points) and picking straight back up.
  */
 export type Motion = "draw" | "flick" | "stutter"
 
@@ -79,6 +79,11 @@ const shapes = {
     "M16.66 38.72C16.63 38.72 16.61 38.72 20.84 32.33C25.08 25.94 33.57 13.17 42.32 0",
     "M4.98 29.62C4.98 29.39 4.98 25.82 4.83 19.68C4.38 15.13 3.38 11.39 2.02 8.01C1.33 6.45 0.68 5.21 0 3.94",
   ],
+  // From the top point, clockwise
+  star: {
+    motion: "stutter",
+    lines: ["M70 0C71.1 46.2 102.6 78.6 140 72C102.6 78.6 71.1 118.2 70 160C71.1 118.2 39.6 85.35 0 87C39.6 85.35 71.1 46.2 70 0"],
+  },
   cross: ["M53.07 69.66C35.09 50.62 -0.63 11.64 0.33 8.05", "M47.93 0C45.67 8.46 24.12 32.94 13.63 44.13L0 52"],
   sparkle: [
     "M28.6 0C28.6 0.05 28.55 4.8 28.26 13.07C27.94 22.38 25.1 26.63 22.86 30.31C20.75 33.78 17.08 35.49 10.8 37.85C4.33 40.28 -0.56 40.66 0.05 40.7C8.05 41.16 13.21 43.1 19.5 47.77C22.44 49.95 24.36 54.04 26.35 58.04C29.95 65.25 29.44 73.48 29.69 74.11C31.56 78.68 30.88 64.33 32.16 61.17C36.61 50.2 40.27 46.91 43.75 43.58C49.15 38.4 58.9 36.55 59.61 36.08C65.7 32.06 50.3 35.36 42.72 29.93C36.56 25.52 33.18 20.04 31.46 17.26C30.48 15.5 29.3 11.95 27.97 7.2C27.5 5.35 27.48 4.65 27.45 3.94",

@@ -601,20 +601,6 @@
   max-width: none;
 }
 
-.ovDoodle {
-  pointer-events: none;
-}
-
-.ovBoil {
-  filter: url(#doodle-boil);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ovBoil {
-    filter: none;
-  }
-}
-
 .ovPhoto .placeholder {
   border-radius: calc(8 * var(--px));
 }

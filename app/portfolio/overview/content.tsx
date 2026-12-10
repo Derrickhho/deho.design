@@ -3,25 +3,19 @@ import { ArticleHeader, BentoFigure, Figure, P, Section, Subheading } from "../.
 import type { SlideData } from "../../../components/portfolio-page/deck"
 import {
   CompanySlide,
-  type Doodle,
   PhotoSlide,
   type Principle,
   PrinciplesSlide,
   type Rect,
   TitleCardSlide,
 } from "../../../components/portfolio-page/overview-slides"
+import { type Doodle, shape } from "../../../components/portfolio-page/doodles/kit"
 import { CraftIllustration } from "../../../components/portfolio-page/illustrations/craft"
 import { author } from "../site"
-import { type DoodleName, doodles } from "./doodles"
 
 export const overview = {
   name: "Overview",
   summary: "Product designer leading the Core Agent experience at Harvey in SF.",
-}
-
-/** Places a doodle from the table by its top-left corner, in pixels of the 1920 × 1080 slide. */
-function doodle(name: DoodleName, x: number, y: number, options?: { rotate?: number; delay?: number }): Doodle {
-  return { ...doodles[name], src: `/portfolio/overview/${name}.svg`, x, y, ...options }
 }
 
 /** The photo story after the title slide. A photo listed twice stays put while its doodle changes. */
@@ -38,17 +32,17 @@ const photos: Rect[] = [
   { x: 342, y: 140, w: 858, h: 571 },
 ]
 
-const story: { photo: number; doodle?: Doodle }[] = [
-  { photo: 0, doodle: doodle("circle", 790.7, 445.1) },
-  { photo: 1, doodle: doodle("rays", 569.1, 87.9) },
-  { photo: 2, doodle: doodle("heart", 1132.7, 913.2, { rotate: 11.92 }) },
-  { photo: 3, doodle: doodle("glasses", 532.1, 200.7) },
-  { photo: 4, doodle: doodle("curl", 1236, 434.1) },
-  { photo: 5, doodle: doodle("swirl", 1536.4, 732.6) },
-  { photo: 6, doodle: doodle("loop", 1080.2, 169.4) },
-  { photo: 7, doodle: doodle("cross", 932.2, 76.6) },
-  { photo: 8, doodle: doodle("squiggle", 495.9, 964.7) },
-  { photo: 9, doodle: doodle("loop", 1161.2, 120.4) },
+const story: { photo: number; doodle: Doodle }[] = [
+  { photo: 0, doodle: shape("circle", { x: 794.05, y: 448.74 }) },
+  { photo: 1, doodle: shape("rays", { x: 570, y: 89.31 }) },
+  { photo: 2, doodle: shape("heart", { x: 1145.22, y: 910, rotate: 11.92 }) },
+  { photo: 3, doodle: shape("glasses", { x: 535, y: 204 }) },
+  { photo: 4, doodle: shape("curl", { x: 1239.2, y: 437.5 }) },
+  { photo: 5, doodle: shape("swirl", { x: 1540, y: 736 }) },
+  { photo: 6, doodle: shape("loop", { x: 1080, y: 173 }) },
+  { photo: 7, doodle: shape("cross", { x: 935.53, y: 77 }) },
+  { photo: 8, doodle: shape("squiggle", { x: 499.02, y: 967.98 }) },
+  { photo: 9, doodle: shape("loop", { x: 1161.04, y: 124.04 }) },
 ]
 
 const companies = [
@@ -114,9 +108,9 @@ export const slides: SlideData[] = [
   {
     id: "intro",
     title: "Intro",
-    content: <TitleCardSlide title={author.split(" ")[0]} doodle={doodle("squiggle", 106.9, 768.7)} />,
+    content: <TitleCardSlide title={author.split(" ")[0]} annotations={[shape("squiggle", { x: 110, y: 772 })]} />,
   },
-  ...story.map(({ photo, doodle: mark }, i) => {
+  ...story.map(({ photo, doodle }, i) => {
     const previous = story[i - 1]?.photo
     return {
       id: `about-${i + 1}`,
@@ -127,7 +121,7 @@ export const slides: SlideData[] = [
           photo={photos[photo]}
           previous={previous !== undefined && previous !== photo ? photos[previous] : undefined}
           label={`Photo ${photo + 1}`}
-          doodle={mark}
+          annotations={[doodle]}
         />
       ),
     }
@@ -137,7 +131,7 @@ export const slides: SlideData[] = [
     title: "Work experience",
     section: "work-experience",
     content: (
-      <TitleCardSlide title="Work experience" doodle={doodle("sparkle", 188.6, 642)} rule={1282} />
+      <TitleCardSlide title="Work experience" annotations={[shape("sparkle", { x: 193, y: 642 })]} rule={1282} />
     ),
   },
   ...companies.flatMap((company) =>
@@ -159,7 +153,7 @@ export const slides: SlideData[] = [
     id: "design-principles",
     title: "Design principles",
     section: "design-principles",
-    content: <TitleCardSlide title="Design principles" doodle={doodle("dashes", 639.2, 432.2)} />,
+    content: <TitleCardSlide title="Design principles" annotations={[shape("dashes", { x: 643, y: 434 })]} />,
   },
   { id: "principles", title: operating.title, section: "design-principles", content: principleSlide() },
   ...principles.map((p, i) => ({

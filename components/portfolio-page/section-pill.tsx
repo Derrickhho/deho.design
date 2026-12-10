@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import styles from "./portfolio-page.module.css"
-
-type TocEntry = { id: string; title: string }
+import { scrollToSection, useSections } from "./use-sections"
 
 const RING_SIZE = 14
 const RING_STROKE = 1.5
@@ -11,39 +10,13 @@ const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS
 
 /**
- * Floating pill that names the section being read and shows reading progress.
- * Sections are discovered from `[data-toc-title]`, so adding a <Section> is enough to list it.
+ * Floating pill that names the section being read and opens the table of contents.
+ * Only shown on narrow screens, where the left rail doesn't fit.
  */
 export function SectionPill() {
-  const [entries, setEntries] = useState<TocEntry[]>([])
-  const [current, setCurrent] = useState<number>(-1)
-  const [progress, setProgress] = useState(0)
+  const { entries, current, progress } = useSections()
   const [open, setOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-toc-title]"))
-    setEntries(sections.map((el) => ({ id: el.id, title: el.dataset.tocTitle ?? "" })))
-
-    const update = () => {
-      const line = window.innerHeight * 0.4
-      let index = -1
-      sections.forEach((el, i) => {
-        if (el.getBoundingClientRect().top <= line) index = i
-      })
-      setCurrent(index)
-      const max = document.documentElement.scrollHeight - window.innerHeight
-      setProgress(max > 0 ? Math.min(1, window.scrollY / max) : 0)
-    }
-
-    update()
-    window.addEventListener("scroll", update, { passive: true })
-    window.addEventListener("resize", update)
-    return () => {
-      window.removeEventListener("scroll", update)
-      window.removeEventListener("resize", update)
-    }
-  }, [])
 
   useEffect(() => {
     if (!open) return
@@ -75,7 +48,7 @@ export function SectionPill() {
               className={`${styles.tocItem} ${i === current ? styles.tocItemActive : ""}`}
               onClick={() => {
                 setOpen(false)
-                document.getElementById(entry.id)?.scrollIntoView({ behavior: "smooth" })
+                scrollToSection(entry.id)
               }}
             >
               {entry.title}

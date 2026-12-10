@@ -55,14 +55,21 @@
   }
 }
 
-/* Left rail: author name at the top, back chevron once scrolled */
+/* Left rail: author name with the table of contents beneath it */
 
 .rail {
   position: fixed;
   top: 88px;
-  left: max(20px, calc(50% - 275px - 150px));
-  height: 20px;
+  left: max(20px, calc(50% - 275px - 160px));
+  width: 136px;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  scrollbar-width: none;
   z-index: 10;
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
 }
 
 @media (max-width: 960px) {
@@ -71,43 +78,34 @@
   }
 }
 
-.railName,
-.railBack {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: flex;
-  align-items: center;
-  height: 20px;
-  color: var(--pp-muted);
+.root .railName {
+  display: block;
+  color: var(--pp-text);
   text-decoration: none;
   white-space: nowrap;
-  transition:
-    opacity 200ms ease,
-    transform 200ms ease,
-    color 150ms ease;
 }
 
-.root .railName,
-.root .railBack {
+.railToc {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.root .railTocItem {
+  display: block;
+  padding: 2px 0;
+  color: var(--pp-faint);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.root .railTocItem:hover {
   color: var(--pp-muted);
 }
 
-.root .railName:hover,
-.root .railBack:hover {
+.root .railTocItemActive,
+.root .railTocItemActive:hover {
   color: var(--pp-text);
-}
-
-.railBack {
-  left: 64px;
-  width: 24px;
-  justify-content: center;
-}
-
-.railHidden {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(-4px);
 }
 
 .root .mobileName {
@@ -604,6 +602,12 @@
   transition:
     opacity 250ms ease,
     transform 250ms ease;
+}
+
+@media (min-width: 961px) {
+  .pillWrap {
+    display: none;
+  }
 }
 
 .pillWrapHidden {

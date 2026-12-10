@@ -30,8 +30,6 @@ export type Doodle = {
   strokes: string[]
   /** Where a burst shoots from */
   origin?: Point
-  /** Draws its strokes at the same time instead of one after another */
-  together?: boolean
   /** When the entrance starts, in seconds after the slide loads */
   delay?: number
 }
@@ -57,8 +55,7 @@ const shapes = {
   },
   heart: {
     type: "line",
-    together: true,
-    // Both halves start at the notch and meet at the point
+    // Left half, then right: both start at the notch and meet at the point
     strokes: [
       "M41.73 32.68C37.11 30.17 20.49 -2.81 3.37 11.26C-13.75 25.33 39.59 73.66 46.68 73.66",
       "M41.73 32.68C46.35 35.19 49.13 -7.71 74 1.23C98.87 10.16 52.35 73.66 46.68 73.66",
@@ -145,7 +142,6 @@ export function shape(
     type: art.type,
     strokes: art.strokes.map((d) => transformPath(d, matrix)),
     origin: art.origin && apply(matrix, art.origin),
-    together: art.together,
     delay,
   }
 }

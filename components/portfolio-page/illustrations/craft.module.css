@@ -1,0 +1,24 @@
+.sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: twinkle 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  35% {
+    transform: scale(0.72) rotate(-12deg);
+  }
+  65% {
+    transform: scale(1.18) rotate(10deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sparkle {
+    animation: none;
+  }
+}

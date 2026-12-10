@@ -1,5 +1,6 @@
 import { JetBrains_Mono } from "next/font/google"
 import { activeRing, cursor, cursorFill, grabbedHandle, handle, hoverRing, icons, selection, sparkle } from "./craft-paths"
+import styles from "./craft.module.css"
 
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: "700" })
 
@@ -103,7 +104,7 @@ export function CraftIllustration({ className }: { className?: string }) {
       <path d={grabbedHandle} fill={YELLOW} />
       <path d={cursorFill} fill="white" />
       <path d={cursor} fill={YELLOW} />
-      <path d={sparkle} fill={YELLOW} />
+      <path d={sparkle} fill={YELLOW} className={styles.sparkle} />
     </svg>
   )
 }

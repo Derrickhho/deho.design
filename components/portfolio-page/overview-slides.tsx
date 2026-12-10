@@ -9,8 +9,11 @@ import styles from "./portfolio-page.module.css"
 
 export type Rect = { x: number; y: number; w: number; h: number }
 
-/** A hand-drawn mark from `public/portfolio/overview`, placed at its rendered size. */
-export type Doodle = Rect & { src: string; rotate?: number }
+/**
+ * A hand-drawn mark from `public/portfolio/overview`, placed at its rendered size. With `boil`, its brush
+ * edges jitter like a redrawn animation frame.
+ */
+export type Doodle = Rect & { src: string; rotate?: number; boil?: boolean }
 
 function box({ x, y, w, h }: Rect, extra?: React.CSSProperties) {
   return { "--x": x, "--y": y, "--w": w, "--h": h, ...extra } as React.CSSProperties
@@ -25,14 +28,37 @@ function Canvas({ children }: { children: React.ReactNode }) {
 }
 
 function DoodleMark({ doodle }: { doodle: Doodle }) {
+  const style = box(doodle, doodle.rotate ? { transform: `rotate(${doodle.rotate}deg)` } : undefined)
+  if (!doodle.boil) return <img src={doodle.src} alt="" aria-hidden className={styles.ovBox} style={style} />
+  // Drawn inline so the filter works everywhere; Safari is unreliable with SVG filters on <img>.
+  // Each doodle file is one path with the id "mark", and its viewBox is the doodle's size.
   return (
-    <img
-      src={doodle.src}
-      alt=""
+    <svg
       aria-hidden
-      className={styles.ovBox}
-      style={box(doodle, doodle.rotate ? { transform: `rotate(${doodle.rotate}deg)` } : undefined)}
-    />
+      viewBox={`0 0 ${doodle.w} ${doodle.h}`}
+      overflow="visible"
+      className={`${styles.ovBox} ${styles.ovDoodle}`}
+      style={style}
+    >
+      <BoilFilter />
+      <use href={`${doodle.src}#mark`} className={styles.ovBoil} />
+    </svg>
+  )
+}
+
+/**
+ * Nudges edges by a few units of noise and swaps the noise three times a step, about 8 frames a second.
+ * Stepping, not easing, is what makes it read as hand-drawn. Every boiling doodle defines the same filter
+ * under the same id, so duplicates are harmless.
+ */
+function BoilFilter() {
+  return (
+    <filter id="doodle-boil" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves={1} seed={1} result="noise">
+        <animate attributeName="seed" values="1;4;7" dur="0.375s" calcMode="discrete" repeatCount="indefinite" />
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale={3} xChannelSelector="R" yChannelSelector="G" />
+    </filter>
   )
 }
 

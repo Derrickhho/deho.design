@@ -114,7 +114,7 @@ export const slides: SlideData[] = [
   {
     id: "intro",
     title: "Intro",
-    content: <TitleCardSlide title={author.split(" ")[0]} doodle={doodle("squiggle", 106.9, 768.7, 136.4, 29.9)} />,
+    content: <TitleCardSlide title={author.split(" ")[0]} doodle={{ ...doodle("squiggle", 106.9, 768.7, 136.4, 29.9), boil: true }} />,
   },
   ...story.map(({ photo, doodle: mark }, i) => {
     const previous = story[i - 1]?.photo
@@ -159,7 +159,7 @@ export const slides: SlideData[] = [
     id: "design-principles",
     title: "Design principles",
     section: "design-principles",
-    content: <TitleCardSlide title="Design principles" doodle={doodle("dashes", 639.2, 432.2, 58.5, 53.1)} />,
+    content: <TitleCardSlide title="Design principles" doodle={{ ...doodle("dashes", 639.2, 432.2, 58.5, 53.1), boil: true }} />,
   },
   { id: "principles", title: operating.title, section: "design-principles", content: principleSlide() },
   ...principles.map((p, i) => ({

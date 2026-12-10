@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server"
 
 const INDEX = "/llms.txt"
+const OVERVIEW = "/portfolio/overview"
 
 /** The q-value the Accept header gives `type`, using the most specific range that matches it. */
 function quality(accept: string, type: string) {
@@ -29,6 +30,11 @@ function wantsMarkdown(accept: string | null) {
 /** Every portfolio page has a Markdown version at `${path}.md`. */
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
+  if (pathname.replace(/\/$/, "") === "/portfolio") {
+    const url = request.nextUrl.clone()
+    url.pathname = OVERVIEW
+    return NextResponse.redirect(url)
+  }
   if (pathname.includes(".")) return NextResponse.next()
   const markdown = `${pathname.replace(/\/$/, "")}.md`
   if (wantsMarkdown(request.headers.get("accept"))) {

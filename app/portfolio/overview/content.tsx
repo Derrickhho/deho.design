@@ -1,6 +1,6 @@
 import { IconCodeBrackets, IconLightBulb, IconSparklesTwo, IconTarget } from "@central-icons-react/round-outlined-radius-2-stroke-2"
-import { ArticleHeader, BentoFigure, Figure, P, Section, Subheading } from "../../components/portfolio-page/article"
-import type { SlideData } from "../../components/portfolio-page/deck"
+import { ArticleHeader, BentoFigure, Figure, P, Section, Subheading } from "../../../components/portfolio-page/article"
+import type { SlideData } from "../../../components/portfolio-page/deck"
 import {
   CompanySlide,
   type Doodle,
@@ -9,8 +9,8 @@ import {
   PrinciplesSlide,
   type Rect,
   TitleCardSlide,
-} from "../../components/portfolio-page/overview-slides"
-import { author } from "./site"
+} from "../../../components/portfolio-page/overview-slides"
+import { author } from "../site"
 
 export const overview = {
   name: "Overview",

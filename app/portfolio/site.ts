@@ -6,7 +6,7 @@ import { project as project1 } from "./project-1/content"
 export const author = "Derrick Ho"
 
 /** Every page also has a Markdown version at `${path}.md`. `middleware.ts` relies on that convention. */
-export const OVERVIEW_PATH = "/portfolio"
+export const OVERVIEW_PATH = "/portfolio/overview"
 export const INDEX_PATH = "/llms.txt"
 
 export const markdownPath = (path: string) => `${path}.md`

@@ -1,5 +1,5 @@
-import { overview, overviewContent } from "../portfolio/content"
-import { OVERVIEW_PATH, author, markdownResponse } from "../portfolio/site"
+import { overview, overviewContent } from "../overview/content"
+import { OVERVIEW_PATH, author, markdownResponse } from "../site"
 
 /** The portfolio overview as Markdown for agents. The page also serves this to `Accept: text/markdown`. */
 export function GET(request: Request) {

@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next"
-import { CaseStudyShell } from "../../components/portfolio-page/case-study-shell"
-import { listSections } from "../../components/portfolio-page/to-markdown"
+import { CaseStudyShell } from "../../../components/portfolio-page/case-study-shell"
+import { listSections } from "../../../components/portfolio-page/to-markdown"
 import { overview, overviewContent, slides } from "./content"
-import { INDEX_PATH, OVERVIEW_PATH, author, markdownPath, projectMenu } from "./site"
+import { INDEX_PATH, OVERVIEW_PATH, author, markdownPath, projectMenu } from "../site"
 
 export const metadata: Metadata = {
   title: `${author} — Portfolio`,

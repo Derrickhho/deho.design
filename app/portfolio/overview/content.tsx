@@ -90,7 +90,11 @@ const operating = {
 }
 
 const principles: Principle[] = [
-  { title: "Craft and attention to details", icon: <IconSparklesTwo /> },
+  {
+    title: "Craft and attention to details",
+    icon: <IconSparklesTwo />,
+    illustration: "/portfolio/overview/craft.svg",
+  },
   { title: "Don’t point out problems, solve them", icon: <IconLightBulb /> },
   { title: "Engineering partnership", icon: <IconCodeBrackets /> },
   { title: "The customer knows best (mostly)", icon: <IconTarget /> },
@@ -196,7 +200,7 @@ export const overviewContent = (
         <div key={p.title}>
           <Subheading>{p.title}</Subheading>
           <P>A sentence or two on what this principle means in practice, with an example from your work.</P>
-          <Figure ratio="1136 / 484" label="Illustration" />
+          <Figure ratio="1136 / 484" label="Illustration" src={p.illustration} />
         </div>
       ))}
     </Section>

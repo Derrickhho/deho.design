@@ -113,7 +113,7 @@ export function CompanySlide({
   )
 }
 
-export type Principle = { title: string; icon: React.ReactNode }
+export type Principle = { title: string; icon: React.ReactNode; illustration?: string }
 
 /** The principles as rows on the right. With `active`, that row opens to show its illustration. */
 export function PrinciplesSlide({
@@ -145,7 +145,11 @@ export function PrinciplesSlide({
               </div>
               {i === active && (
                 <div className={styles.ovIllustration}>
-                  <Placeholder height="100%" label="Illustration" />
+                  {p.illustration ? (
+                    <img src={p.illustration} alt="" />
+                  ) : (
+                    <Placeholder height="100%" label="Illustration" />
+                  )}
                 </div>
               )}
             </li>

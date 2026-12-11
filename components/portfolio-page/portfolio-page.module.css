@@ -336,18 +336,52 @@
   }
 }
 
-.deckFrame:fullscreen {
+.deck:fullscreen {
   display: flex;
+  flex-direction: column;
+  border: none;
   background: #ffffff;
+}
+
+.deck:fullscreen .deckFrame {
+  display: flex;
+  flex: 1;
+  min-height: 0;
   cursor: pointer;
 }
 
-.deckFrame:fullscreen .stage {
+.deck:fullscreen .stage {
   flex: 1;
   height: 100%;
   aspect-ratio: auto;
   border: none;
   border-radius: 0;
+}
+
+/* Over the slide, out of sight until the pointer nears the bottom or a control has focus */
+.deck:fullscreen .deckControls {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  margin: 0;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  border-top: 1px solid var(--pp-rule);
+  background: #ffffff;
+  opacity: 0;
+  transform: translateY(100%);
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease;
+}
+
+.deck:fullscreen[data-controls-shown] .deckControls,
+.deck:fullscreen .deckControls:has(:focus-visible) {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
 }
 
 .slideFrame {

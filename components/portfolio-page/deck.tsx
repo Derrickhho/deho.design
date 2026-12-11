@@ -22,6 +22,9 @@ export type SlideData = {
   content: React.ReactNode
 }
 
+/** How close to the bottom of the screen, in pixels, the pointer reveals the controls in fullscreen */
+const CONTROLS_REVEAL = 96
+
 function isTyping(target: EventTarget | null) {
   return target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
 }
@@ -39,9 +42,11 @@ export function Deck({
   index: number
   onChange: (index: number) => void
 }) {
-  const frameRef = useRef<HTMLDivElement>(null)
+  const deckRef = useRef<HTMLDivElement>(null)
   const thumbRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [fullscreen, setFullscreen] = useState(false)
+  // In fullscreen the controls hide until the pointer comes near the bottom of the screen
+  const [controlsShown, setControlsShown] = useState(false)
   const [grid, setGrid] = useState(false)
   // A slide reached by zooming in from the grid is already in place, so it skips the usual entrance
   const [zoomedIn, setZoomedIn] = useState(false)
@@ -78,14 +83,27 @@ export function Deck({
 
   const toggleFullscreen = useCallback(() => {
     if (document.fullscreenElement) document.exitFullscreen()
-    else frameRef.current?.requestFullscreen()
+    else deckRef.current?.requestFullscreen()
   }, [])
 
   useEffect(() => {
-    const onFullscreen = () => setFullscreen(document.fullscreenElement === frameRef.current)
+    const onFullscreen = () => setFullscreen(document.fullscreenElement === deckRef.current)
     document.addEventListener("fullscreenchange", onFullscreen)
     return () => document.removeEventListener("fullscreenchange", onFullscreen)
   }, [])
+
+  useEffect(() => {
+    setControlsShown(false)
+    if (!fullscreen) return
+    const onMove = (e: MouseEvent) => setControlsShown(window.innerHeight - e.clientY < CONTROLS_REVEAL)
+    const onLeave = () => setControlsShown(false)
+    window.addEventListener("mousemove", onMove)
+    document.documentElement.addEventListener("mouseleave", onLeave)
+    return () => {
+      window.removeEventListener("mousemove", onMove)
+      document.documentElement.removeEventListener("mouseleave", onLeave)
+    }
+  }, [fullscreen])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -120,9 +138,8 @@ export function Deck({
   const slide = slides[index]
 
   return (
-    <div className={styles.deck}>
+    <div ref={deckRef} className={styles.deck} data-controls-shown={controlsShown || undefined}>
       <div
-        ref={frameRef}
         className={styles.deckFrame}
         onClick={fullscreen && !grid ? () => go(index + 1) : undefined}
       >

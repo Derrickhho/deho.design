@@ -359,6 +359,85 @@
   }
 }
 
+.slideFrame[data-zoomed-in] {
+  animation: none;
+}
+
+.deckGrid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  align-content: start;
+  gap: 20px 16px;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.deckThumb {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--pp-muted);
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.deckThumbFrame {
+  /* Its own slide unit, so the slide lays out in miniature */
+  --u: min(1cqw, 1.7778cqh);
+
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--pp-rule);
+  border-radius: 8px;
+  background: #ffffff;
+  container-type: size;
+  transition: box-shadow 150ms ease;
+}
+
+.deckThumb:hover .deckThumbFrame {
+  box-shadow: 0 0 0 2px var(--pp-rule);
+}
+
+.deckThumb[aria-current] .deckThumbFrame,
+.deckThumb:focus-visible .deckThumbFrame {
+  box-shadow: 0 0 0 2px var(--pp-text);
+}
+
+.deckThumb:focus-visible {
+  outline: none;
+}
+
+.deckThumb[aria-current] {
+  color: var(--pp-text);
+}
+
+.deckThumbSlide {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Thumbnails show each slide as it ends up, doodles drawn */
+.deckThumbSlide * {
+  animation: none;
+  transition: none;
+}
+
+.deckThumbLabel {
+  display: flex;
+  gap: 6px;
+}
+
 .deckControls {
   display: flex;
   align-items: center;
@@ -405,6 +484,7 @@
     background-color 150ms ease;
 }
 
+.deckButton[aria-pressed="true"],
 .deckButton:hover:not(:disabled) {
   background: var(--pp-surface);
   color: var(--pp-text);

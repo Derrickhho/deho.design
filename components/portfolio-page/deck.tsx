@@ -1,8 +1,14 @@
 "use client"
 
 import type React from "react"
-import { useCallback, useEffect, useRef, useState } from "react"
-import { IconChevronLeft, IconChevronRight, IconFullScreen } from "@central-icons-react/round-outlined-radius-2-stroke-2"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { flushSync } from "react-dom"
+import {
+  IconChevronLeft,
+  IconChevronRight,
+  IconFullScreen,
+  IconLayoutGrid2,
+} from "@central-icons-react/round-outlined-radius-2-stroke-2"
 import styles from "./portfolio-page.module.css"
 
 export type SlideData = {
@@ -18,7 +24,10 @@ function isTyping(target: EventTarget | null) {
   return target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
 }
 
-/** A 16:9 stage that shows one slide at a time. Arrow keys, space and Page Up/Down move between slides; F toggles fullscreen. */
+/**
+ * A 16:9 stage that shows one slide at a time. Arrow keys, space and Page Up/Down move between slides; F toggles
+ * fullscreen; G zooms out to every slide in a grid, where Enter or a click zooms back into one.
+ */
 export function Deck({
   slides,
   index,
@@ -29,10 +38,40 @@ export function Deck({
   onChange: (index: number) => void
 }) {
   const frameRef = useRef<HTMLDivElement>(null)
+  const thumbRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [fullscreen, setFullscreen] = useState(false)
+  const [grid, setGrid] = useState(false)
+  // A slide reached by zooming in from the grid is already in place, so it skips the usual entrance
+  const [zoomedIn, setZoomedIn] = useState(false)
   const last = slides.length - 1
 
-  const go = useCallback((next: number) => onChange(Math.max(0, Math.min(last, next))), [onChange, last])
+  const go = useCallback(
+    (next: number) => {
+      setZoomedIn(false)
+      onChange(Math.max(0, Math.min(last, next)))
+    },
+    [onChange, last],
+  )
+
+  /** The slide shrinks into its place among the others, or grows back out of it. */
+  const showGrid = useCallback(
+    (open: boolean, next = index) => {
+      const update = () =>
+        flushSync(() => {
+          go(next)
+          setZoomedIn(!open)
+          setGrid(open)
+        })
+      if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) update()
+      else document.startViewTransition(update)
+    },
+    [go, index],
+  )
+
+  // Runs inside the view transition's update, so the zoom lands on a thumbnail that's in view
+  useLayoutEffect(() => {
+    if (grid) thumbRefs.current[index]?.scrollIntoView({ block: "nearest" })
+  }, [grid, index])
 
   const toggleFullscreen = useCallback(() => {
     if (document.fullscreenElement) document.exitFullscreen()
@@ -61,6 +100,8 @@ export function Deck({
         Home: () => go(0),
         End: () => go(last),
         f: toggleFullscreen,
+        g: () => showGrid(!grid),
+        ...(grid && { Enter: () => showGrid(false), Escape: () => showGrid(false) }),
       }
       const action = actions[e.key]
       if (!action) return
@@ -71,7 +112,7 @@ export function Deck({
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [go, index, last, toggleFullscreen])
+  }, [go, grid, index, last, showGrid, toggleFullscreen])
 
   const slide = slides[index]
 
@@ -80,18 +121,54 @@ export function Deck({
       <div
         ref={frameRef}
         className={styles.deckFrame}
-        onClick={fullscreen ? () => go(index + 1) : undefined}
+        onClick={fullscreen && !grid ? () => go(index + 1) : undefined}
       >
-        <div
-          className={styles.stage}
-          role="group"
-          aria-roledescription="slide"
-          aria-label={`${index + 1} of ${slides.length}: ${slide.title}`}
-        >
-          <div key={slide.id} className={styles.slideFrame}>
-            {slide.content}
+        {grid ? (
+          <div className={styles.stage} role="group" aria-label="All slides">
+            <div className={styles.deckGrid}>
+              {slides.map((s, i) => (
+                <button
+                  key={s.id}
+                  ref={(el) => {
+                    thumbRefs.current[i] = el
+                  }}
+                  type="button"
+                  className={styles.deckThumb}
+                  aria-current={i === index || undefined}
+                  onClick={() => showGrid(false, i)}
+                >
+                  <span
+                    className={styles.deckThumbFrame}
+                    style={i === index ? { viewTransitionName: "deck-slide" } : undefined}
+                    aria-hidden
+                  >
+                    <span className={styles.deckThumbSlide}>{s.content}</span>
+                  </span>
+                  <span className={styles.deckThumbLabel}>
+                    <span className={styles.deckCount}>{i + 1}</span>
+                    {s.title}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        ) : (
+          <div
+            className={styles.stage}
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${index + 1} of ${slides.length}: ${slide.title}`}
+          >
+            <div
+              key={slide.id}
+              className={styles.slideFrame}
+              data-zoomed-in={zoomedIn || undefined}
+              style={{ viewTransitionName: "deck-slide" }}
+            >
+              {slide.content}
+            </div>
+          </div>
+        )}
       </div>
 
       <div className={styles.deckControls}>
@@ -116,6 +193,16 @@ export function Deck({
           aria-label="Next slide"
         >
           <IconChevronRight size={16} />
+        </button>
+        <button
+          type="button"
+          className={styles.deckButton}
+          onClick={() => showGrid(!grid)}
+          aria-pressed={grid}
+          aria-label="All slides"
+          title="All slides (G)"
+        >
+          <IconLayoutGrid2 size={16} />
         </button>
         <button type="button" className={styles.deckButton} onClick={toggleFullscreen} aria-label="Fullscreen" title="Fullscreen (F)">
           <IconFullScreen size={14} />

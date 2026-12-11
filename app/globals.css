@@ -143,6 +143,19 @@
   }
 }
 
+/* The deck's zoom between one slide and the grid of every slide */
+::view-transition-group(deck-slide) {
+  animation-duration: 0.4s;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* The slide's snapshot keeps its proportions as it changes shape, cropping its bleed rather than squashing */
+::view-transition-old(deck-slide),
+::view-transition-new(deck-slide) {
+  height: 100%;
+  object-fit: cover;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

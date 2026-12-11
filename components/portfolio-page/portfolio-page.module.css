@@ -213,6 +213,10 @@
   font-weight: 560;
 }
 
+.root li:not(:first-child) > .railTocItemHeader {
+  margin-top: 16px;
+}
+
 .root .railTocItemActive,
 .root .railTocItemActive:hover {
   color: var(--pp-text);

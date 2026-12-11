@@ -77,14 +77,17 @@ export function Section({
   )
 }
 
-/** A heading within a section. With an `id`, it's listed in the contents under its section. */
-export function Subheading({ id, children }: { id?: string; children: React.ReactNode }) {
+/**
+ * A heading within a section. With an `id`, it's listed in the contents under its section, as `label` when
+ * given.
+ */
+export function Subheading({ id, label, children }: { id?: string; label?: string; children: React.ReactNode }) {
   const listed = id && typeof children === "string"
   return (
     <h3
       id={id}
       className={styles.subheading}
-      data-toc-title={listed ? children : undefined}
+      data-toc-title={listed ? (label ?? children) : undefined}
       data-toc-depth={listed ? 1 : undefined}
     >
       {children}

@@ -19,6 +19,8 @@ export type SlideData = {
   section?: string
   /** Lists this slide's part of the deck in the rail under the part before it. */
   nested?: boolean
+  /** A shorter title for the rail */
+  label?: string
   content: React.ReactNode
 }
 

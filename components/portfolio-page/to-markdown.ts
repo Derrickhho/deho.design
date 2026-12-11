@@ -149,13 +149,14 @@ function blocks(node: ReactNode, baseUrl: string): string[] {
 }
 
 /** A page's top-level sections, in order, as they appear in the rail. */
-export function listSections(node: ReactNode): { id: string; title: string; depth?: number }[] {
+export function listSections(node: ReactNode): { id: string; title: string; depth?: number; heading?: string }[] {
   if (Array.isArray(node)) return node.flatMap(listSections)
   if (!isValidElement(node)) return []
   const props = propsOf(node)
   if (node.type === Section) return [{ id: props.id, title: props.title }, ...listSections(props.children)]
   if (node.type === Subheading) {
-    return props.id && typeof props.children === "string" ? [{ id: props.id, title: props.children, depth: 1 }] : []
+    if (!props.id || typeof props.children !== "string") return []
+    return [{ id: props.id, title: props.label ?? props.children, depth: 1, heading: props.children }]
   }
   return listSections(props.children)
 }

@@ -45,7 +45,9 @@ function withAnchors(text: string, sections: TocEntry[]) {
     const level = line.startsWith("## ") ? 0 : line.startsWith("### ") ? 1 : -1
     const next = sections[heading]
     const section =
-      next && level === (next.depth ?? 0) && (level === 0 || line.slice(4) === next.title) ? next : undefined
+      next && level === (next.depth ?? 0) && (level === 0 || line.slice(4) === (next.heading ?? next.title))
+        ? next
+        : undefined
     if (section) heading++
     if (!section) {
       buffer += `${line}\n`

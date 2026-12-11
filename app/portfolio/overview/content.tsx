@@ -79,12 +79,13 @@ const operating = {
 const principles: Principle[] = [
   {
     title: "Craft and attention to details",
+    label: "Craft",
     icon: <IconSparklesTwo />,
     illustration: <CraftIllustration />,
   },
-  { title: "Don’t point out problems, solve them", icon: <IconLightBulb /> },
-  { title: "Engineering partnership", icon: <IconCodeBrackets /> },
-  { title: "The customer knows best (mostly)", icon: <IconTarget /> },
+  { title: "Don’t point out problems, solve them", label: "Ownership", icon: <IconLightBulb /> },
+  { title: "Engineering partnership", label: "Engineering", icon: <IconCodeBrackets /> },
+  { title: "The customer knows best (mostly)", label: "Customer focus", icon: <IconTarget /> },
 ]
 
 const principleSlide = (active?: number) => (
@@ -157,6 +158,7 @@ export const slides: SlideData[] = [
   ...principles.map((p, i) => ({
     id: `principle-${i + 1}`,
     title: p.title,
+    label: p.label,
     section: `principle-${i + 1}`,
     nested: true,
     content: principleSlide(i),
@@ -192,7 +194,9 @@ export const overviewContent = (
       <P>{operating.description}</P>
       {principles.map((p, i) => (
         <div key={p.title}>
-          <Subheading id={`principle-${i + 1}`}>{p.title}</Subheading>
+          <Subheading id={`principle-${i + 1}`} label={p.label}>
+            {p.title}
+          </Subheading>
           <P>A sentence or two on what this principle means in practice, with an example from your work.</P>
           <Figure ratio="1136 / 484" label="Illustration">
             {p.illustration}

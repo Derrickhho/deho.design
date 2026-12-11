@@ -2,8 +2,11 @@
 
 import { useEffect, useState } from "react"
 
-/** A section, or with `depth: 1` a part of the section before it */
-export type TocEntry = { id: string; title: string; depth?: number }
+/**
+ * A section, or with `depth: 1` a part of the section before it. `heading` is the heading's own text when the
+ * contents show a shorter `title`.
+ */
+export type TocEntry = { id: string; title: string; depth?: number; heading?: string }
 
 /**
  * Sections are discovered from `[data-toc-title]` inside `[data-view={view}]`, so adding a <Section>

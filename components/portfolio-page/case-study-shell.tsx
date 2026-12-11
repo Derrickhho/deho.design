@@ -162,7 +162,7 @@ function slideGroups(slides: SlideData[]) {
   return slides.flatMap((s, i) =>
     i > 0 && slides[i - 1].title === s.title
       ? []
-      : [{ id: s.id, title: s.title, depth: s.nested ? 1 : 0, start: i }],
+      : [{ id: s.id, title: s.label ?? s.title, depth: s.nested ? 1 : 0, start: i }],
   )
 }
 

@@ -105,7 +105,13 @@ export function CompanySlide({
   )
 }
 
-export type Principle = { title: string; icon: React.ReactNode; illustration?: React.ReactNode }
+export type Principle = {
+  title: string
+  /** A word or two for the contents */
+  label: string
+  icon: React.ReactNode
+  illustration?: React.ReactNode
+}
 
 /** The principles as rows on the right. With `active`, that row opens to show its illustration. */
 export function PrinciplesSlide({

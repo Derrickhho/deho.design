@@ -156,8 +156,9 @@ export const slides: SlideData[] = [
   { id: "principles", title: "Design principles", section: "design-principles", content: principleSlide() },
   ...principles.map((p, i) => ({
     id: `principle-${i + 1}`,
-    title: "Design principles",
-    section: "design-principles",
+    title: p.title,
+    section: `principle-${i + 1}`,
+    nested: true,
     content: principleSlide(i),
   })),
 ]
@@ -189,9 +190,9 @@ export const overviewContent = (
 
     <Section id="design-principles" title="Design principles">
       <P>{operating.description}</P>
-      {principles.map((p) => (
+      {principles.map((p, i) => (
         <div key={p.title}>
-          <Subheading>{p.title}</Subheading>
+          <Subheading id={`principle-${i + 1}`}>{p.title}</Subheading>
           <P>A sentence or two on what this principle means in practice, with an example from your work.</P>
           <Figure ratio="1136 / 484" label="Illustration">
             {p.illustration}

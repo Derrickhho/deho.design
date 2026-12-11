@@ -56,9 +56,10 @@ export function Deck({
   /** The slide shrinks into its place among the others, or grows back out of it. */
   const showGrid = useCallback(
     (open: boolean, next = index) => {
+      // Select the slide before the transition snapshots the grid, so the zoom grows out of its thumbnail
+      flushSync(() => go(next))
       const update = () =>
         flushSync(() => {
-          go(next)
           setZoomedIn(!open)
           setGrid(open)
         })
@@ -137,12 +138,14 @@ export function Deck({
                   aria-current={i === index || undefined}
                   onClick={() => showGrid(false, i)}
                 >
-                  <span
-                    className={styles.deckThumbFrame}
-                    style={i === index ? { viewTransitionName: "deck-slide" } : undefined}
-                    aria-hidden
-                  >
-                    <span className={styles.deckThumbSlide}>{s.content}</span>
+                  <span className={styles.deckThumbFrame} aria-hidden>
+                    {/* Named inside the frame, so the zoom carries the slide without its border and ring */}
+                    <span
+                      className={styles.deckThumbSlide}
+                      style={i === index ? { viewTransitionName: "deck-slide" } : undefined}
+                    >
+                      {s.content}
+                    </span>
                   </span>
                   <span className={styles.deckThumbLabel}>
                     <span className={styles.deckCount}>{i + 1}</span>

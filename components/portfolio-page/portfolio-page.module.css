@@ -401,7 +401,6 @@
   border-radius: 8px;
   background: #ffffff;
   container-type: size;
-  transition: box-shadow 150ms ease;
 }
 
 .deckThumb:hover .deckThumbFrame {

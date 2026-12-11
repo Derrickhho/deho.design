@@ -145,6 +145,7 @@
 
 /* The deck's zoom between one slide and the grid of every slide */
 ::view-transition-group(deck-slide) {
+  overflow: clip;
   animation-duration: 0.4s;
   animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }

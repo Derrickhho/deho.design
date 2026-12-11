@@ -330,12 +330,6 @@
     border: none;
     border-radius: 0;
   }
-
-  .deckControls {
-    margin: 0;
-    /* Lines up with the slide's side padding, which uses the same unit as .stage. */
-    padding: 0 calc(5.5 * min(1cqw, 1.7778cqh) - 8px) 20px calc(5.5 * min(1cqw, 1.7778cqh));
-  }
 }
 
 .deckFrame:fullscreen {
@@ -373,6 +367,15 @@
   font-size: 12px;
   line-height: 18px;
   letter-spacing: 0;
+}
+
+@media (min-width: 961px) {
+  .deckControls {
+    margin: 0;
+    border-top: 1px solid var(--pp-rule);
+    /* Lines up with the slide's side padding, which uses the same unit as .stage. */
+    padding: 12px calc(5.5 * min(1cqw, 1.7778cqh) - 8px) 12px calc(5.5 * min(1cqw, 1.7778cqh));
+  }
 }
 
 .deckTitle {

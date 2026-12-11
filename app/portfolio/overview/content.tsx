@@ -47,6 +47,13 @@ const story: { photo: number; doodle: Doodle }[] = [
 
 const companies = [
   {
+    id: "harvey",
+    name: "Harvey",
+    description: "AI for legal and professional services: research, draft, and review work with an agent that knows the domain.",
+    tint: "#ece8e1",
+    visuals: 2,
+  },
+  {
     id: "watershed",
     name: "Watershed",
     description: "Measure, report, and act on your carbon footprint.",
@@ -59,6 +66,14 @@ const companies = [
     description:
       "Track any customer interaction, spot signals from noise, and take action with context—all in one place.",
     tint: "#bacbcf",
+    visuals: 2,
+  },
+  {
+    id: "robinhood",
+    name: "Robinhood",
+    description:
+      "Focused on democratizing finance for all by allowing you to invest, manage your money, and plan for the future—in a way that’s as easy to understand as possible.",
+    tint: "#bfdecb",
     visuals: 2,
   },
   {

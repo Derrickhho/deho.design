@@ -209,8 +209,8 @@
   color: var(--pp-muted);
 }
 
-.root .railTocItemNested {
-  padding-left: 12px;
+.root .railTocItemHeader {
+  font-weight: 560;
 }
 
 .root .railTocItemActive,

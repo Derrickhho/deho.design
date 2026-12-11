@@ -23,6 +23,8 @@ export function LeftRail({
   current: number
   onSelect: (index: number) => void
 }) {
+  // Sections read as headers only when they have parts listed under them
+  const nested = entries.some((entry) => entry.depth)
   return (
     <nav className={styles.rail} aria-label="Contents">
       <ProjectMenu name={name} projects={projects} view={mode} />
@@ -31,7 +33,7 @@ export function LeftRail({
           <li key={entry.id}>
             <button
               type="button"
-              className={`${styles.railTocItem} ${entry.depth ? styles.railTocItemNested : ""} ${i === current ? styles.railTocItemActive : ""}`}
+              className={`${styles.railTocItem} ${nested && !entry.depth ? styles.railTocItemHeader : ""} ${i === current ? styles.railTocItemActive : ""}`}
               aria-current={i === current ? "location" : undefined}
               onClick={() => onSelect(i)}
             >

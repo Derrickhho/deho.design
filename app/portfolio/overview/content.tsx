@@ -142,7 +142,6 @@ export const slides: SlideData[] = [
     content: (
       <TitleCardSlide
         title="Work experience"
-        rule={1282}
         annotations={[shape("star", { x: 628, y: 418, scale: 0.5 })]}
       />
     ),

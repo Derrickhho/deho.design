@@ -38,11 +38,10 @@ function Photo({ rect, label, ghost }: { rect: Rect; label?: string; ghost?: boo
 /** Annotation doodles, drawn over any layout, in slide pixels. */
 type Annotated = { annotations?: Doodle[] }
 
-/** A big title at the left edge, with an optional dashed rule. Opens the deck and each part. */
-export function TitleCardSlide({ title, rule, annotations }: { title: string; rule?: number } & Annotated) {
+/** A big title at the left edge. Opens the deck and each part. */
+export function TitleCardSlide({ title, annotations }: { title: string } & Annotated) {
   return (
     <Canvas annotations={annotations}>
-      {rule !== undefined && <div className={styles.ovRule} style={{ "--x": rule } as React.CSSProperties} />}
       <h2 className={styles.ovTitle}>{title}</h2>
     </Canvas>
   )

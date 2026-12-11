@@ -62,14 +62,6 @@ const companies = [
     visuals: 2,
   },
   {
-    id: "robinhood",
-    name: "Robinhood",
-    description:
-      "Focused on democratizing finance for all by allowing you to invest, manage your money, and plan for the future—in a way that’s as easy to understand as possible.",
-    tint: "#bfdecb",
-    visuals: 2,
-  },
-  {
     id: "dropbox",
     name: "Dropbox",
     description:
@@ -107,7 +99,8 @@ const principleSlide = (active?: number) => (
 export const slides: SlideData[] = [
   {
     id: "intro",
-    title: "Intro",
+    title: "About",
+    section: "about",
     content: <TitleCardSlide title={author.split(" ")[0]} annotations={[shape("squiggle", { x: 110, y: 772 })]} />,
   },
   ...story.map(({ photo, doodle }, i) => {
@@ -142,7 +135,8 @@ export const slides: SlideData[] = [
     Array.from({ length: company.visuals }, (_, i) => ({
       id: `${company.id}-${i + 1}`,
       title: company.name,
-      section: "work-experience",
+      section: company.id,
+      nested: true,
       content: (
         <CompanySlide
           name={company.name}
@@ -159,10 +153,10 @@ export const slides: SlideData[] = [
     section: "design-principles",
     content: <TitleCardSlide title="Design principles" />,
   },
-  { id: "principles", title: operating.title, section: "design-principles", content: principleSlide() },
+  { id: "principles", title: "Design principles", section: "design-principles", content: principleSlide() },
   ...principles.map((p, i) => ({
     id: `principle-${i + 1}`,
-    title: operating.title,
+    title: "Design principles",
     section: "design-principles",
     content: principleSlide(i),
   })),
@@ -184,7 +178,7 @@ export const overviewContent = (
     <Section id="work-experience" title="Work experience">
       {companies.map((company) => (
         <div key={company.id}>
-          <Subheading>{company.name}</Subheading>
+          <Subheading id={company.id}>{company.name}</Subheading>
           <P>{company.description}</P>
           {Array.from({ length: company.visuals }, (_, i) => (
             <Figure key={i} ratio="1014 / 747" label={`${company.name} ${i + 1}`} />

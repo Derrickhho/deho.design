@@ -17,6 +17,8 @@ export type SlideData = {
   title: string
   /** The case study section this slide summarizes, so switching views keeps your place. */
   section?: string
+  /** Lists this slide's part of the deck in the rail under the part before it. */
+  nested?: boolean
   content: React.ReactNode
 }
 

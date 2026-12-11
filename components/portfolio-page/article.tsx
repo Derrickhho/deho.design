@@ -77,8 +77,19 @@ export function Section({
   )
 }
 
-export function Subheading({ children }: { children: React.ReactNode }) {
-  return <h3 className={styles.subheading}>{children}</h3>
+/** A heading within a section. With an `id`, it's listed in the contents under its section. */
+export function Subheading({ id, children }: { id?: string; children: React.ReactNode }) {
+  const listed = id && typeof children === "string"
+  return (
+    <h3
+      id={id}
+      className={styles.subheading}
+      data-toc-title={listed ? children : undefined}
+      data-toc-depth={listed ? 1 : undefined}
+    >
+      {children}
+    </h3>
+  )
 }
 
 /** Gray stand-in for an image or video. Swap for a real <img> or <video> later. */

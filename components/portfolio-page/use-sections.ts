@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react"
 
-export type TocEntry = { id: string; title: string }
+/** A section, or with `depth: 1` a part of the section before it */
+export type TocEntry = { id: string; title: string; depth?: number }
 
 /**
  * Sections are discovered from `[data-toc-title]` inside `[data-view={view}]`, so adding a <Section>
@@ -18,7 +19,9 @@ export function useSections(view: string | null, refresh?: unknown) {
   useEffect(() => {
     if (!view) return
     const sections = Array.from(document.querySelectorAll<HTMLElement>(`[data-view="${view}"] [data-toc-title]`))
-    setEntries(sections.map((el) => ({ id: el.id, title: el.dataset.tocTitle ?? "" })))
+    setEntries(
+      sections.map((el) => ({ id: el.id, title: el.dataset.tocTitle ?? "", depth: Number(el.dataset.tocDepth ?? 0) })),
+    )
 
     const update = () => {
       const line = window.innerHeight * 0.4

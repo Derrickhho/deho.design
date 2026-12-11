@@ -160,7 +160,9 @@ export function CaseStudyShell({
 /** Runs of consecutive slides with the same title, so the rail lists each part of the deck once. */
 function slideGroups(slides: SlideData[]) {
   return slides.flatMap((s, i) =>
-    i > 0 && slides[i - 1].title === s.title ? [] : [{ id: s.id, title: s.title, start: i }],
+    i > 0 && slides[i - 1].title === s.title
+      ? []
+      : [{ id: s.id, title: s.title, depth: s.nested ? 1 : 0, start: i }],
   )
 }
 

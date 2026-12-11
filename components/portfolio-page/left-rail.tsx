@@ -31,7 +31,7 @@ export function LeftRail({
           <li key={entry.id}>
             <button
               type="button"
-              className={`${styles.railTocItem} ${i === current ? styles.railTocItemActive : ""}`}
+              className={`${styles.railTocItem} ${entry.depth ? styles.railTocItemNested : ""} ${i === current ? styles.railTocItemActive : ""}`}
               aria-current={i === current ? "location" : undefined}
               onClick={() => onSelect(i)}
             >

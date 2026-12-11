@@ -41,7 +41,12 @@ function withAnchors(text: string, sections: TocEntry[]) {
   const out: React.ReactNode[] = []
   let buffer = ""
   for (const line of text.split("\n")) {
-    const section = line.startsWith("## ") ? sections[heading++] : undefined
+    // Sections are `##` headings, in order; their listed parts are the `###` headings with the same title
+    const level = line.startsWith("## ") ? 0 : line.startsWith("### ") ? 1 : -1
+    const next = sections[heading]
+    const section =
+      next && level === (next.depth ?? 0) && (level === 0 || line.slice(4) === next.title) ? next : undefined
+    if (section) heading++
     if (!section) {
       buffer += `${line}\n`
       continue
@@ -49,7 +54,13 @@ function withAnchors(text: string, sections: TocEntry[]) {
     out.push(buffer)
     buffer = "\n"
     out.push(
-      <span key={section.id} id={`agent-${section.id}`} data-toc-title={section.title} className={styles.agentHeading}>
+      <span
+        key={section.id}
+        id={`agent-${section.id}`}
+        data-toc-title={section.title}
+        data-toc-depth={section.depth || undefined}
+        className={styles.agentHeading}
+      >
         {line}
       </span>,
     )

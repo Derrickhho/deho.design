@@ -52,6 +52,7 @@ const companies = [
     description:
       "Track any customer interaction, spot signals from noise, and take action with context—all in one place.",
     tint: "#bacbcf",
+    logo: <img src="/portfolio/overview/common-room-logo.png" alt="Common Room" />,
   },
   {
     id: "robinhood",

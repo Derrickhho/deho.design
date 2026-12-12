@@ -140,25 +140,55 @@ function orderBy(row: string[], neighbours: string[], linked: (a: string, b: str
   return [...row].sort((a, b) => centre(a) - centre(b))
 }
 
-function layout(focus: string) {
+type Placed = { key: string; id: string; x: number; y: number }
+/** The nodes on screen, and the one in focus. `fresh` when the whole graph was rebuilt rather than grown upwards. */
+type Graph = { nodes: Placed[]; focus: string; fresh: boolean }
+
+const feeds = (a: string, b: string) => contribution(a, b) > 0
+const byKg = (id: string) => [...(byId.get(id)!.inputs ?? [])].sort((a, b) => b.kg - a.kg).map((i) => i.id)
+
+/** A row of nodes centred on `centre`; keys carry the row so an activity can appear once per row */
+function placeRow(ids: string[], centre: number, y: number): Placed[] {
+  const width = ids.length * NODE.w + (ids.length - 1) * NODE.gap
+  return ids.map((id, i) => ({ key: `${y}:${id}`, id, x: centre - width / 2 + i * (NODE.w + NODE.gap), y }))
+}
+
+/** A new graph around an activity: its inputs above, what it feeds below */
+function freshGraph(focus: string): Graph {
   const { rows, focusRow } = focusRows(focus)
-  const feeds = (a: string, b: string) => contribution(a, b) > 0
   for (let r = focusRow - 2; r >= 0; r--) rows[r] = orderBy(rows[r], rows[r + 1], feeds)
   for (let r = focusRow + 1; r < rows.length; r++) rows[r] = orderBy(rows[r], rows[r - 1], (a, b) => feeds(b, a))
+  const nodes = rows.flatMap((row, r) => placeRow(row, 0, (r - focusRow) * NODE.row))
+  return { nodes, focus: `0:${focus}`, fresh: true }
+}
 
-  const position = new Map<string, { x: number; y: number }>()
-  rows.forEach((row, r) => {
-    const width = row.length * NODE.w + (row.length - 1) * NODE.gap
-    row.forEach((id, i) => position.set(id, { x: -width / 2 + i * (NODE.w + NODE.gap), y: (r - focusRow) * NODE.row }))
-  })
+/**
+ * Focuses a node already on screen. Its row and everything below stay put; only the rows above are replaced
+ * with its inputs (and the inputs of any heavy one), unless those inputs are already shown right above it.
+ */
+function growGraph(graph: Graph, key: string): Graph {
+  const node = graph.nodes.find((n) => n.key === key)!
+  const inputs = byKg(node.id)
+  const above = graph.nodes.filter((n) => n.y === node.y - NODE.row)
+  if (!inputs.length || inputs.every((id) => above.some((n) => n.id === id))) return { ...graph, focus: key, fresh: false }
 
-  const rowOf = new Map(rows.flatMap((row, r) => row.map((id) => [id, r] as const)))
-  const edges = [...position.keys()].flatMap((to) =>
-    (byId.get(to)!.inputs ?? [])
-      .filter((i) => rowOf.get(i.id) === rowOf.get(to)! - 1)
-      .map((i) => ({ id: `${i.id}>${to}`, from: position.get(i.id)!, to: position.get(to)!, kg: i.kg })),
+  const heavy = inputs.filter((id) => contribution(id, node.id) >= total(byId.get(node.id)!) * 0.3)
+  const up2 = orderBy([...new Set(heavy.flatMap(byKg))].slice(0, 7), inputs, feeds)
+  const centre = node.x + NODE.w / 2
+  const nodes = [
+    ...placeRow(up2, centre, node.y - NODE.row * 2),
+    ...placeRow(inputs, centre, node.y - NODE.row),
+    ...graph.nodes.filter((n) => n.y >= node.y),
+  ]
+  return { nodes, focus: key, fresh: false }
+}
+
+function graphEdges(nodes: Placed[]) {
+  return nodes.flatMap((to) =>
+    nodes
+      .filter((from) => from.y === to.y - NODE.row && feeds(from.id, to.id))
+      .map((from) => ({ id: `${from.key}>${to.key}`, from, to, kg: contribution(from.id, to.id) })),
   )
-  return { position, edges }
 }
 
 const GRAY = "rgb(201, 204, 211)"
@@ -184,14 +214,34 @@ function edgePath(from: { x: number; y: number }, to: { x: number; y: number }) 
   return `M${x1} ${y1} V${bus - r} Q${x1} ${bus} ${x1 + s * r} ${bus} H${x2 - s * r} Q${x2} ${bus} ${x2} ${bus + r} V${y2}`
 }
 
-function fitView(position: Map<string, { x: number; y: number }>, width: number) {
-  const xs = [...position.values()].map((p) => p.x)
-  const ys = [...position.values()].map((p) => p.y)
-  const box = { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) + NODE.w - Math.min(...xs), h: Math.max(...ys) + NODE.h - Math.min(...ys) }
-  const pad = { x: 40, top: 36, bottom: 96 }
-  const k = Math.max(ZOOM.min, Math.min(1, (width - pad.x * 2) / box.w, (VIEWPORT.h - pad.top - pad.bottom) / box.h))
-  const free = VIEWPORT.h - pad.top - pad.bottom - box.h * k
-  return { k, x: (width - box.w * k) / 2 - box.x * k, y: pad.top + Math.max(0, free / 2) - box.y * k }
+type View = { k: number; x: number; y: number }
+const PAD = { x: 40, top: 36, bottom: 96 }
+
+function bounds(nodes: Placed[]) {
+  const xs = nodes.map((n) => n.x)
+  const ys = nodes.map((n) => n.y)
+  return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) + NODE.w - Math.min(...xs), h: Math.max(...ys) + NODE.h - Math.min(...ys) }
+}
+
+/** Centres a box in the viewport, at no more than `most` zoom */
+function frameBox(box: ReturnType<typeof bounds>, width: number, most = 1): View {
+  const k = Math.max(ZOOM.min, Math.min(most, (width - PAD.x * 2) / box.w, (VIEWPORT.h - PAD.top - PAD.bottom) / box.h))
+  const free = VIEWPORT.h - PAD.top - PAD.bottom - box.h * k
+  return { k, x: (width - box.w * k) / 2 - box.x * k, y: PAD.top + Math.max(0, free / 2) - box.y * k }
+}
+
+const fitView = (nodes: Placed[], width: number) => frameBox(bounds(nodes), width)
+
+/** Leaves the view alone if the focused node and everything above it are in sight; otherwise brings them in */
+function follow(view: View, graph: Graph, width: number): View {
+  const focus = graph.nodes.find((n) => n.key === graph.focus)!
+  const box = bounds([focus, ...graph.nodes.filter((n) => n.y < focus.y)])
+  const inSight =
+    box.x * view.k + view.x >= PAD.x &&
+    (box.x + box.w) * view.k + view.x <= width - PAD.x &&
+    box.y * view.k + view.y >= PAD.top &&
+    (box.y + box.h) * view.k + view.y <= VIEWPORT.h - PAD.bottom
+  return inSight ? view : frameBox(box, width, view.k)
 }
 
 const NAV: { icon: string; y: number }[] = [
@@ -230,24 +280,36 @@ function useFitScale() {
 export function WatershedGraph() {
   const { ref, scale } = useFitScale()
   const [mode, setMode] = useState<"graph" | "table">("graph")
-  const [focus, setFocus] = useState(ROOT)
+  const [graph, setGraph] = useState(() => freshGraph(ROOT))
   const [panelOpen, setPanelOpen] = useState(false)
-  const { position, edges } = useMemo(() => layout(focus), [focus])
+  const edges = useMemo(() => graphEdges(graph.nodes), [graph])
+  const focusNode = graph.nodes.find((n) => n.key === graph.focus)!
   const viewWidth = VIEWPORT.w - (panelOpen ? PANEL_W : 0)
-  const [view, setView] = useState(() => fitView(position, viewWidth))
+  const [view, setView] = useState(() => fitView(graph.nodes, viewWidth))
   const [dragging, setDragging] = useState(false)
   const drag = useRef<{ x: number; y: number; view: typeof view; moved: boolean } | null>(null)
   /** Set when a pan ends, so the click that follows doesn't also select a node */
   const panned = useRef(false)
 
-  useEffect(() => setView(fitView(position, viewWidth)), [position, viewWidth])
+  useEffect(() => setView((was) => (graph.fresh ? fitView(graph.nodes, viewWidth) : follow(was, graph, viewWidth))), [graph, viewWidth])
 
   const heaviest = Math.max(...edges.map((edge) => edge.kg), 0.01)
   const paths = edges.map((edge) => ({ ...edge, d: edgePath(edge.from, edge.to), ...heat(edge.kg / heaviest) })).sort((a, b) => a.kg - b.kg)
 
-  const open = (id: string) => {
-    setFocus(id)
+  const open = (key: string) => {
+    setGraph((was) => growGraph(was, key))
     setPanelOpen(true)
+  }
+
+  /** Opens an activity by id: the copy next to the focus if there is one, any copy on screen, or a new graph */
+  const select = (id: string) => {
+    const copies = graph.nodes.filter((n) => n.id === id)
+    const near = copies.find((n) => Math.abs(n.y - focusNode.y) === NODE.row) ?? copies[0]
+    if (near) open(near.key)
+    else {
+      setGraph(freshGraph(id))
+      setPanelOpen(true)
+    }
   }
 
   const zoom = (factor: number) =>
@@ -351,18 +413,18 @@ export function WatershedGraph() {
                       <path key={edge.id} style={{ d: `path("${edge.d}")` } as React.CSSProperties} stroke={edge.color} strokeWidth={edge.width} />
                     ))}
                   </svg>
-                  {[...position].map(([id, at]) => (
+                  {graph.nodes.map((node) => (
                     <button
-                      key={id}
+                      key={node.key}
                       type="button"
-                      className={`${styles.node} ${id === focus && panelOpen ? styles.nodeSelected : ""}`}
-                      style={{ transform: `translate(${at.x}px, ${at.y}px)` }}
-                      aria-pressed={id === focus && panelOpen}
+                      className={`${styles.node} ${node.key === graph.focus && panelOpen ? styles.nodeSelected : ""}`}
+                      style={{ transform: `translate(${node.x}px, ${node.y}px)` }}
+                      aria-pressed={node.key === graph.focus && panelOpen}
                       onClick={() => {
-                        if (!panned.current) open(id)
+                        if (!panned.current) open(node.key)
                       }}
                     >
-                      <NodeCard activity={byId.get(id)!} />
+                      <NodeCard activity={byId.get(node.id)!} />
                     </button>
                   ))}
                 </div>
@@ -374,22 +436,22 @@ export function WatershedGraph() {
                   <button type="button" className={styles.iconButton} aria-label="Zoom out" onClick={() => zoom(1 / ZOOM.step)}>
                     <Icon name="zoom-out" size={14} />
                   </button>
-                  <button type="button" className={styles.iconButton} aria-label="Zoom to fit" onClick={() => setView(fitView(position, viewWidth))}>
+                  <button type="button" className={styles.iconButton} aria-label="Zoom to fit" onClick={() => setView(fitView(graph.nodes, viewWidth))}>
                     <Icon name="zoom-to-fit" size={14} />
                   </button>
                 </div>
               </div>
             ) : (
               <ActivityTable
-                focus={panelOpen ? focus : undefined}
+                focus={panelOpen ? focusNode.id : undefined}
                 onSelect={(id) => {
-                  open(id)
+                  select(id)
                   setMode("graph")
                 }}
               />
             )}
 
-            <DetailPanel activity={byId.get(focus)!} open={panelOpen} onClose={() => setPanelOpen(false)} onSelect={open} />
+            <DetailPanel activity={byId.get(focusNode.id)!} open={panelOpen} onClose={() => setPanelOpen(false)} onSelect={select} />
           </div>
         </div>
       </div>

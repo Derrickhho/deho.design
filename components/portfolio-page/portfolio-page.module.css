@@ -849,6 +849,28 @@
   white-space: nowrap;
 }
 
+/* A project in the article. --px scales the slide's parts so 1100 of them span the column. */
+.articleProject {
+  container-type: inline-size;
+}
+
+.articleProjectInner {
+  --px: calc(100cqw / 1100);
+  display: flex;
+  flex-direction: column;
+  gap: calc(24 * var(--px));
+}
+
+.reveal {
+  width: 100%;
+}
+
+.revealInner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
 /* Each caption arrives with its doodle, which draws in on the same delay. */
 .ovLibraryCaption {
   animation: ovCaptionIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;

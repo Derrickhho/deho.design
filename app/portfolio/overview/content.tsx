@@ -6,6 +6,7 @@ import {
   DoodleLibrary,
   type PhotoRect,
   PhotoSlide,
+  ProjectFigure,
   StackedSlide,
   TitleCardSlide,
 } from "../../../components/portfolio-page/overview-slides"
@@ -196,7 +197,7 @@ export const overviewContent = (
         <div key={project.id}>
           <Subheading id={project.id}>{project.name}</Subheading>
           <P>{project.description}</P>
-          <Figure ratio="1014 / 747" label={project.name} />
+          <ProjectFigure label={project.name} visual={project.visual} code={project.code} note={project.note} />
         </div>
       ))}
     </Section>

@@ -5,6 +5,7 @@ import { CodeBlock } from "./code-block"
 import { DoodleLayer } from "./doodles/doodle-layer"
 import type { Doodle } from "./doodles/kit"
 import { doodleLibrary } from "./doodles/library"
+import { Reveal } from "./reveal"
 import styles from "./portfolio-page.module.css"
 
 /*
@@ -147,14 +148,35 @@ export function StackedSlide({
           {children ?? <Placeholder height="100%" label={label} />}
         </div>
         {code && <CodeBlock command={code} />}
-        {note && (
-          <div className={styles.ovCode}>
-            <ShoppingCart className={styles.ovNoteIcon} aria-hidden />
-            <span className={styles.ovNoteText}>{note}</span>
-          </div>
-        )}
+        {note && <ProjectNote note={note} />}
       </div>
     </Canvas>
+  )
+}
+
+/** A line of text in the code block's frame, for a project with nothing to install. */
+function ProjectNote({ note }: { note: string }) {
+  return (
+    <div className={styles.ovCode}>
+      <ShoppingCart className={styles.ovNoteIcon} aria-hidden />
+      <span className={styles.ovNoteText}>{note}</span>
+    </div>
+  )
+}
+
+/**
+ * A project's slide visual and its code block or note, for the article. They share the slide's proportions,
+ * scaled to the column, and the visual plays its entrance once it scrolls into view.
+ */
+export function ProjectFigure({ label, visual, code, note }: { label: string; visual?: React.ReactNode; code?: string; note?: string }) {
+  return (
+    <figure className={`${styles.figure} ${styles.articleProject}`}>
+      <div className={styles.articleProjectInner}>
+        {visual ? <Reveal ratio="1100 / 460">{visual}</Reveal> : <Placeholder ratio="1014 / 747" label={label} />}
+        {code && <CodeBlock command={code} />}
+        {note && <ProjectNote note={note} />}
+      </div>
+    </figure>
   )
 }
 

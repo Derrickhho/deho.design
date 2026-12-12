@@ -1,121 +1,200 @@
 "use client"
 
+import { CheckCircle2, ChevronDown, ChevronRight, Pencil, X } from "lucide-react"
 import { type PointerEvent, type SyntheticEvent, useEffect, useMemo, useRef, useState } from "react"
 import styles from "./watershed-graph.module.css"
 
 /*
- * Watershed's production graph editor, rebuilt from the Figma frame at its own 1280 × 880 and scaled to fit
- * whatever box it's given. Click a node to trace where its emissions come from; drag to pan.
+ * Watershed's production graph, at the Figma frame's own 1280 × 880, scaled to fit whatever box it's given.
+ * Clicking a node focuses the graph on it: its inputs above, what it feeds below, and its details in a panel.
  */
 
 const FRAME = { w: 1280, h: 880 }
 /** The graph viewport: the frame less the nav, header, and toolbar */
-const VIEWPORT = { w: 1226, h: 775 }
-const NODE = { w: 200, h: 123, gap: 16 }
-const DEFAULT_VIEW = { x: -197, y: -451, k: 1 }
-const ZOOM = { step: 1.25, min: 0.4, max: 1.6 }
+const VIEWPORT = { w: 1226, h: 724 }
+const PANEL_W = 360
+const NODE = { w: 200, h: 123, gap: 16, row: 210 }
+const ZOOM = { step: 1.25, min: 0.35, max: 1.6 }
 const ICONS = "/portfolio/overview/watershed"
-
-type Kind = "city" | "flash" | "object"
-type GraphNode = {
-  id: string
-  name: string
-  location: string
-  kind: Kind
-  output: [string, string]
-  emissions: number
-  /** The node this one feeds into */
-  to?: string
-}
-
 const ROOT = "xylitol"
 
-const NODES: GraphNode[] = [
-  { id: "geothermal", name: "Geothermal Energy Grid", location: "Global (GLO)", kind: "object", output: ["30", "kwH"], emissions: 1.23, to: "purification" },
-  { id: "wind", name: "Wind Energy Network", location: "Global (GLO)", kind: "object", output: ["30", "kwH"], emissions: 1.11, to: "purification" },
-  { id: "hydro", name: "Hydroelectric System", location: "Global (GLO)", kind: "object", output: ["30", "kwH"], emissions: 0.87, to: "purification" },
-  { id: "solar", name: "Solar Power Grid", location: "Global (GLO)", kind: "object", output: ["30", "kwH"], emissions: 0.25, to: "purification" },
-  { id: "agents", name: "Sorbitol processing agents", location: "International (INT)", kind: "object", output: ["1", "kg"], emissions: 0.05, to: "sorbitol" },
-  { id: "purification", name: "Purification electricity", location: "Orlando, Florida, USA, 32801", kind: "city", output: ["120", "kwH"], emissions: 4.11, to: "sorbitol" },
-  { id: "catalysts", name: "Sorbitol catalysts", location: "Rest of world (RoW)", kind: "object", output: ["1", "kg"], emissions: 0.06, to: "sorbitol" },
-  { id: "ingredients", name: "Sorbitol ingredients", location: "Boulder, Colorado, USA, 80302", kind: "city", output: ["1", "kg"], emissions: 0.04, to: "sorbitol" },
-  { id: "feedstock", name: "Sorbitol feedstock", location: "Austin, Texas, USA, 73301", kind: "city", output: ["1", "kg"], emissions: 0.03, to: "sorbitol" },
-  { id: "raw", name: "Sorbitol raw materials", location: "Rest of world (RoW)", kind: "city", output: ["1", "kg"], emissions: 0.02, to: "sorbitol" },
-  { id: "sorbitol", name: "Sorbitol production", location: "Little Rock, Arkansas, USA, 91273", kind: "city", output: ["4.21", "kg"], emissions: 4.51, to: ROOT },
-  { id: "electricity", name: "Electricity", location: "Rest of world (RoW)", kind: "flash", output: ["29", "kwH"], emissions: 1.21, to: ROOT },
-  { id: "gas", name: "Natural gas", location: "Rest of world (RoW)", kind: "flash", output: ["304", "kJ"], emissions: 0.26, to: ROOT },
-  { id: ROOT, name: "Xylitol production", location: "Little Rock, Arkansas, USA, 91273", kind: "city", output: ["4.21", "kg"], emissions: 5.98 },
-]
-
-/** Rows top to bottom, with each row's top on the canvas */
-const ROWS: [number, string[]][] = [
-  [231, ["geothermal", "wind", "hydro", "solar"]],
-  [473, ["agents", "purification", "catalysts", "ingredients", "feedstock", "raw"]],
-  [715, ["sorbitol", "electricity", "gas"]],
-  [957, [ROOT]],
-]
-const CANVAS_CENTER = 809.5
-
-const byId = new Map(NODES.map((node) => [node.id, node]))
-const position = new Map<string, { x: number; y: number }>()
-for (const [top, ids] of ROWS) {
-  const width = ids.length * NODE.w + (ids.length - 1) * NODE.gap
-  ids.forEach((id, i) => position.set(id, { x: CANVAS_CENTER - width / 2 + i * (NODE.w + NODE.gap), y: top }))
+type Kind = "city" | "flash" | "object"
+type Input = { id: string; qty: string; unit: string; kg: number }
+type Activity = {
+  id: string
+  name: string
+  product: string
+  kind: Kind
+  location: string
+  country: string
+  output: [string, string]
+  /** The activity's own emissions, before its inputs */
+  direct: number
+  /** A market mixes many suppliers of one product; anything else is a single facility */
+  market?: boolean
+  supplier?: [string, string]
+  facility?: [string, string]
+  inputs?: Input[]
 }
 
-/** Every node that feeds into `id`, directly or not, with `id` itself */
-function upstream(id: string) {
-  const found = new Set([id])
-  for (let grew = true; grew; ) {
-    grew = false
-    for (const node of NODES) {
-      if (node.to && found.has(node.to) && !found.has(node.id)) {
-        found.add(node.id)
-        grew = true
-      }
-    }
+const input = (id: string, qty: string, unit: string, kg: number): Input => ({ id, qty, unit, kg })
+
+const ACTIVITIES: Activity[] = [
+  {
+    id: ROOT, name: "Xylitol production", product: "Xylitol", kind: "city", location: "Little Rock, Arkansas, USA, 91273", country: "United States",
+    output: ["1", "kg"], direct: 0.42, supplier: ["Acme Co", "DE2918"], facility: ["Factory B", "8974389"],
+    inputs: [input("sorbitol", "1.18", "kg", 3.12), input("hydrogen", "0.04", "kg", 0.86), input("grid", "2.1", "kWh", 0.71), input("gas", "6.2", "MJ", 0.48), input("packaging", "0.06", "kg", 0.19)],
+  },
+  {
+    id: "sorbitol", name: "Sorbitol production", product: "Sorbitol", kind: "city", location: "Little Rock, Arkansas, USA, 91273", country: "United States",
+    output: ["1.18", "kg"], direct: 0.21, supplier: ["Acme Co", "DE2918"], facility: ["Factory A", "8974112"],
+    inputs: [input("starch", "1.31", "kg", 1.64), input("purification", "0.9", "kWh", 0.74), input("steam", "2.4", "kg", 0.38), input("nickel", "0.002", "kg", 0.11), input("water", "4.8", "L", 0.04)],
+  },
+  {
+    id: "starch", name: "Corn wet milling", product: "Corn starch", kind: "city", location: "Cedar Rapids, Iowa, USA, 52401", country: "United States",
+    output: ["1.31", "kg"], direct: 0.18, supplier: ["Harvest Mills", "HM0441"], facility: ["Cedar Rapids Mill", "5520931"],
+    inputs: [input("corn", "2.2", "kg", 1.12), input("grid", "0.4", "kWh", 0.26), input("gas", "1.1", "MJ", 0.08)],
+  },
+  {
+    id: "corn", name: "Corn farming", product: "Corn", kind: "object", location: "Story County, Iowa, USA, 50201", country: "United States",
+    output: ["2.2", "kg"], direct: 0.41, supplier: ["Prairie Co-op", "PC1180"], facility: ["Story Farms", "2201874"],
+    inputs: [input("fertilizer", "0.03", "kg", 0.52), input("diesel", "0.04", "L", 0.15), input("irrigation", "11", "L", 0.04)],
+  },
+  {
+    id: "fertilizer", name: "Nitrogen fertilizer", product: "Ammonium nitrate", kind: "city", location: "Donaldsonville, Louisiana, USA, 70346", country: "United States",
+    output: ["0.03", "kg"], direct: 0.31, supplier: ["Gulf Nitrogen", "GN7720"], facility: ["Donaldsonville Complex", "3390218"],
+    inputs: [input("gas", "2.9", "MJ", 0.21)],
+  },
+  {
+    id: "purification", name: "Purification electricity", product: "Electricity", kind: "flash", location: "Orlando, Florida, USA, 32801", country: "United States",
+    output: ["0.9", "kWh"], direct: 0, supplier: ["Sunshine Utilities", "SU3021"], facility: ["Orlando Substation", "7712033"],
+    inputs: [input("gasPlant", "0.5", "kWh", 0.44), input("coal", "0.2", "kWh", 0.22), input("solar", "0.12", "kWh", 0.05), input("wind", "0.08", "kWh", 0.03)],
+  },
+  {
+    id: "steam", name: "Steam", product: "Steam", kind: "flash", location: "Little Rock, Arkansas, USA, 91273", country: "United States",
+    output: ["2.4", "kg"], direct: 0.06, supplier: ["Acme Co", "DE2918"], facility: ["Boiler House", "8974120"],
+    inputs: [input("gas", "4.4", "MJ", 0.32)],
+  },
+  {
+    id: "hydrogen", name: "Hydrogen production", product: "Hydrogen", kind: "city", location: "Baton Rouge, Louisiana, USA, 70801", country: "United States",
+    output: ["0.04", "kg"], direct: 0.38, supplier: ["Bayou Gases", "BG5531"], facility: ["SMR Unit 2", "6640187"],
+    inputs: [input("gas", "5.6", "MJ", 0.41), input("grid", "0.1", "kWh", 0.07)],
+  },
+  {
+    id: "grid", name: "Electricity", product: "Electricity", kind: "flash", location: "US grid (SERC)", country: "United States",
+    output: ["2.1", "kWh"], direct: 0, market: true,
+    inputs: [input("gasPlant", "0.9", "kWh", 0.38), input("coal", "0.6", "kWh", 0.27), input("solar", "0.4", "kWh", 0.04), input("wind", "0.2", "kWh", 0.02)],
+  },
+  {
+    id: "packaging", name: "Corrugated packaging", product: "Cardboard boxes", kind: "object", location: "Memphis, Tennessee, USA, 38103", country: "United States",
+    output: ["0.06", "kg"], direct: 0.07, supplier: ["River Box Co", "RB2290"], facility: ["Memphis Plant", "4418823"],
+    inputs: [input("kraft", "0.05", "kg", 0.09), input("freight", "12", "tkm", 0.03)],
+  },
+  { id: "gas", name: "Natural gas", product: "Natural gas", kind: "flash", location: "Rest of world (RoW)", country: "Global", output: ["20", "MJ"], direct: 1.5, market: true },
+  { id: "nickel", name: "Nickel catalyst", product: "Raney nickel", kind: "object", location: "International (INT)", country: "Global", output: ["0.002", "kg"], direct: 0.11, market: true },
+  { id: "water", name: "Process water", product: "Water", kind: "object", location: "Little Rock, Arkansas, USA, 91273", country: "United States", output: ["4.8", "L"], direct: 0.04, market: true },
+  { id: "diesel", name: "Diesel", product: "Diesel", kind: "flash", location: "Rest of world (RoW)", country: "Global", output: ["0.04", "L"], direct: 0.15, market: true },
+  { id: "irrigation", name: "Irrigation water", product: "Water", kind: "object", location: "Story County, Iowa, USA, 50201", country: "United States", output: ["11", "L"], direct: 0.04, market: true },
+  { id: "kraft", name: "Kraft paper", product: "Kraft paper", kind: "object", location: "Rest of world (RoW)", country: "Global", output: ["0.05", "kg"], direct: 0.09, market: true },
+  { id: "freight", name: "Truck freight", product: "Transport", kind: "object", location: "North America (NA)", country: "United States", output: ["12", "tkm"], direct: 0.03, market: true },
+  { id: "gasPlant", name: "Gas power plant", product: "Electricity", kind: "flash", location: "SERC grid region", country: "United States", output: ["1.4", "kWh"], direct: 0.82, market: true },
+  { id: "coal", name: "Coal power plant", product: "Electricity", kind: "flash", location: "SERC grid region", country: "United States", output: ["0.8", "kWh"], direct: 0.49, market: true },
+  { id: "solar", name: "Solar farm", product: "Electricity", kind: "flash", location: "SERC grid region", country: "United States", output: ["0.52", "kWh"], direct: 0.09, market: true },
+  { id: "wind", name: "Wind farm", product: "Electricity", kind: "flash", location: "SERC grid region", country: "United States", output: ["0.28", "kWh"], direct: 0.05, market: true },
+]
+
+const byId = new Map(ACTIVITIES.map((activity) => [activity.id, activity]))
+const total = (activity: Activity) => activity.direct + (activity.inputs ?? []).reduce((sum, i) => sum + i.kg, 0)
+const consumers = (id: string) => ACTIVITIES.filter((activity) => activity.inputs?.some((i) => i.id === id))
+const contribution = (from: string, to: string) => byId.get(to)?.inputs?.find((i) => i.id === from)?.kg ?? 0
+
+/**
+ * The rows shown around a focused activity: its inputs above (and above them, the inputs of any input carrying
+ * at least 30% of its emissions), and below, what it feeds and what those feed.
+ */
+function focusRows(focus: string) {
+  const shown = new Set([focus])
+  const take = (ids: string[]) => ids.filter((id) => !shown.has(id) && shown.add(id))
+
+  const up1 = take([...(byId.get(focus)!.inputs ?? [])].sort((a, b) => b.kg - a.kg).map((i) => i.id))
+  const heavy = up1.filter((id) => contribution(id, focus) >= total(byId.get(focus)!) * 0.3)
+  const up2 = take(heavy.flatMap((id) => (byId.get(id)!.inputs ?? []).map((i) => i.id))).slice(0, 7)
+
+  const down: string[][] = []
+  let last = [focus]
+  for (let depth = 0; depth < 2; depth++) {
+    const next = take([...new Set(last.flatMap((id) => consumers(id).map((c) => c.id)))])
+    if (!next.length) break
+    down.push(next)
+    last = next
   }
-  return found
+  return { rows: [...(up2.length ? [up2] : []), ...(up1.length ? [up1] : []), [focus], ...down], focusRow: (up2.length ? 1 : 0) + (up1.length ? 1 : 0) }
 }
 
+/** Orders a row by where its neighbours sit in the row it connects to, so lines cross less */
+function orderBy(row: string[], neighbours: string[], linked: (a: string, b: string) => boolean) {
+  const centre = (id: string) => {
+    const at = neighbours.map((n, i) => (linked(id, n) ? i : -1)).filter((i) => i >= 0)
+    return at.length ? at.reduce((s, i) => s + i, 0) / at.length : neighbours.length / 2
+  }
+  return [...row].sort((a, b) => centre(a) - centre(b))
+}
+
+function layout(focus: string) {
+  const { rows, focusRow } = focusRows(focus)
+  const feeds = (a: string, b: string) => contribution(a, b) > 0
+  for (let r = focusRow - 2; r >= 0; r--) rows[r] = orderBy(rows[r], rows[r + 1], feeds)
+  for (let r = focusRow + 1; r < rows.length; r++) rows[r] = orderBy(rows[r], rows[r - 1], (a, b) => feeds(b, a))
+
+  const position = new Map<string, { x: number; y: number }>()
+  rows.forEach((row, r) => {
+    const width = row.length * NODE.w + (row.length - 1) * NODE.gap
+    row.forEach((id, i) => position.set(id, { x: -width / 2 + i * (NODE.w + NODE.gap), y: (r - focusRow) * NODE.row }))
+  })
+
+  const rowOf = new Map(rows.flatMap((row, r) => row.map((id) => [id, r] as const)))
+  const edges = [...position.keys()].flatMap((to) =>
+    (byId.get(to)!.inputs ?? [])
+      .filter((i) => rowOf.get(i.id) === rowOf.get(to)! - 1)
+      .map((i) => ({ id: `${i.id}>${to}`, from: position.get(i.id)!, to: position.get(to)!, kg: i.kg })),
+  )
+  return { position, edges }
+}
+
+const GRAY = "rgb(201, 204, 211)"
 const PINK = [255, 196, 196]
 const RED = [255, 20, 20]
 
-/**
- * A share of the selected node's emissions, as an edge's heat: gray below 5%, then pink deepening to red.
- * Opaque, so edges sharing a bus don't stack into a deeper red.
- */
+/** An edge's share of the heaviest edge on screen, as colour and weight: gray when slight, then pink to red */
 function heat(share: number) {
-  if (share < 0.05) return { color: "#c9ccd3", width: 2.5, order: 0 }
-  const t = Math.min(1, (share - 0.05) / 0.7)
-  const [r, g, b] = PINK.map((from, i) => Math.round(from + (RED[i] - from) * t))
-  return { color: `rgb(${r}, ${g}, ${b})`, width: 4 + 8 * share, order: share }
+  if (share < 0.08) return { color: GRAY, width: 2 }
+  const t = Math.min(1, (share - 0.08) / 0.8)
+  return { color: `rgb(${PINK.map((v, i) => Math.round(v + (RED[i] - v) * t)).join(", ")})`, width: 2.5 + 9.5 * share }
 }
 
-/** Down from the child, along a shared bus, and down into the parent, with rounded elbows */
+/** Down from the input, along a bus, and down into the activity it feeds, with rounded elbows */
 function edgePath(from: { x: number; y: number }, to: { x: number; y: number }) {
   const x1 = from.x + NODE.w / 2
   const y1 = from.y + NODE.h
   const x2 = to.x + NODE.w / 2
   const y2 = to.y
   const bus = (y1 + y2) / 2
-  const dx = x2 - x1
-  if (Math.abs(dx) < 1) return `M${x1} ${y1} V${y2}`
-  const r = Math.min(20, Math.abs(dx) / 2, (y2 - y1) / 4)
-  const s = Math.sign(dx)
+  const r = Math.max(0.01, Math.min(20, Math.abs(x2 - x1) / 2, (y2 - y1) / 4))
+  const s = Math.sign(x2 - x1) || 1
   return `M${x1} ${y1} V${bus - r} Q${x1} ${bus} ${x1 + s * r} ${bus} H${x2 - s * r} Q${x2} ${bus} ${x2} ${bus + r} V${y2}`
 }
 
-function fitView() {
+function fitView(position: Map<string, { x: number; y: number }>, width: number) {
   const xs = [...position.values()].map((p) => p.x)
   const ys = [...position.values()].map((p) => p.y)
   const box = { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) + NODE.w - Math.min(...xs), h: Math.max(...ys) + NODE.h - Math.min(...ys) }
-  const pad = { x: 40, top: 32, bottom: 120 }
-  const k = Math.min(1, (VIEWPORT.w - pad.x * 2) / box.w, (VIEWPORT.h - pad.top - pad.bottom) / box.h)
-  return { k, x: (VIEWPORT.w - box.w * k) / 2 - box.x * k, y: pad.top - box.y * k }
+  const pad = { x: 40, top: 36, bottom: 96 }
+  const k = Math.max(ZOOM.min, Math.min(1, (width - pad.x * 2) / box.w, (VIEWPORT.h - pad.top - pad.bottom) / box.h))
+  const free = VIEWPORT.h - pad.top - pad.bottom - box.h * k
+  return { k, x: (width - box.w * k) / 2 - box.x * k, y: pad.top + Math.max(0, free / 2) - box.y * k }
 }
 
-const NAV: { icon?: string; y: number }[] = [
+const NAV: { icon: string; y: number }[] = [
   { icon: "nav-home", y: 72 },
   { icon: "nav-tasks", y: 106 },
   { icon: "nav-facilities", y: 185 },
@@ -151,36 +230,33 @@ function useFitScale() {
 export function WatershedGraph() {
   const { ref, scale } = useFitScale()
   const [mode, setMode] = useState<"graph" | "table">("graph")
-  const [selected, setSelected] = useState(ROOT)
-  const [view, setView] = useState(DEFAULT_VIEW)
+  const [focus, setFocus] = useState(ROOT)
+  const [panelOpen, setPanelOpen] = useState(false)
+  const { position, edges } = useMemo(() => layout(focus), [focus])
+  const viewWidth = VIEWPORT.w - (panelOpen ? PANEL_W : 0)
+  const [view, setView] = useState(() => fitView(position, viewWidth))
   const [dragging, setDragging] = useState(false)
   const drag = useRef<{ x: number; y: number; view: typeof view; moved: boolean } | null>(null)
   /** Set when a pan ends, so the click that follows doesn't also select a node */
   const panned = useRef(false)
 
-  const traced = useMemo(() => upstream(selected), [selected])
-  const total = byId.get(selected)!.emissions
+  useEffect(() => setView(fitView(position, viewWidth)), [position, viewWidth])
 
-  const edges = useMemo(
-    () =>
-      NODES.filter((node) => node.to)
-        .map((node) => {
-          const inPath = traced.has(node.to!)
-          return { id: node.id, d: edgePath(position.get(node.id)!, position.get(node.to!)!), inPath, ...heat(inPath ? node.emissions / total : 0) }
-        })
-        .sort((a, b) => a.order - b.order),
-    [traced, total],
-  )
+  const heaviest = Math.max(...edges.map((edge) => edge.kg), 0.01)
+  const paths = edges.map((edge) => ({ ...edge, d: edgePath(edge.from, edge.to), ...heat(edge.kg / heaviest) })).sort((a, b) => a.kg - b.kg)
+
+  const open = (id: string) => {
+    setFocus(id)
+    setPanelOpen(true)
+  }
 
   const zoom = (factor: number) =>
     setView((was) => {
       const k = Math.min(ZOOM.max, Math.max(ZOOM.min, was.k * factor))
-      const cx = VIEWPORT.w / 2
+      const cx = viewWidth / 2
       const cy = VIEWPORT.h / 2
       return { k, x: cx - ((cx - was.x) * k) / was.k, y: cy - ((cy - was.y) * k) / was.k }
     })
-
-  const select = (id: string) => setSelected((was) => (was === id && id !== ROOT ? ROOT : id))
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return
@@ -217,34 +293,28 @@ export function WatershedGraph() {
           </span>
           {NAV.map(({ icon, y }) => (
             <span key={icon} className={styles.navItem} style={{ top: y - 16 }}>
-              <Icon name={icon!} size={14} />
+              <Icon name={icon} size={14} />
             </span>
           ))}
         </nav>
 
         <div className={styles.main}>
           <header className={styles.header}>
-            <div className={styles.headerTitle}>
-              <span className={styles.headerBack}>
-                <Icon name="chevron-left" size={12} />
+            <div className={styles.headerRow}>
+              <div className={styles.breadcrumb}>
+                <span className={styles.breadcrumbParent}>Materials</span>
+                <ChevronRight size={14} strokeWidth={2} className={styles.breadcrumbSep} />
+                <span className={styles.breadcrumbCurrent}>Xylitol</span>
+              </div>
+              <span className={styles.measurement}>
+                <CheckCircle2 size={14} strokeWidth={2.25} className={styles.measurementCheck} />
+                2024 GHG Measurement
+                <ChevronDown size={12} strokeWidth={2.5} />
               </span>
-              Edit production graph
             </div>
-            <div className={styles.headerActions}>
-              <button
-                type="button"
-                className={`${styles.button} ${styles.buttonCancel}`}
-                onClick={() => {
-                  setSelected(ROOT)
-                  setView(DEFAULT_VIEW)
-                  setMode("graph")
-                }}
-              >
-                Cancel
-              </button>
-              <button type="button" className={`${styles.button} ${styles.buttonSave}`} disabled>
-                Save
-              </button>
+            <div className={styles.tabs}>
+              <span className={`${styles.tab} ${styles.tabActive}`}>Overview</span>
+              <span className={styles.tab}>Production graph</span>
             </div>
           </header>
 
@@ -260,103 +330,97 @@ export function WatershedGraph() {
               </button>
             </div>
             <button type="button" className={styles.outlineButton}>
-              <Icon name="view" size={14} />
-              View options
+              <Pencil size={13} strokeWidth={2} />
+              Edit
             </button>
           </div>
 
-          {mode === "graph" ? (
-            <div
-              className={`${styles.viewport} ${dragging ? styles.viewportDragging : ""}`}
-              style={{ backgroundPosition: `${view.x}px ${view.y}px`, backgroundSize: `${24 * view.k}px ${24 * view.k}px` }}
-              onPointerDown={onPointerDown}
-              onPointerMove={onPointerMove}
-              onPointerUp={onPointerUp}
-              onPointerCancel={onPointerUp}
-            >
-              <div className={styles.canvas} style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})` }}>
-                <svg className={styles.edges} width={1619} height={1311} aria-hidden>
-                  {edges.map((edge) => (
-                    <path key={edge.id} d={edge.d} stroke={edge.color} strokeWidth={edge.width} opacity={edge.inPath ? 1 : 0.6} />
-                  ))}
-                </svg>
-                {NODES.map((node) => {
-                  const at = position.get(node.id)!
-                  return (
+          <div className={styles.body}>
+            {mode === "graph" ? (
+              <div
+                className={`${styles.viewport} ${dragging ? styles.viewportDragging : ""}`}
+                style={{ backgroundPosition: `${view.x}px ${view.y}px`, backgroundSize: `${24 * view.k}px ${24 * view.k}px` }}
+                onPointerDown={onPointerDown}
+                onPointerMove={onPointerMove}
+                onPointerUp={onPointerUp}
+                onPointerCancel={onPointerUp}
+              >
+                <div className={styles.canvas} style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})` }}>
+                  <svg className={styles.edges} width={1} height={1} aria-hidden>
+                    {paths.map((edge) => (
+                      <path key={edge.id} style={{ d: `path("${edge.d}")` } as React.CSSProperties} stroke={edge.color} strokeWidth={edge.width} />
+                    ))}
+                  </svg>
+                  {[...position].map(([id, at]) => (
                     <button
-                      key={node.id}
+                      key={id}
                       type="button"
-                      className={`${styles.node} ${node.id === selected && selected !== ROOT ? styles.nodeSelected : ""} ${traced.has(node.id) ? "" : styles.nodeDimmed}`}
-                      style={{ left: at.x, top: at.y }}
-                      aria-pressed={node.id === selected}
+                      className={`${styles.node} ${id === focus && panelOpen ? styles.nodeSelected : ""}`}
+                      style={{ transform: `translate(${at.x}px, ${at.y}px)` }}
+                      aria-pressed={id === focus && panelOpen}
                       onClick={() => {
-                        if (!panned.current) select(node.id)
+                        if (!panned.current) open(id)
                       }}
                     >
-                      <NodeCard node={node} />
+                      <NodeCard activity={byId.get(id)!} />
                     </button>
-                  )
-                })}
-              </div>
+                  ))}
+                </div>
 
-              <div className={styles.controls} onPointerDown={stop}>
-                <button type="button" className={styles.outlineButton}>
-                  <Icon name="ai" size={14} />
-                  Describe changes to entire graph
-                </button>
-                <span className={styles.controlsDivider} />
-                <div className={styles.zoomButtons}>
+                <div className={styles.controls} style={{ left: viewWidth / 2 }} onPointerDown={stop}>
                   <button type="button" className={styles.iconButton} aria-label="Zoom in" onClick={() => zoom(ZOOM.step)}>
                     <Icon name="zoom-in" size={14} />
                   </button>
                   <button type="button" className={styles.iconButton} aria-label="Zoom out" onClick={() => zoom(1 / ZOOM.step)}>
                     <Icon name="zoom-out" size={14} />
                   </button>
-                  <button type="button" className={styles.iconButton} aria-label="Zoom to fit" onClick={() => setView(fitView())}>
+                  <button type="button" className={styles.iconButton} aria-label="Zoom to fit" onClick={() => setView(fitView(position, viewWidth))}>
                     <Icon name="zoom-to-fit" size={14} />
                   </button>
                 </div>
               </div>
-            </div>
-          ) : (
-            <EmissionsTable
-              selected={selected}
-              onSelect={(id) => {
-                setSelected(id)
-                setMode("graph")
-              }}
-            />
-          )}
+            ) : (
+              <ActivityTable
+                focus={panelOpen ? focus : undefined}
+                onSelect={(id) => {
+                  open(id)
+                  setMode("graph")
+                }}
+              />
+            )}
+
+            <DetailPanel activity={byId.get(focus)!} open={panelOpen} onClose={() => setPanelOpen(false)} onSelect={open} />
+          </div>
         </div>
       </div>
     </div>
   )
 }
 
-function NodeCard({ node }: { node: GraphNode }) {
+function NodeCard({ activity }: { activity: Activity }) {
   return (
     <>
       <span className={styles.nodeHead}>
         <span className={styles.nodeTitle}>
           <span className={styles.nodeIcon}>
-            <Icon name={node.kind} size={12} />
+            <Icon name={activity.kind} size={12} />
           </span>
-          <span className={styles.nodeName}>{node.name}</span>
+          <span className={styles.nodeName}>{activity.name}</span>
         </span>
-        <span className={styles.nodeLocation}>{node.location}</span>
+        <span className={styles.nodeLocation}>{activity.location}</span>
       </span>
       <span className={styles.nodeBody}>
         <span className={styles.nodeRow}>
           <span className={styles.nodeLabel}>Output quantity</span>
           <span className={styles.nodeValue}>
-            {node.output[0]}
-            <span className={styles.nodeUnit}>{node.output[1]}</span>
+            {activity.output[0]}
+            <span className={styles.nodeUnit}>{activity.output[1]}</span>
           </span>
         </span>
         <span className={styles.nodeRow}>
           <span className={styles.nodeLabel}>Cumulative emissions</span>
           <span className={styles.nodeValue}>
-            <span className={styles.nodeEmissions}>{node.emissions.toFixed(2)}</span>
+            <span className={styles.nodeEmissions}>{total(activity).toFixed(2)}</span>
             <span className={styles.nodeUnit}>kgCO₂e</span>
           </span>
         </span>
@@ -365,8 +429,134 @@ function NodeCard({ node }: { node: GraphNode }) {
   )
 }
 
-function EmissionsTable({ selected, onSelect }: { selected: string; onSelect: (id: string) => void }) {
-  const rows = [...NODES].sort((a, b) => b.emissions - a.emissions)
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(true)
+  return (
+    <section className={styles.section}>
+      <button type="button" className={styles.sectionHead} aria-expanded={open} onClick={() => setOpen(!open)}>
+        {title}
+        <ChevronDown size={14} strokeWidth={2} className={styles.sectionChevron} />
+      </button>
+      {open && <div className={styles.sectionBody}>{children}</div>}
+    </section>
+  )
+}
+
+const INPUTS_SHOWN = 3
+
+function DetailPanel({ activity, open, onClose, onSelect }: { activity: Activity; open: boolean; onClose: () => void; onSelect: (id: string) => void }) {
+  const [more, setMore] = useState(false)
+  const [allInputs, setAllInputs] = useState(false)
+  useEffect(() => {
+    setMore(false)
+    setAllInputs(false)
+  }, [activity.id])
+
+  const inputs = activity.inputs ?? []
+  const shown = allInputs ? inputs : inputs.slice(0, INPUTS_SHOWN)
+  const description = activity.market
+    ? `This is a market activity. Each market represents the consumption mix of a product in a given geography, connecting suppliers with consumers of the same product. Its emissions are the average of the ${activity.product.toLowerCase()} supplied in ${activity.location}.`
+    : `This is a production activity. It turns its material inputs into ${activity.product.toLowerCase()} at a single facility, and its cumulative emissions add the facility's own ${activity.direct.toFixed(2)} kgCO₂e to everything it takes in.`
+
+  return (
+    <aside className={`${styles.panel} ${open ? styles.panelOpen : ""}`} aria-hidden={!open}>
+      <div className={styles.panelHead}>
+        <span className={styles.nodeIcon}>
+          <Icon name={activity.kind} size={12} />
+        </span>
+        <span className={styles.panelTitle}>{activity.name}</span>
+        <Pencil size={12} strokeWidth={2} className={styles.panelEdit} />
+        <button type="button" className={styles.panelClose} aria-label="Close details" tabIndex={open ? 0 : -1} onClick={onClose}>
+          <X size={14} strokeWidth={2} />
+        </button>
+      </div>
+
+      <div className={styles.panelScroll}>
+        <div>
+          <p className={`${styles.panelDescription} ${more ? "" : styles.panelDescriptionClamped}`}>{description}</p>
+          <button type="button" className={styles.link} onClick={() => setMore(!more)}>
+            {more ? "See less" : "See more"}
+          </button>
+        </div>
+
+        <Section title="Material inputs">
+          {inputs.length ? (
+            shown.map((i) => (
+              <button key={i.id} type="button" className={styles.listRow} onClick={() => onSelect(i.id)}>
+                <span className={styles.listName}>{byId.get(i.id)!.name}</span>
+                <span className={styles.listValue}>
+                  {i.qty}
+                  <span className={styles.nodeUnit}>{i.unit}</span>
+                </span>
+                <span className={styles.listValue}>
+                  <span className={styles.nodeEmissions}>{i.kg.toFixed(2)}</span>
+                  <span className={styles.nodeUnit}>kgCO₂e</span>
+                </span>
+              </button>
+            ))
+          ) : (
+            <p className={styles.empty}>No inputs. This is where the chain starts.</p>
+          )}
+          {inputs.length > INPUTS_SHOWN && (
+            <button type="button" className={styles.link} onClick={() => setAllInputs(!allInputs)}>
+              {allInputs ? "Show less" : `Show ${inputs.length - INPUTS_SHOWN} more`}
+              <ChevronDown size={12} strokeWidth={2.5} style={{ rotate: allInputs ? "180deg" : undefined }} />
+            </button>
+          )}
+        </Section>
+
+        <Section title="Outputs">
+          <div className={styles.listRow}>
+            <span className={styles.listName}>{activity.product}</span>
+            <span className={styles.listValue}>
+              {activity.output[0]}
+              <span className={styles.nodeUnit}>{activity.output[1]}</span>
+            </span>
+          </div>
+          {consumers(activity.id).map((c) => (
+            <button key={c.id} type="button" className={styles.listRow} onClick={() => onSelect(c.id)}>
+              <span className={styles.listMuted}>Used by {c.name}</span>
+              <span className={styles.listValue}>
+                <span className={styles.nodeEmissions}>{contribution(activity.id, c.id).toFixed(2)}</span>
+                <span className={styles.nodeUnit}>kgCO₂e</span>
+              </span>
+            </button>
+          ))}
+        </Section>
+
+        <Section title="Metadata">
+          <dl className={styles.meta}>
+            <dt>Supplier</dt>
+            <dd>{activity.supplier ? <Chip value={activity.supplier} /> : "Market average"}</dd>
+            <dt>Supplier country</dt>
+            <dd>{activity.country}</dd>
+            <dt>Facility</dt>
+            <dd>{activity.facility ? <Chip value={activity.facility} /> : "—"}</dd>
+            <dt>Facility country</dt>
+            <dd>{activity.facility ? activity.country : "—"}</dd>
+            <dt>Direct emissions</dt>
+            <dd className={styles.mono}>
+              {activity.direct.toFixed(2)}
+              <span className={styles.nodeUnit}>kgCO₂e</span>
+            </dd>
+          </dl>
+        </Section>
+      </div>
+    </aside>
+  )
+}
+
+function Chip({ value: [name, id] }: { value: [string, string] }) {
+  return (
+    <span className={styles.chip}>
+      {name}
+      <span className={styles.chipId}>{id}</span>
+    </span>
+  )
+}
+
+function ActivityTable({ focus, onSelect }: { focus?: string; onSelect: (id: string) => void }) {
+  const rows = [...ACTIVITIES].sort((a, b) => total(b) - total(a))
   return (
     <div className={styles.tableWrap}>
       <table className={styles.table}>
@@ -379,23 +569,23 @@ function EmissionsTable({ selected, onSelect }: { selected: string; onSelect: (i
           </tr>
         </thead>
         <tbody>
-          {rows.map((node) => (
-            <tr key={node.id} className={node.id === selected ? styles.rowSelected : undefined} onClick={() => onSelect(node.id)}>
+          {rows.map((activity) => (
+            <tr key={activity.id} className={activity.id === focus ? styles.rowSelected : undefined} onClick={() => onSelect(activity.id)}>
               <td>
                 <span className={styles.tableName}>
                   <span className={styles.nodeIcon}>
-                    <Icon name={node.kind} size={12} />
+                    <Icon name={activity.kind} size={12} />
                   </span>
-                  {node.name}
+                  {activity.name}
                 </span>
               </td>
-              <td className={styles.tableMuted}>{node.location}</td>
+              <td className={styles.tableMuted}>{activity.location}</td>
               <td className={`${styles.numeric} ${styles.mono}`}>
-                {node.output[0]}
-                <span className={styles.nodeUnit}>{node.output[1]}</span>
+                {activity.output[0]}
+                <span className={styles.nodeUnit}>{activity.output[1]}</span>
               </td>
               <td className={`${styles.numeric} ${styles.mono}`}>
-                <span className={styles.nodeEmissions}>{node.emissions.toFixed(2)}</span>
+                <span className={styles.nodeEmissions}>{total(activity).toFixed(2)}</span>
                 <span className={styles.nodeUnit}>kgCO₂e</span>
               </td>
             </tr>

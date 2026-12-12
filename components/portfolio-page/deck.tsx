@@ -29,7 +29,7 @@ const sideOf = (x: number) => (x < window.innerWidth / 2 ? "prev" : "next")
 /** How close to the bottom of the screen, in pixels, the pointer reveals the controls in fullscreen */
 const CONTROLS_REVEAL = 96
 /** How long the pointer can sit still in fullscreen, in milliseconds, before it hides */
-const CURSOR_IDLE = 2500
+const CURSOR_IDLE = 1200
 
 function isTyping(target: EventTarget | null) {
   return target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))

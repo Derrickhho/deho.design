@@ -740,14 +740,6 @@
   white-space: nowrap;
 }
 
-.ovRule {
-  position: absolute;
-  top: calc(-1 * var(--bleed-y));
-  bottom: calc(-1 * var(--bleed-y));
-  left: calc(var(--x) * var(--px));
-  border-left: 1px dashed rgba(79, 79, 79, 0.35);
-}
-
 .ovSide {
   position: absolute;
   left: calc(96 * var(--px));
@@ -796,106 +788,6 @@
   right: calc(-1 * var(--bleed-x));
   bottom: calc(-1 * var(--bleed-y));
   left: calc(640 * var(--px));
-}
-
-.ovRowActive::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url("/portfolio/overview/hatch.png") center / cover;
-  opacity: 0.12;
-  pointer-events: none;
-}
-
-.ovRows {
-  position: absolute;
-  top: calc(-1 * var(--bleed-y));
-  right: calc(-1 * var(--bleed-x));
-  bottom: calc(-1 * var(--bleed-y));
-  left: calc(640 * var(--px));
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ovRow {
-  position: relative;
-  display: flex;
-  flex: 1 0 0;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 0;
-  padding: calc(80 * var(--px)) calc(72 * var(--px));
-  border-bottom: 1px solid rgba(60, 60, 67, 0.16);
-}
-
-.ovRow:last-child {
-  border-bottom: none;
-}
-
-.ovRowActive {
-  justify-content: flex-start;
-  gap: calc(40 * var(--px));
-  border-left: calc(3 * var(--px)) solid var(--gray-3);
-}
-
-.ovRowActive::before {
-  opacity: 0.24;
-}
-
-.ovRowMuted {
-  flex: none;
-  padding-top: calc(40 * var(--px));
-  padding-bottom: calc(40 * var(--px));
-}
-
-.ovRowMuted .ovRowTitle {
-  opacity: 0.2;
-}
-
-.ovRowTitle {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: calc(24 * var(--px));
-  font-size: calc(32 * var(--px));
-  line-height: normal;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.ovRowIcon {
-  display: flex;
-  width: calc(36 * var(--px));
-}
-
-.ovRowIcon svg {
-  width: calc(24 * var(--px));
-  height: calc(24 * var(--px));
-}
-
-/* At least the Figma size, and stretched to the row's bottom padding when the stage is taller than 16:9 */
-.ovIllustration {
-  position: relative;
-  display: flex;
-  flex: 1 0 calc(484 * var(--px));
-  width: calc(1136 * var(--px));
-  border-radius: calc(8 * var(--px));
-  background: #f3f3f3;
-  overflow: hidden;
-}
-
-.ovIllustration .placeholder {
-  border-radius: calc(8 * var(--px));
-  background: #f3f3f3;
-}
-
-.ovIllustration svg {
-  display: block;
-  width: 100%;
-  height: 100%;
 }
 
 /* Header */

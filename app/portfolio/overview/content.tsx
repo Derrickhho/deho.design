@@ -1,16 +1,7 @@
-import { IconCodeBrackets, IconLightBulb, IconSparklesTwo, IconTarget } from "@central-icons-react/round-outlined-radius-2-stroke-2"
 import { ArticleHeader, BentoFigure, Figure, P, Section, Subheading } from "../../../components/portfolio-page/article"
 import type { SlideData } from "../../../components/portfolio-page/deck"
-import {
-  CompanySlide,
-  PhotoSlide,
-  type Principle,
-  PrinciplesSlide,
-  type Rect,
-  TitleCardSlide,
-} from "../../../components/portfolio-page/overview-slides"
+import { CompanySlide, PhotoSlide, type Rect, TitleCardSlide } from "../../../components/portfolio-page/overview-slides"
 import { type Doodle, fan, shape } from "../../../components/portfolio-page/doodles/kit"
-import { CraftIllustration } from "../../../components/portfolio-page/illustrations/craft"
 import { author } from "../site"
 
 export const overview = {
@@ -81,31 +72,26 @@ const companies = [
   },
 ]
 
-const operating = {
-  title: "How do I operate",
-  description: "My work principles and things I believe makes design an integral part of the process.",
-}
-
-const principles: Principle[] = [
+const projects = [
   {
-    title: "Craft and attention to details",
-    label: "Craft",
-    icon: <IconSparklesTwo />,
-    illustration: <CraftIllustration />,
+    id: "linecove",
+    name: "Linecove",
+    description: "One line on what Linecove is and why you made it.",
+    tint: "#e6e3f3",
   },
-  { title: "Don’t point out problems, solve them", label: "Ownership", icon: <IconLightBulb /> },
-  { title: "Engineering partnership", label: "Engineering", icon: <IconCodeBrackets /> },
-  { title: "The customer knows best (mostly)", label: "Customer focus", icon: <IconTarget /> },
+  {
+    id: "dawdle",
+    name: "Dawdle",
+    description: "One line on what Dawdle is and why you made it.",
+    tint: "#f6e7d8",
+  },
+  {
+    id: "aiya",
+    name: "AiYa!",
+    description: "One line on what AiYa! is and why you made it.",
+    tint: "#f3dede",
+  },
 ]
-
-const principleSlide = (active?: number) => (
-  <PrinciplesSlide
-    title={operating.title}
-    description={operating.description}
-    principles={principles}
-    active={active}
-  />
-)
 
 export const slides: SlideData[] = [
   {
@@ -149,19 +135,17 @@ export const slides: SlideData[] = [
     content: <CompanySlide name={company.name} description={company.description} tint={company.tint} label={company.name} />,
   })),
   {
-    id: "design-principles",
-    title: "Design principles",
-    section: "design-principles",
-    content: <TitleCardSlide title="Design principles" />,
+    id: "projects",
+    title: "Projects",
+    section: "projects",
+    content: <TitleCardSlide title="Projects" />,
   },
-  { id: "principles", title: "Design principles", section: "design-principles", content: principleSlide() },
-  ...principles.map((p, i) => ({
-    id: `principle-${i + 1}`,
-    title: p.title,
-    label: p.label,
-    section: `principle-${i + 1}`,
+  ...projects.map((project) => ({
+    id: project.id,
+    title: project.name,
+    section: project.id,
     nested: true,
-    content: principleSlide(i),
+    content: <CompanySlide name={project.name} description={project.description} tint={project.tint} label={project.name} />,
   })),
 ]
 
@@ -188,17 +172,12 @@ export const overviewContent = (
       ))}
     </Section>
 
-    <Section id="design-principles" title="Design principles">
-      <P>{operating.description}</P>
-      {principles.map((p, i) => (
-        <div key={p.title}>
-          <Subheading id={`principle-${i + 1}`} label={p.label}>
-            {p.title}
-          </Subheading>
-          <P>A sentence or two on what this principle means in practice, with an example from your work.</P>
-          <Figure ratio="1136 / 484" label="Illustration">
-            {p.illustration}
-          </Figure>
+    <Section id="projects" title="Projects">
+      {projects.map((project) => (
+        <div key={project.id}>
+          <Subheading id={project.id}>{project.name}</Subheading>
+          <P>{project.description}</P>
+          <Figure ratio="1014 / 747" label={project.name} />
         </div>
       ))}
     </Section>

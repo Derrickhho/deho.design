@@ -75,7 +75,7 @@ function SideText({ title, body }: { title: string; body: string }) {
   )
 }
 
-/** A company on the left; on the right, a tinted, hatched panel holding a product visual. */
+/** A company or project on the left; on the right, a tinted panel holding a product visual. */
 export function CompanySlide({
   name,
   description,
@@ -100,56 +100,6 @@ export function CompanySlide({
       </div>
       <div className={styles.ovPanel} style={{ backgroundColor: tint }} />
       <Photo rect={visual} label={label} />
-    </Canvas>
-  )
-}
-
-export type Principle = {
-  title: string
-  /** A word or two for the contents */
-  label: string
-  icon: React.ReactNode
-  illustration?: React.ReactNode
-}
-
-/** The principles as rows on the right. With `active`, that row opens to show its illustration. */
-export function PrinciplesSlide({
-  title,
-  description,
-  principles,
-  active,
-  annotations,
-}: {
-  title: string
-  description: string
-  principles: Principle[]
-  active?: number
-} & Annotated) {
-  const expanded = active !== undefined
-  return (
-    <Canvas annotations={annotations}>
-      <div className={styles.ovSide}>
-        <SideText title={title} body={description} />
-      </div>
-      <div className={styles.ovRule} style={{ "--x": 640 } as React.CSSProperties} />
-      <ol className={styles.ovRows}>
-        {principles.map((p, i) => {
-          const state = !expanded ? "" : i === active ? styles.ovRowActive : styles.ovRowMuted
-          return (
-            <li key={p.title} className={`${styles.ovRow} ${state}`}>
-              <div className={styles.ovRowTitle}>
-                <span className={styles.ovRowIcon}>{p.icon}</span>
-                {p.title}
-              </div>
-              {i === active && (
-                <div className={styles.ovIllustration}>
-                  {p.illustration ?? <Placeholder height="100%" label="Illustration" />}
-                </div>
-              )}
-            </li>
-          )
-        })}
-      </ol>
     </Canvas>
   )
 }

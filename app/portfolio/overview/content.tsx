@@ -23,12 +23,6 @@ const photos: Rect[] = [
   { x: 654, y: 167, w: 1092, h: 614 },
   { x: 199, y: 257, w: 910, h: 697 },
   { x: 483, y: 126, w: 1252, h: 705 },
-  { x: 243, y: 240, w: 1086, h: 725 },
-  { x: 566, y: 93, w: 1028, h: 682 },
-  { x: 185, y: 225, w: 1024, h: 768 },
-  { x: 272, y: 49, w: 671, h: 898 },
-  { x: 672, y: 278, w: 759, h: 732 },
-  { x: 342, y: 140, w: 858, h: 571 },
 ]
 
 const story: { photo: number; doodle: Doodle }[] = [
@@ -36,12 +30,6 @@ const story: { photo: number; doodle: Doodle }[] = [
   { photo: 1, doodle: fan({ at: [675.9, 192.5], angle: -135, spread: 25, gap: 57, length: 48 }) },
   { photo: 2, doodle: shape("heart", { x: 1145.22, y: 910, rotate: 11.92 }) },
   { photo: 3, doodle: shape("glasses", { x: 535, y: 204 }) },
-  { photo: 4, doodle: shape("curl", { x: 1239.2, y: 437.5 }) },
-  { photo: 5, doodle: shape("swirl", { x: 1540, y: 736 }) },
-  { photo: 6, doodle: shape("loop", { x: 1080, y: 173 }) },
-  { photo: 7, doodle: shape("cross", { x: 935.53, y: 77 }) },
-  { photo: 8, doodle: shape("squiggle", { x: 499.02, y: 967.98 }) },
-  { photo: 9, doodle: shape("loop", { x: 1161.04, y: 124.04 }) },
 ]
 
 const companies = [

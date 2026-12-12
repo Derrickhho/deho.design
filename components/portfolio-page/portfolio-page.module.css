@@ -782,7 +782,7 @@
 
   display: grid;
   flex: 1;
-  grid-template-columns: repeat(5, auto);
+  grid-template-columns: repeat(6, auto);
   justify-content: space-between;
   align-content: space-between;
   min-height: 0;

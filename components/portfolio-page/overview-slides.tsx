@@ -33,14 +33,15 @@ function Canvas({ annotations = [], children }: { annotations?: Doodle[]; childr
   )
 }
 
-function Photo({ rect, label, ghost }: { rect: PhotoRect; label?: string; ghost?: boolean }) {
+function Photo({ rect, label, ghost, children }: { rect: PhotoRect; label?: string; ghost?: boolean; children?: React.ReactNode }) {
   return (
     <div className={`${styles.ovBox} ${styles.ovPhoto}`} style={box(rect, ghost ? { opacity: 0.05 } : undefined)}>
-      {rect.src ? (
-        <img src={rect.src} alt={ghost ? "" : (label ?? "")} className={styles.ovPhotoImage} />
-      ) : (
-        <Placeholder height="100%" label={ghost ? undefined : label} />
-      )}
+      {children ??
+        (rect.src ? (
+          <img src={rect.src} alt={ghost ? "" : (label ?? "")} className={styles.ovPhotoImage} />
+        ) : (
+          <Placeholder height="100%" label={ghost ? undefined : label} />
+        ))}
     </div>
   )
 }
@@ -103,8 +104,8 @@ export function CompanySlide({
   tint: string
   visual?: Rect
   label?: string
-  /** The product screen on the panel; a placeholder stands in without one */
-  screen?: string
+  /** The product on the panel: an image, or live UI; a placeholder stands in without one */
+  screen?: string | React.ReactElement
   /** An image that sits at the top of the left column */
   logo?: string
   /** Handwritten reasons for joining, at the foot of the left column */
@@ -133,7 +134,13 @@ export function CompanySlide({
         ) : null}
       </div>
       <div className={styles.ovPanel} style={{ backgroundColor: tint }} />
-      <Photo rect={{ ...visual, src: screen }} label={label} />
+      {typeof screen === "string" || !screen ? (
+        <Photo rect={{ ...visual, src: screen }} label={label} />
+      ) : (
+        <Photo rect={visual} label={label}>
+          {screen}
+        </Photo>
+      )}
     </Canvas>
   )
 }

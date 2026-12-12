@@ -14,6 +14,7 @@ import {
 } from "../../../components/portfolio-page/overview-slides"
 import { type Doodle, fan, shape } from "../../../components/portfolio-page/doodles/kit"
 import { LinecoveHero } from "../../../components/portfolio-page/linecove-hero"
+import { WatershedGraph } from "../../../components/portfolio-page/watershed-graph"
 import { author } from "../site"
 
 export const overview = {
@@ -52,7 +53,7 @@ const companies = [
     description: "Did some things to reduce our world's carbon emissions. Learned a lot about science, regulation, and AI.",
     tint: "#e4f1ff",
     logo: "/portfolio/overview/watershed-logo.png",
-    screen: "/portfolio/overview/watershed-screen.png",
+    screen: <WatershedGraph />,
     logoColor: "#005eff",
     notes: ["work that matters for the climate", "hard problems in data and science", "great people"],
   },
@@ -168,7 +169,7 @@ export const slides: SlideData[] = [
     title: company.name,
     section: company.id,
     nested: true,
-    images: [company.logo, "screen" in company ? company.screen : undefined].filter((src): src is string => !!src),
+    images: [company.logo, "screen" in company ? company.screen : undefined].filter((src): src is string => typeof src === "string"),
     content: (
       <CompanySlide
         name={company.name}

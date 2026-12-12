@@ -103,6 +103,8 @@ const projects: {
   images?: string[]
   code?: string
   note?: string
+  /** The note opens this page. AiYa! is sold in two shops; the bar opens the first. */
+  href?: string
 }[] = [
   {
     id: "linecove",
@@ -125,6 +127,7 @@ const projects: {
     visual: <PhotoGrid photos={aiyaPhotos} layout="aiya" />,
     images: aiyaPhotos.map((photo) => photo.src),
     note: "Available at Abacus Row and On Waverly",
+    href: "https://www.abacusrow.com/products/derrick-ho-game-card-aiya",
   },
 ]
 
@@ -196,7 +199,7 @@ export const slides: SlideData[] = [
     nested: true,
     images: project.images,
     content: (
-      <StackedSlide name={project.name} description={project.description} label={project.name} code={project.code} note={project.note}>
+      <StackedSlide name={project.name} description={project.description} label={project.name} code={project.code} note={project.note} href={project.href}>
         {project.visual}
       </StackedSlide>
     ),
@@ -231,7 +234,7 @@ export const overviewContent = (
         <div key={project.id}>
           <Subheading id={project.id}>{project.name}</Subheading>
           <P>{project.description}</P>
-          <ProjectFigure label={project.name} visual={project.visual} code={project.code} note={project.note} />
+          <ProjectFigure label={project.name} visual={project.visual} code={project.code} note={project.note} href={project.href} />
         </div>
       ))}
     </Section>

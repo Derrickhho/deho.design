@@ -1,6 +1,6 @@
 "use client"
 
-import { Check, Copy, Terminal } from "lucide-react"
+import { ArrowUpRight, ShoppingCart, Terminal } from "lucide-react"
 import type React from "react"
 import { useState } from "react"
 import styles from "./portfolio-page.module.css"
@@ -19,14 +19,26 @@ export function CodeBlock({ command }: { command: string }) {
   }
 
   return (
-    <div className={styles.ovCode}>
+    <button type="button" className={styles.ovCode} data-copied={copied || undefined} aria-label={copied ? `Copied ${command}` : `Copy ${command}`} onClick={copy}>
       <Terminal className={styles.ovCodePrompt} aria-hidden />
       <code className={styles.ovCodeText}>
         <span className={styles.ovCodeProgram}>{program}</span> {args.join(" ")}
       </code>
-      <button type="button" className={styles.ovCodeCopy} onClick={copy} aria-label={copied ? "Copied" : "Copy"}>
-        {copied ? <Check /> : <Copy />}
-      </button>
-    </div>
+      <span className={styles.ovCodeAction}>{copied ? "Copied" : "Copy to clipboard"}</span>
+    </button>
+  )
+}
+
+/** The same bar for a project sold in a shop. Hovering shows an arrow and "Shop". */
+export function ShopNote({ note, href }: { note: string; href: string }) {
+  return (
+    <a className={styles.ovCode} href={href} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
+      <ShoppingCart className={styles.ovNoteIcon} aria-hidden />
+      <span className={styles.ovNoteText}>{note}</span>
+      <span className={styles.ovCodeAction}>
+        <ArrowUpRight aria-hidden />
+        Shop
+      </span>
+    </a>
   )
 }

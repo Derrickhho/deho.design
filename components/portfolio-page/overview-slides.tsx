@@ -1,7 +1,7 @@
 import { ShoppingCart } from "lucide-react"
 import type React from "react"
 import { handwriting, Placeholder } from "./article"
-import { CodeBlock } from "./code-block"
+import { CodeBlock, ShopNote } from "./code-block"
 import { DoodleLayer } from "./doodles/doodle-layer"
 import type { Doodle } from "./doodles/kit"
 import { doodleLibrary } from "./doodles/library"
@@ -156,6 +156,7 @@ export function StackedSlide({
   label,
   code,
   note,
+  href,
   children,
   annotations,
 }: {
@@ -164,6 +165,8 @@ export function StackedSlide({
   label?: string
   code?: string
   note?: string
+  /** Where the note's Shop action opens */
+  href?: string
   children?: React.ReactNode
 } & Annotated) {
   return (
@@ -174,7 +177,7 @@ export function StackedSlide({
           {children ?? <Placeholder height="100%" label={label} />}
         </div>
         {code && <CodeBlock command={code} />}
-        {note && <ProjectNote note={note} />}
+        {note && <ProjectNote note={note} href={href} />}
       </div>
     </Canvas>
   )
@@ -202,7 +205,8 @@ export function PhotoGrid({ photos, layout }: { photos: GridPhoto[]; layout: key
 }
 
 /** A line of text in the code block's frame, for a project with nothing to install. */
-function ProjectNote({ note }: { note: string }) {
+function ProjectNote({ note, href }: { note: string; href?: string }) {
+  if (href) return <ShopNote note={note} href={href} />
   return (
     <div className={styles.ovCode}>
       <ShoppingCart className={styles.ovNoteIcon} aria-hidden />
@@ -215,13 +219,13 @@ function ProjectNote({ note }: { note: string }) {
  * A project's slide visual and its code block or note, for the article. They share the slide's proportions,
  * scaled to the column, and the visual plays its entrance once it scrolls into view.
  */
-export function ProjectFigure({ label, visual, code, note }: { label: string; visual?: React.ReactNode; code?: string; note?: string }) {
+export function ProjectFigure({ label, visual, code, note, href }: { label: string; visual?: React.ReactNode; code?: string; note?: string; href?: string }) {
   return (
     <figure className={`${styles.figure} ${styles.articleProject}`}>
       <div className={styles.articleProjectInner}>
         {visual ? <Reveal ratio="1100 / 460">{visual}</Reveal> : <Placeholder ratio="1014 / 747" label={label} />}
         {code && <CodeBlock command={code} />}
-        {note && <ProjectNote note={note} />}
+        {note && <ProjectNote note={note} href={href} />}
       </div>
     </figure>
   )

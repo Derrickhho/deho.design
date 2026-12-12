@@ -905,13 +905,9 @@
   object-fit: cover;
 }
 
-/* The box gets the widest tall tile; the two card close-ups share a wide middle column. */
 .ovGalleryAiya {
-  grid-template-columns: 1.15fr 1fr 1.5fr 1fr;
-  grid-template-rows: 1fr 1fr;
-  grid-template-areas:
-    "box open cards decks"
-    "box open standing decks";
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-areas: "box open cards";
 }
 
 /* Each caption arrives with its doodle, which draws in on the same delay. */

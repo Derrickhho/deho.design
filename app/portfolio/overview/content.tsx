@@ -80,9 +80,7 @@ const companies = [
 const aiyaPhotos: GridPhoto[] = [
   { src: "/portfolio/overview/aiya-box.jpg", alt: "The AiYa! box", area: "box", focus: "50% 55%" },
   { src: "/portfolio/overview/aiya-open.jpg", alt: "The box open, with the how-to-play card in the lid", area: "open", focus: "50% 55%" },
-  { src: "/portfolio/overview/aiya-cards.jpg", alt: "A Monologue card fanned over the deck", area: "cards", focus: "70% 72%" },
-  { src: "/portfolio/overview/aiya-standing.jpg", alt: "Culture and Community cards standing in the box", area: "standing", focus: "50% 72%" },
-  { src: "/portfolio/overview/aiya-decks.jpg", alt: "The card decks by difficulty", area: "decks", focus: "45% 45%" },
+  { src: "/portfolio/overview/aiya-cards.jpg", alt: "A Monologue card fanned over the deck", area: "cards", focus: "60% 70%" },
 ]
 
 const projects: {

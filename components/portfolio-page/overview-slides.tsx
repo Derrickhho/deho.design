@@ -148,20 +148,26 @@ export function StackedSlide({
   )
 }
 
+/** The art box each doodle is fitted to; the cell scales it to whatever size the container allows */
 const LIBRARY_MARK = 130
 
-/** Every doodle in the kit in a grid, each over its name, on a panel that fills the space it's given. */
+/**
+ * Every doodle in the kit in a grid, each over its name, on a panel that fills the space it's given. The grid's
+ * shape follows the panel's, and the marks grow and shrink with their cells.
+ */
 export function DoodleLibrary() {
   return (
     <div className={styles.ovLibrary}>
-      {doodleLibrary({ size: LIBRARY_MARK }).map(({ name, doodle }) => (
-        <div key={name} className={styles.ovLibraryItem}>
-          <div className={styles.ovLibraryMark} style={{ "--size": LIBRARY_MARK } as React.CSSProperties}>
-            <DoodleLayer doodles={[doodle]} size={[LIBRARY_MARK, LIBRARY_MARK]} />
+      <div className={styles.ovLibraryGrid}>
+        {doodleLibrary({ size: LIBRARY_MARK }).map(({ name, doodle }) => (
+          <div key={name} className={styles.ovLibraryItem}>
+            <div className={styles.ovLibraryMark}>
+              <DoodleLayer doodles={[doodle]} size={[LIBRARY_MARK, LIBRARY_MARK]} />
+            </div>
+            <span className={styles.ovCaption}>{name}</span>
           </div>
-          <span className={styles.ovCaption}>{name}</span>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   )
 }

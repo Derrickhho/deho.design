@@ -776,32 +776,61 @@
   min-height: 0;
 }
 
-/* Outer marks sit the padding in from every edge; the space left over is shared out between them */
 .ovLibrary {
-  --pad: calc(72 * var(--px));
-
-  display: grid;
+  container: library / size;
   flex: 1;
-  grid-template-columns: repeat(6, auto);
-  justify-content: space-between;
-  align-content: space-between;
   min-height: 0;
-  padding: var(--pad);
   border-radius: calc(24 * var(--px));
   background: var(--pp-surface);
+}
+
+/*
+ * Columns and rows follow the panel's shape. Each mark is sized from its cell, leaving room for the caption, and
+ * the space left over is shared out evenly, so the margin at the edges matches the gaps between marks.
+ */
+.ovLibraryGrid {
+  --cols: 4;
+  --rows: 3;
+  --caption: calc(44 * var(--px));
+  --mark: clamp(
+    calc(48 * var(--px)),
+    min(100cqw / var(--cols) * 0.5, (100cqh / var(--rows) - var(--caption)) * 0.7),
+    calc(220 * var(--px))
+  );
+
+  display: grid;
+  grid-template-columns: repeat(var(--cols), auto);
+  grid-template-rows: repeat(var(--rows), auto);
+  justify-content: space-evenly;
+  align-content: space-evenly;
+  height: 100%;
+}
+
+@container library (aspect-ratio >= 2) {
+  .ovLibraryGrid {
+    --cols: 6;
+    --rows: 2;
+  }
+}
+
+@container library (aspect-ratio < 1.1) {
+  .ovLibraryGrid {
+    --cols: 3;
+    --rows: 4;
+  }
 }
 
 .ovLibraryItem {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(24 * var(--px));
+  gap: calc(16 * var(--px));
 }
 
 .ovLibraryMark {
   position: relative;
-  width: calc(var(--size) * var(--px));
-  height: calc(var(--size) * var(--px));
+  width: var(--mark);
+  height: var(--mark);
 }
 
 .ovCaption {

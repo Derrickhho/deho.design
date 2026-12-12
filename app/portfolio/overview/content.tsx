@@ -1,6 +1,6 @@
 import { ArticleHeader, BentoFigure, Figure, P, Section, Subheading } from "../../../components/portfolio-page/article"
 import type { SlideData } from "../../../components/portfolio-page/deck"
-import { CompanySlide, PhotoSlide, type Rect, TitleCardSlide } from "../../../components/portfolio-page/overview-slides"
+import { CompanySlide, PhotoSlide, type Rect, StackedSlide, TitleCardSlide } from "../../../components/portfolio-page/overview-slides"
 import { type Doodle, fan, shape } from "../../../components/portfolio-page/doodles/kit"
 import { author } from "../site"
 
@@ -83,7 +83,6 @@ const projects = [
     id: "dawdle",
     name: "Dawdle",
     description: "One line on what Dawdle is and why you made it.",
-    tint: "#f6e7d8",
   },
   {
     id: "aiya",
@@ -145,7 +144,11 @@ export const slides: SlideData[] = [
     title: project.name,
     section: project.id,
     nested: true,
-    content: <CompanySlide name={project.name} description={project.description} tint={project.tint} label={project.name} />,
+    content: project.tint ? (
+      <CompanySlide name={project.name} description={project.description} tint={project.tint} label={project.name} />
+    ) : (
+      <StackedSlide name={project.name} description={project.description} label={project.name} />
+    ),
   })),
 ]
 

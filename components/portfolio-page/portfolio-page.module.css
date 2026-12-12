@@ -750,6 +750,13 @@
   width: calc(448 * var(--px));
 }
 
+.ovTop {
+  position: absolute;
+  left: calc(96 * var(--px));
+  top: calc(80 * var(--px));
+  width: calc(1100 * var(--px));
+}
+
 .ovSideText {
   display: flex;
   flex-direction: column;

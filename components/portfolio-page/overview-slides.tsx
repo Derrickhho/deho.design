@@ -100,3 +100,26 @@ export function CompanySlide({
     </Canvas>
   )
 }
+
+/** A name and a line about it across the top, with a visual below at the full width. */
+export function StackedSlide({
+  name,
+  description,
+  visual = { x: 96, y: 256, w: 1728, h: 744 },
+  label,
+  annotations,
+}: {
+  name: string
+  description: string
+  visual?: Rect
+  label?: string
+} & Annotated) {
+  return (
+    <Canvas annotations={annotations}>
+      <div className={styles.ovTop}>
+        <SideText title={name} body={description} />
+      </div>
+      <Photo rect={visual} label={label} />
+    </Canvas>
+  )
+}

@@ -154,7 +154,7 @@ export const slides: SlideData[] = [
     id: "projects",
     title: "Projects",
     section: "projects",
-    content: <TitleCardSlide title="Projects" />,
+    content: <TitleCardSlide title="Projects" annotations={[shape("heart", { x: 362, y: 428, rotate: 12, scale: 0.75 })]} />,
   },
   ...projects.map((project) => ({
     id: project.id,

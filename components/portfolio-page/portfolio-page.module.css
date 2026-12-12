@@ -793,8 +793,8 @@
 
 .ovLogo {
   display: flex;
-  width: calc(96 * var(--px));
-  height: calc(96 * var(--px));
+  width: calc(64 * var(--px));
+  height: calc(64 * var(--px));
   margin-top: auto;
 }
 

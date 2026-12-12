@@ -60,6 +60,7 @@ const companies = [
     description:
       "Focused on democratizing finance for all by allowing you to invest, manage your money, and plan for the future—in a way that’s as easy to understand as possible.",
     tint: "#bfdecb",
+    logo: <img src="/portfolio/overview/robinhood-logo.png" alt="Robinhood" />,
   },
   {
     id: "dropbox",
@@ -67,6 +68,7 @@ const companies = [
     description:
       "Store, access, and edit your files from anywhere. Dropbox Paper also is the built in text editor allowing you to share docs easily and delightfully across your team.",
     tint: "#b6d2ea",
+    logo: <img src="/portfolio/overview/dropbox-logo.png" alt="Dropbox" />,
   },
 ]
 

@@ -101,11 +101,11 @@ const projects = [
   },
 ]
 
-/** Dawdle's container: every doodle in the kit, laid out over the visual */
+/** Dawdle's visual: every doodle in the kit, laid out where the visual would be */
 function libraryProps() {
   const { x, y, w, h } = STACKED_VISUAL
   const entries = doodleLibrary({ x: x + 48, y: y + 40, w: w - 96, h: h - 80 })
-  return { annotations: entries.map((e) => e.doodle), captions: entries.map((e) => e.caption) }
+  return { frame: false, annotations: entries.map((e) => e.doodle), captions: entries.map((e) => e.caption) }
 }
 
 export const slides: SlideData[] = [

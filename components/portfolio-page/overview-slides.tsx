@@ -103,12 +103,16 @@ export function CompanySlide({
 
 export const STACKED_VISUAL: Rect = { x: 96, y: 256, w: 1728, h: 744 }
 
-/** A name and a line about it across the top, with a visual below at the full width; captions sit over it. */
+/**
+ * A name and a line about it across the top, with a visual below at the full width; captions sit over it.
+ * Without `frame`, the visual's area is left bare for annotations to fill.
+ */
 export function StackedSlide({
   name,
   description,
   visual = STACKED_VISUAL,
   label,
+  frame = true,
   captions = [],
   annotations,
 }: {
@@ -116,6 +120,7 @@ export function StackedSlide({
   description: string
   visual?: Rect
   label?: string
+  frame?: boolean
   captions?: { text: string; x: number; y: number }[]
 } & Annotated) {
   return (
@@ -123,7 +128,7 @@ export function StackedSlide({
       <div className={styles.ovTop}>
         <SideText title={name} body={description} />
       </div>
-      <Photo rect={visual} label={label} />
+      {frame && <Photo rect={visual} label={label} />}
       {captions.map((c) => (
         <span key={c.text} className={styles.ovCaption} style={{ "--x": c.x, "--y": c.y } as React.CSSProperties}>
           {c.text}

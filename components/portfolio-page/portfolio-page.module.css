@@ -1003,22 +1003,23 @@
 
 .ovPanel {
   position: absolute;
+  overflow: hidden;
   top: calc(-1 * var(--bleed-y));
   right: calc(-1 * var(--bleed-x));
   bottom: calc(-1 * var(--bleed-y));
   left: calc(640 * var(--px));
 }
 
-/* Inset to the slide's text margins top and bottom, and by the same margin from the panel's sides. */
+/* Inset from the panel's left edge and run off the slide's top, right and bottom, so the outer tiles crop. */
 .ovBento {
   position: absolute;
-  top: var(--pp-top);
-  right: calc(var(--bleed-x) + 64 * var(--px));
-  bottom: var(--pp-top);
+  top: calc(-72 * var(--px));
+  right: calc(-120 * var(--px));
+  bottom: calc(-72 * var(--px));
   left: calc(64 * var(--px));
   display: grid;
-  grid-template-columns: 1fr 2.2fr 1fr;
-  grid-template-rows: 1fr 1.6fr 1.6fr 1fr;
+  grid-template-columns: 1fr 3fr 1fr;
+  grid-template-rows: 1fr auto auto 1fr;
   grid-template-areas:
     "left-top top right-top"
     "left-top main right-top"
@@ -1030,6 +1031,11 @@
 .ovBentoTile {
   min-width: 0;
   min-height: 0;
+}
+
+/* A desktop screen's shape, for the UI demo it will hold. The rows around it take what's left. */
+.ovBentoMain {
+  aspect-ratio: 16 / 10;
 }
 
 /* Header */

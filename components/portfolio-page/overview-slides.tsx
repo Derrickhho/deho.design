@@ -114,7 +114,7 @@ export function CompanySlide({
       <div className={styles.ovPanel} style={{ backgroundColor: tint }}>
         <div className={styles.ovBento}>
           {BENTO_TILES.map((area) => (
-            <div key={area} className={`${styles.ovBentoTile} ${styles.ovPhoto}`} style={{ gridArea: area }}>
+            <div key={area} className={`${styles.ovBentoTile} ${styles.ovPhoto} ${area === "main" ? styles.ovBentoMain : ""}`} style={{ gridArea: area }}>
               <Placeholder height="100%" label={area === "main" ? label : undefined} />
             </div>
           ))}

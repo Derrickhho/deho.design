@@ -4,6 +4,8 @@
   position: relative;
   width: 100%;
   height: 100%;
+  /* The whole screen is clickable, so it keeps a pointer instead of the arrow */
+  cursor: pointer;
 }
 
 .frame {
@@ -138,7 +140,6 @@
   background: #fff;
   color: var(--blue);
   opacity: 0.4;
-  cursor: default;
 }
 
 .toolbar {
@@ -396,7 +397,7 @@
   background: #fff;
   filter: drop-shadow(0 24px 28px #4f596e33) drop-shadow(0 8px 12px #4f596e3d) drop-shadow(0 0 12px #4f596e29);
   translate: -50% 0;
-  cursor: default;
+  cursor: pointer;
   transition: left 300ms cubic-bezier(0.2, 0, 0, 1);
 }
 

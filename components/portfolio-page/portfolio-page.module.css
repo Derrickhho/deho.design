@@ -1013,6 +1013,7 @@ a.ovCode:focus-visible {
 }
 
 .ovCodeAction {
+  position: relative;
   display: flex;
   flex: none;
   align-items: center;
@@ -1020,25 +1021,19 @@ a.ovCode:focus-visible {
 }
 
 .ovCodeActionLabel {
-  overflow: hidden;
-  max-width: 0;
-  margin-right: 0;
-  color: #1f3a6e;
+  position: absolute;
+  right: calc(100% + 10 * var(--px));
+  color: var(--gray-3);
   font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
   font-size: calc(22 * var(--px));
   white-space: nowrap;
   opacity: 0;
-  transition:
-    max-width 160ms ease,
-    margin-right 160ms ease,
-    opacity 160ms ease;
+  transition: opacity 160ms ease;
 }
 
 .ovCode:hover .ovCodeActionLabel,
 .ovCode:focus-visible .ovCodeActionLabel,
 .ovCode[data-copied] .ovCodeActionLabel {
-  max-width: calc(280 * var(--px));
-  margin-right: calc(10 * var(--px));
   opacity: 1;
 }
 

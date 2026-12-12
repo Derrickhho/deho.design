@@ -44,7 +44,7 @@ const companies = [
     tint: "#ece8e1",
     logo: "/portfolio/overview/harvey-logo.png",
     logoColor: "#000000",
-    notes: ["first designer on Assistant", "agents, but for lawyers", "so many redlines"],
+    notes: ["AI that does real work", "a small team moving fast", "learning a whole new field"],
   },
   {
     id: "watershed",
@@ -53,7 +53,7 @@ const companies = [
     tint: "#e4f1ff",
     logo: "/portfolio/overview/watershed-logo.png",
     logoColor: "#005eff",
-    notes: ["carbon accounting, made legible", "learned to read a climate disclosure", "AI for the boring parts"],
+    notes: ["work that matters for the climate", "hard problems in data and science", "great people"],
   },
   {
     id: "common-room",
@@ -63,7 +63,7 @@ const companies = [
     tint: "#bacbcf",
     logo: "/portfolio/overview/common-room-logo.png",
     logoColor: "#000000",
-    notes: ["zero to GA", "customer calls every week", "a little bit of everything"],
+    notes: ["old Dropbox friends", "building something from zero", "getting close to customers"],
   },
   {
     id: "robinhood",
@@ -73,7 +73,7 @@ const companies = [
     tint: "#bfdecb",
     logo: "/portfolio/overview/robinhood-logo.png",
     logoColor: "#006504",
-    notes: ["Gamestop week was wild", "grew the Growth team", "an IPO!"],
+    notes: ["making investing open to everyone", "building a Growth team", "scale, fast"],
   },
   {
     id: "dropbox",
@@ -83,7 +83,7 @@ const companies = [
     tint: "#b6d2ea",
     logo: "/portfolio/overview/dropbox-logo.png",
     logoColor: "#0070e0",
-    notes: ["Paper!", "first real design job", "friends for life"],
+    notes: ["Paper!", "a design team to learn from", "tools people use every day"],
   },
 ]
 

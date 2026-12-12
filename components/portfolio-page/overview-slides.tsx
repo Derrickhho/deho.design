@@ -104,7 +104,7 @@ export function CompanySlide({
   label?: string
   /** An image that sits at the top of the left column */
   logo?: string
-  /** Handwritten asides at the foot of the left column */
+  /** Handwritten reasons for joining, at the foot of the left column */
   notes?: string[]
   /** Usually the logo's color, so the notes read as part of the same brand */
   notesColor?: string
@@ -119,11 +119,14 @@ export function CompanySlide({
         )}
         <SideText title={name} body={description} />
         {notes?.length ? (
-          <ul className={`${styles.ovNotes} ${handwriting.className}`} style={{ color: notesColor }}>
-            {notes.map((note) => (
-              <li key={note}>{note}</li>
-            ))}
-          </ul>
+          <div className={`${styles.ovNotes} ${handwriting.className}`} style={{ color: notesColor }}>
+            <p className={styles.ovNotesLead}>Why I joined...</p>
+            <ul className={styles.ovNotesList}>
+              {notes.map((note) => (
+                <li key={note}>{note}</li>
+              ))}
+            </ul>
+          </div>
         ) : null}
       </div>
       <div className={styles.ovPanel} style={{ backgroundColor: tint }} />

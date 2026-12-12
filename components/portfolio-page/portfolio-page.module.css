@@ -1050,18 +1050,26 @@
 }
 
 .ovNotes {
-  display: flex;
-  flex-direction: column;
-  gap: calc(10 * var(--px));
-  margin: auto 0 0;
-  padding: 0;
-  list-style: none;
+  margin-top: auto;
   color: var(--pp-muted);
   font-size: calc(34 * var(--px));
   line-height: 1.15;
 }
 
-.ovNotes li::before {
+.ovNotesLead {
+  margin: 0 0 calc(10 * var(--px));
+}
+
+.ovNotesList {
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--px));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ovNotesList li::before {
   content: "– ";
 }
 

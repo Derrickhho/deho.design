@@ -747,7 +747,6 @@
   bottom: calc(80 * var(--px));
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   width: calc(448 * var(--px));
 }
 
@@ -770,16 +769,6 @@
   font-size: calc(24 * var(--px));
   line-height: 1.5;
   font-weight: 300;
-}
-
-.ovLogo {
-  display: flex;
-  width: calc(64 * var(--px));
-  height: calc(64 * var(--px));
-}
-
-.ovLogo .placeholder {
-  border-radius: calc(16 * var(--px));
 }
 
 .ovPanel {

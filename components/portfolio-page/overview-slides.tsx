@@ -1,6 +1,6 @@
 import { ShoppingCart } from "lucide-react"
 import type React from "react"
-import { Placeholder } from "./article"
+import { handwriting, Placeholder } from "./article"
 import { CodeBlock } from "./code-block"
 import { DoodleLayer } from "./doodles/doodle-layer"
 import type { Doodle } from "./doodles/kit"
@@ -93,6 +93,7 @@ export function CompanySlide({
   visual = { x: 773, y: 167, w: 1014, h: 747 },
   label,
   logo,
+  notes,
   annotations,
 }: {
   name: string
@@ -100,18 +101,27 @@ export function CompanySlide({
   tint: string
   visual?: Rect
   label?: string
-  /** An image that sits at the bottom of the left column */
+  /** An image that sits at the top of the left column */
   logo?: string
+  /** Handwritten asides at the foot of the left column */
+  notes?: string[]
 } & Annotated) {
   return (
     <Canvas annotations={annotations}>
       <div className={styles.ovSide}>
-        <SideText title={name} body={description} />
         {logo && (
           <div className={styles.ovLogo}>
             <img src={logo} alt={name} />
           </div>
         )}
+        <SideText title={name} body={description} />
+        {notes?.length ? (
+          <ul className={`${styles.ovNotes} ${handwriting.className}`}>
+            {notes.map((note) => (
+              <li key={note}>{note}</li>
+            ))}
+          </ul>
+        ) : null}
       </div>
       <div className={styles.ovPanel} style={{ backgroundColor: tint }} />
       <Photo rect={visual} label={label} />
@@ -215,7 +225,7 @@ export function DoodleLibrary() {
         {doodleLibrary({ size: LIBRARY_MARK }).map(({ name, doodle }) => (
           <div key={name} className={styles.ovLibraryItem}>
             <div className={styles.ovLibraryMark}>
-              <DoodleLayer doodles={[doodle]} size={[LIBRARY_MARK, LIBRARY_MARK]} color="#111111" />
+              <DoodleLayer doodles={[doodle]} size={[LIBRARY_MARK, LIBRARY_MARK]} color="#111111" wobble={2.5} />
             </div>
             <span className={`${styles.ovCaption} ${styles.ovLibraryCaption}`} style={{ animationDelay: `${doodle.delay ?? 0}s` }}>
               {name}

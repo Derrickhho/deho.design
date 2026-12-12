@@ -1036,16 +1036,33 @@
 
 .ovLogo {
   display: flex;
+  flex: none;
   width: calc(64 * var(--px));
   height: calc(64 * var(--px));
-  margin-top: auto;
+  margin-bottom: calc(32 * var(--px));
 }
 
 .ovLogo img {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  object-position: left bottom;
+  object-position: left top;
+}
+
+.ovNotes {
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--px));
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--pp-muted);
+  font-size: calc(34 * var(--px));
+  line-height: 1.15;
+}
+
+.ovNotes li::before {
+  content: "– ";
 }
 
 .ovPanel {

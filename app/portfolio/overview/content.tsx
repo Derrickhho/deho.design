@@ -43,6 +43,7 @@ const companies = [
     description: "Leading the Core Assistant and Agent team and learning a lot about the law.",
     tint: "#ece8e1",
     logo: "/portfolio/overview/harvey-logo.png",
+    notes: ["first designer on Assistant", "agents, but for lawyers", "so many redlines"],
   },
   {
     id: "watershed",
@@ -50,6 +51,7 @@ const companies = [
     description: "Did some things to reduce our world's carbon emissions. Learned a lot about science, regulation, and AI.",
     tint: "#e4f1ff",
     logo: "/portfolio/overview/watershed-logo.png",
+    notes: ["carbon accounting, made legible", "learned to read a climate disclosure", "AI for the boring parts"],
   },
   {
     id: "common-room",
@@ -58,6 +60,7 @@ const companies = [
       "Reunited with some Dropboxers and worked on a little bit of everything. Launched a product from zero to GA and learned a lot about B2B and the art of customer obsession.",
     tint: "#bacbcf",
     logo: "/portfolio/overview/common-room-logo.png",
+    notes: ["zero to GA", "customer calls every week", "a little bit of everything"],
   },
   {
     id: "robinhood",
@@ -66,6 +69,7 @@ const companies = [
       "Built out the Growth team as we scaled through Gamestop and an IPO.",
     tint: "#bfdecb",
     logo: "/portfolio/overview/robinhood-logo.png",
+    notes: ["Gamestop week was wild", "grew the Growth team", "an IPO!"],
   },
   {
     id: "dropbox",
@@ -74,6 +78,7 @@ const companies = [
       "Designed Dropbox Paper ;'). Learned a lot and made a lot of lifelong friends.",
     tint: "#b6d2ea",
     logo: "/portfolio/overview/dropbox-logo.png",
+    notes: ["Paper!", "first real design job", "friends for life"],
   },
 ]
 
@@ -165,6 +170,7 @@ export const slides: SlideData[] = [
         tint={company.tint}
         label={company.name}
         logo={company.logo}
+        notes={company.notes}
       />
     ),
   })),

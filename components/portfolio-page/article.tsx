@@ -3,7 +3,7 @@ import { Caveat } from "next/font/google"
 import Link from "next/link"
 import styles from "./portfolio-page.module.css"
 
-const handwriting = Caveat({ subsets: ["latin"], weight: ["400"] })
+export const handwriting = Caveat({ subsets: ["latin"], weight: ["400"] })
 
 export function ArticleHeader({ title, date }: { title: string; date: string }) {
   return (

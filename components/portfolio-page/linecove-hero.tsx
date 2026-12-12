@@ -140,7 +140,7 @@ function Scene({ s }: { s: S }) {
 
   return (
     <>
-      <Camera focus={s.zoom ? focus : null} max={3.5} pad={24} duration={1200}>
+      <Camera focus={s.zoom ? focus : null} max={3.5} pad={24} duration={1200} feather={0}>
         <div ref={content} className="lc-content">
           <Window url="linecove.deho.design" urlShape="pill" className="lc-window">
             <div className="lc-page">

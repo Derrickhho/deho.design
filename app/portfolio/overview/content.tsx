@@ -10,7 +10,6 @@ import {
 } from "../../../components/portfolio-page/overview-slides"
 import { type Doodle, fan, shape } from "../../../components/portfolio-page/doodles/kit"
 import { doodleLibrary } from "../../../components/portfolio-page/doodles/library"
-import { WatershedLogo } from "../../../components/portfolio-page/logos/watershed"
 import { author } from "../site"
 
 export const overview = {
@@ -45,7 +44,7 @@ const companies = [
     name: "Watershed",
     description: "Measure, report, and act on your carbon footprint.",
     tint: "#e4f1ff",
-    logo: <WatershedLogo />,
+    logo: <img src="/portfolio/overview/watershed-logo.png" alt="Watershed" />,
   },
   {
     id: "common-room",

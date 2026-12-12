@@ -1009,29 +1009,6 @@
   left: calc(640 * var(--px));
 }
 
-/* Inset to the slide's text margins top and bottom, and by the same margin from the panel's sides. */
-.ovBento {
-  position: absolute;
-  top: var(--pp-top);
-  right: calc(var(--bleed-x) + 64 * var(--px));
-  bottom: var(--pp-top);
-  left: calc(64 * var(--px));
-  display: grid;
-  grid-template-columns: 1fr 2.2fr 1fr;
-  grid-template-rows: 1fr 1.6fr 1.6fr 1fr;
-  grid-template-areas:
-    "left-top top right-top"
-    "left-top main right-top"
-    "left-bottom main right-bottom"
-    "left-bottom bottom right-bottom";
-  gap: calc(16 * var(--px));
-}
-
-.ovBentoTile {
-  min-width: 0;
-  min-height: 0;
-}
-
 /* Header */
 
 .header {

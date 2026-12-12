@@ -836,11 +836,7 @@
   color: #7c4dce;
 }
 
-.ovNoteText {
-  font-size: calc(28 * var(--px));
-  line-height: normal;
-}
-
+.ovNoteText,
 .ovCodeText {
   flex: 1;
   color: #1f3a6e;

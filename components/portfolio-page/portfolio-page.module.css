@@ -813,26 +813,26 @@
 
 .ovCode {
   flex: none;
-  height: calc(112 * var(--px));
+  height: calc(80 * var(--px));
   display: flex;
   align-items: center;
-  gap: calc(40 * var(--px));
-  padding: 0 calc(40 * var(--px));
-  border-radius: calc(24 * var(--px));
+  gap: calc(28 * var(--px));
+  padding: 0 calc(28 * var(--px));
+  border-radius: calc(18 * var(--px));
   background: var(--pp-surface);
 }
 
 .ovCodePrompt {
   flex: none;
-  width: calc(36 * var(--px));
-  height: calc(36 * var(--px));
+  width: calc(28 * var(--px));
+  height: calc(28 * var(--px));
   color: #3a9a5b;
 }
 
 .ovNoteIcon {
   flex: none;
-  width: calc(36 * var(--px));
-  height: calc(36 * var(--px));
+  width: calc(28 * var(--px));
+  height: calc(28 * var(--px));
   color: #7c4dce;
 }
 
@@ -841,7 +841,7 @@
   flex: 1;
   color: #1f3a6e;
   font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
-  font-size: calc(30 * var(--px));
+  font-size: calc(24 * var(--px));
   letter-spacing: 0;
   white-space: nowrap;
 }
@@ -866,8 +866,8 @@
 }
 
 .ovCodeCopy svg {
-  width: calc(32 * var(--px));
-  height: calc(32 * var(--px));
+  width: calc(26 * var(--px));
+  height: calc(26 * var(--px));
 }
 
 .ovSideText {

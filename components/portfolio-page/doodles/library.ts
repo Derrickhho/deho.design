@@ -1,5 +1,5 @@
 import { bounds, compose, scale, transformPath, translate } from "./geometry"
-import { arrow, type Doodle, fan, shape, shapeNames, underline } from "./kit"
+import { arrow, type Doodle, shape, shapeNames, underline } from "./kit"
 
 type Rect = { x: number; y: number; w: number; h: number }
 
@@ -7,7 +7,6 @@ type Rect = { x: number; y: number; w: number; h: number }
 const entries: { name: string; doodle: Doodle }[] = [
   ...shapeNames.map((name) => ({ name, doodle: shape(name, { x: 0, y: 0 }) })),
   { name: "arrow", doodle: arrow({ from: [0, 110], to: [170, 0] }) },
-  { name: "fan", doodle: fan({ at: [0, 0] }) },
   { name: "underline", doodle: underline({ x: 0, y: 0, w: 170 }) },
 ]
 

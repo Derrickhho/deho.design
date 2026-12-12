@@ -1,0 +1,9 @@
+.brush {
+  filter: var(--brush);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brush {
+    filter: var(--brush-still);
+  }
+}

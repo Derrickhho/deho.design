@@ -861,6 +861,24 @@
   gap: calc(24 * var(--px));
 }
 
+/*
+ * The column draws the Linecove stage at about half its deck scale. Its cursor and radius control are the parts
+ * the eye follows, so they keep roughly their deck size on screen while the page around them shrinks.
+ */
+.articleProject :global(.lc-stage) {
+  --ss-cursor-size: 1.8;
+}
+
+/* The column shows the whole stage, so the control can sit in the close-up's empty bottom-right corner. */
+.articleProject :global(.lc-stage .lc-panel) {
+  top: auto;
+  right: 24px;
+  bottom: 24px;
+  left: auto;
+  scale: 1.5;
+  transform-origin: 100% 100%;
+}
+
 .reveal {
   width: 100%;
 }
@@ -1064,8 +1082,10 @@
 .sectionHeading::after {
   content: "";
   flex: 1;
-  height: 1px;
-  background: var(--pp-rule);
+  height: 6px;
+  background: rgba(0, 0, 0, 0.12);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'%3E%3Cpath d='M0 3 Q3 0.5 6 3 T12 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E") repeat-x left center / 12px 6px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'%3E%3Cpath d='M0 3 Q3 0.5 6 3 T12 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E") repeat-x left center / 12px 6px;
 }
 
 .sectionMeta {

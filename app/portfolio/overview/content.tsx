@@ -35,14 +35,14 @@ const companies = [
   {
     id: "harvey",
     name: "Harvey",
-    description: "AI for legal and professional services: research, draft, and review work with an agent that knows the domain.",
+    description: "Leading the Core Assistant and Agent team and learning a lot about the law.",
     tint: "#ece8e1",
     logo: <img src="/portfolio/overview/harvey-logo.png" alt="Harvey" />,
   },
   {
     id: "watershed",
     name: "Watershed",
-    description: "Measure, report, and act on your carbon footprint.",
+    description: "Did some things to reduce our world's carbon emissions. Learned a lot about science, regulation, and AI.",
     tint: "#e4f1ff",
     logo: <img src="/portfolio/overview/watershed-logo.png" alt="Watershed" />,
   },
@@ -50,7 +50,7 @@ const companies = [
     id: "common-room",
     name: "Common Room",
     description:
-      "Track any customer interaction, spot signals from noise, and take action with context—all in one place.",
+      "Reunited with some Dropboxers and worked on a little bit of everything. Launched a product from zero to GA and learned a lot about B2B and the art of customer obsession.",
     tint: "#bacbcf",
     logo: <img src="/portfolio/overview/common-room-logo.png" alt="Common Room" />,
   },
@@ -58,7 +58,7 @@ const companies = [
     id: "robinhood",
     name: "Robinhood",
     description:
-      "Focused on democratizing finance for all by allowing you to invest, manage your money, and plan for the future—in a way that’s as easy to understand as possible.",
+      "Built out the Growth team as we scaled through Gamestop and an IPO.",
     tint: "#bfdecb",
     logo: <img src="/portfolio/overview/robinhood-logo.png" alt="Robinhood" />,
   },
@@ -66,7 +66,7 @@ const companies = [
     id: "dropbox",
     name: "Dropbox",
     description:
-      "Store, access, and edit your files from anywhere. Dropbox Paper also is the built in text editor allowing you to share docs easily and delightfully across your team.",
+      "Designed Dropbox Paper ;'). Learned a lot and made a lot of lifelong friends.",
     tint: "#b6d2ea",
     logo: <img src="/portfolio/overview/dropbox-logo.png" alt="Dropbox" />,
   },

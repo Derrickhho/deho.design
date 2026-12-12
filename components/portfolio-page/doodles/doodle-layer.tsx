@@ -41,7 +41,15 @@ function pieces({ lines, motion, delay = DELAY }: Doodle) {
 }
 
 /** Doodles over a 1920 × 1080 slide canvas, or over a smaller box of slide pixels. */
-export function DoodleLayer({ doodles, size = [1920, 1080] }: { doodles: Doodle[]; size?: [number, number] }) {
+export function DoodleLayer({
+  doodles,
+  size = [1920, 1080],
+  color = COLOR,
+}: {
+  doodles: Doodle[]
+  size?: [number, number]
+  color?: string
+}) {
   if (!doodles.length) return null
   return (
     <svg
@@ -51,13 +59,13 @@ export function DoodleLayer({ doodles, size = [1920, 1080] }: { doodles: Doodle[
       className="pointer-events-none absolute inset-0 size-full"
     >
       {doodles.map((doodle, i) => (
-        <BrushStrokes key={i} doodle={doodle} />
+        <BrushStrokes key={i} doodle={doodle} color={color} />
       ))}
     </svg>
   )
 }
 
-function BrushStrokes({ doodle }: { doodle: Doodle }) {
+function BrushStrokes({ doodle, color }: { doodle: Doodle; color: string }) {
   const id = useId().replace(/:/g, "")
   // Sized to the doodle in slide pixels: a box relative to a thin mark would clip its brush
   const box = bounds(doodle.lines)
@@ -71,7 +79,7 @@ function BrushStrokes({ doodle }: { doodle: Doodle }) {
         className={styles.brush}
         style={{ "--brush": `url(#${id}-boil)`, "--brush-still": `url(#${id}-still)` } as React.CSSProperties}
         fill="none"
-        stroke={COLOR}
+        stroke={color}
         strokeWidth={BRUSH_WIDTH}
         strokeLinecap="round"
         strokeLinejoin="round"

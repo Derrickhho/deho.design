@@ -162,7 +162,7 @@ export function DoodleLibrary() {
         {doodleLibrary({ size: LIBRARY_MARK }).map(({ name, doodle }) => (
           <div key={name} className={styles.ovLibraryItem}>
             <div className={styles.ovLibraryMark}>
-              <DoodleLayer doodles={[doodle]} size={[LIBRARY_MARK, LIBRARY_MARK]} />
+              <DoodleLayer doodles={[doodle]} size={[LIBRARY_MARK, LIBRARY_MARK]} color="#111111" />
             </div>
             <span className={styles.ovCaption}>{name}</span>
           </div>

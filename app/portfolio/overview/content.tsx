@@ -52,6 +52,7 @@ const companies = [
     description: "Did some things to reduce our world's carbon emissions. Learned a lot about science, regulation, and AI.",
     tint: "#e4f1ff",
     logo: "/portfolio/overview/watershed-logo.png",
+    screen: "/portfolio/overview/watershed-screen.png",
     logoColor: "#005eff",
     notes: ["work that matters for the climate", "hard problems in data and science", "great people"],
   },
@@ -167,13 +168,14 @@ export const slides: SlideData[] = [
     title: company.name,
     section: company.id,
     nested: true,
-    images: company.logo ? [company.logo] : [],
+    images: [company.logo, "screen" in company ? company.screen : undefined].filter((src): src is string => !!src),
     content: (
       <CompanySlide
         name={company.name}
         description={company.description}
         tint={company.tint}
         label={company.name}
+        screen={"screen" in company ? company.screen : undefined}
         logo={company.logo}
         notes={company.notes}
         notesColor={company.logoColor}

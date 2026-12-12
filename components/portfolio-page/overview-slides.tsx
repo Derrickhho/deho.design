@@ -92,6 +92,7 @@ export function CompanySlide({
   tint,
   visual = { x: 773, y: 167, w: 1014, h: 747 },
   label,
+  screen,
   logo,
   notes,
   notesColor,
@@ -102,6 +103,8 @@ export function CompanySlide({
   tint: string
   visual?: Rect
   label?: string
+  /** The product screen on the panel; a placeholder stands in without one */
+  screen?: string
   /** An image that sits at the top of the left column */
   logo?: string
   /** Handwritten reasons for joining, at the foot of the left column */
@@ -130,7 +133,7 @@ export function CompanySlide({
         ) : null}
       </div>
       <div className={styles.ovPanel} style={{ backgroundColor: tint }} />
-      <Photo rect={visual} label={label} />
+      <Photo rect={{ ...visual, src: screen }} label={label} />
     </Canvas>
   )
 }

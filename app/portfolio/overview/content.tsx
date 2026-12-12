@@ -78,6 +78,7 @@ const projects = [
     id: "linecove",
     name: "Linecove",
     description: "One line on what Linecove is and why you made it.",
+    code: "npm install linecove",
   },
   {
     id: "dawdle",
@@ -93,11 +94,11 @@ const projects = [
   },
 ]
 
-/** Dawdle's visual: every doodle in the kit, laid out where the visual would be */
+/** Dawdle's visual: every doodle in the kit, laid out inside a container where the visual would be */
 function libraryProps() {
   const { x, y, w, h } = STACKED_VISUAL
-  const entries = doodleLibrary({ x, y: y + 40, w, h: h - 80 })
-  return { frame: false, annotations: entries.map((e) => e.doodle), captions: entries.map((e) => e.caption) }
+  const entries = doodleLibrary({ x: x + 72, y: y + 48, w: w - 144, h: h - 96 })
+  return { frame: false, container: true, annotations: entries.map((e) => e.doodle), captions: entries.map((e) => e.caption) }
 }
 
 export const slides: SlideData[] = [
@@ -166,6 +167,7 @@ export const slides: SlideData[] = [
       <StackedSlide
         name={project.name}
         description={project.description}
+        code={project.code}
         {...(project.library ? libraryProps() : { label: project.name })}
       />
     ),

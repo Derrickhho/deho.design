@@ -1,5 +1,6 @@
 import type React from "react"
 import { Placeholder } from "./article"
+import { CodeBlock } from "./code-block"
 import { DoodleLayer } from "./doodles/doodle-layer"
 import type { Doodle } from "./doodles/kit"
 import styles from "./portfolio-page.module.css"
@@ -107,9 +108,13 @@ export function CompanySlide({
 
 export const STACKED_VISUAL: Rect = { x: 96, y: 256, w: 1728, h: 744 }
 
+const CODE_HEIGHT = 112
+const CODE_GAP = 32
+
 /**
  * A name and a line about it across the top, with a visual below at the full width; captions sit over it.
- * Without `frame`, the visual's area is left bare for annotations to fill.
+ * Without `frame`, the visual's area is left bare for annotations to fill, or holds an empty `container`. A `code` command takes the
+ * bottom of the visual's area.
  */
 export function StackedSlide({
   name,
@@ -117,7 +122,9 @@ export function StackedSlide({
   visual = STACKED_VISUAL,
   label,
   frame = true,
+  container = false,
   captions = [],
+  code,
   annotations,
 }: {
   name: string
@@ -125,14 +132,24 @@ export function StackedSlide({
   visual?: Rect
   label?: string
   frame?: boolean
+  container?: boolean
   captions?: { text: string; x: number; y: number }[]
+  code?: string
 } & Annotated) {
+  const photo = code ? { ...visual, h: visual.h - CODE_HEIGHT - CODE_GAP } : visual
   return (
     <Canvas annotations={annotations}>
       <div className={styles.ovTop}>
         <SideText title={name} body={description} />
       </div>
-      {frame && <Photo rect={visual} label={label} />}
+      {frame && <Photo rect={photo} label={label} />}
+      {container && <div className={`${styles.ovBox} ${styles.ovContainer}`} style={box(photo)} />}
+      {code && (
+        <CodeBlock
+          command={code}
+          style={box({ ...visual, y: visual.y + visual.h - CODE_HEIGHT, h: CODE_HEIGHT })}
+        />
+      )}
       {captions.map((c) => (
         <span key={c.text} className={styles.ovCaption} style={{ "--x": c.x, "--y": c.y } as React.CSSProperties}>
           {c.text}

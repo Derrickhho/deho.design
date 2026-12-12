@@ -770,6 +770,65 @@
   white-space: nowrap;
 }
 
+.ovContainer {
+  border-radius: calc(24 * var(--px));
+  background: var(--pp-surface);
+}
+
+.ovCode {
+  position: absolute;
+  left: calc(var(--x) * var(--px));
+  top: calc(var(--y) * var(--px));
+  width: calc(var(--w) * var(--px));
+  height: calc(var(--h) * var(--px));
+  display: flex;
+  align-items: center;
+  gap: calc(40 * var(--px));
+  padding: 0 calc(40 * var(--px));
+  border-radius: calc(24 * var(--px));
+  background: var(--pp-surface);
+}
+
+.ovCodePrompt {
+  flex: none;
+  width: calc(36 * var(--px));
+  height: calc(36 * var(--px));
+  color: #3a9a5b;
+}
+
+.ovCodeText {
+  flex: 1;
+  color: #1f3a6e;
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  font-size: calc(30 * var(--px));
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.ovCodeProgram {
+  color: #a1441c;
+}
+
+.ovCodeCopy {
+  display: flex;
+  flex: none;
+  padding: calc(8 * var(--px));
+  border: 0;
+  border-radius: calc(8 * var(--px));
+  background: none;
+  color: var(--gray-3);
+  cursor: pointer;
+}
+
+.ovCodeCopy:hover {
+  color: var(--gray-1);
+}
+
+.ovCodeCopy svg {
+  width: calc(32 * var(--px));
+  height: calc(32 * var(--px));
+}
+
 .ovSideText {
   display: flex;
   flex-direction: column;

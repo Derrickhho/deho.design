@@ -174,7 +174,9 @@ export function DoodleLibrary() {
             <div className={styles.ovLibraryMark}>
               <DoodleLayer doodles={[doodle]} size={[LIBRARY_MARK, LIBRARY_MARK]} color="#111111" />
             </div>
-            <span className={styles.ovCaption}>{name}</span>
+            <span className={`${styles.ovCaption} ${styles.ovLibraryCaption}`} style={{ animationDelay: `${doodle.delay ?? 0}s` }}>
+              {name}
+            </span>
           </div>
         ))}
       </div>

@@ -45,10 +45,13 @@ export function DoodleLayer({
   doodles,
   size = [1920, 1080],
   color = COLOR,
+  wobble = 1,
 }: {
   doodles: Doodle[]
   size?: [number, number]
   color?: string
+  /** How far the boil bends the stroke, as a multiple of the default; small marks need more to read */
+  wobble?: number
 }) {
   if (!doodles.length) return null
   return (
@@ -59,13 +62,13 @@ export function DoodleLayer({
       className="pointer-events-none absolute inset-0 size-full"
     >
       {doodles.map((doodle, i) => (
-        <BrushStrokes key={i} doodle={doodle} color={color} />
+        <BrushStrokes key={i} doodle={doodle} color={color} wobble={wobble} />
       ))}
     </svg>
   )
 }
 
-function BrushStrokes({ doodle, color }: { doodle: Doodle; color: string }) {
+function BrushStrokes({ doodle, color, wobble }: { doodle: Doodle; color: string; wobble: number }) {
   const id = useId().replace(/:/g, "")
   // Sized to the doodle in slide pixels: a box relative to a thin mark would clip its brush
   const box = bounds(doodle.lines)
@@ -73,7 +76,7 @@ function BrushStrokes({ doodle, color }: { doodle: Doodle; color: string }) {
   const region = { x: box.x - margin, y: box.y - margin, width: box.w + margin * 2, height: box.h + margin * 2 }
   return (
     <>
-      <BrushFilter id={`${id}-boil`} region={region} boil />
+      <BrushFilter id={`${id}-boil`} region={region} wobble={wobble} boil />
       <BrushFilter id={`${id}-still`} region={region} />
       <g
         className={styles.brush}
@@ -111,10 +114,12 @@ function BrushStrokes({ doodle, color }: { doodle: Doodle; color: string }) {
 function BrushFilter({
   id,
   region,
+  wobble = 1,
   boil,
 }: {
   id: string
   region: { x: number; y: number; width: number; height: number }
+  wobble?: number
   boil?: boolean
 }) {
   return (
@@ -122,7 +127,7 @@ function BrushFilter({
       <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves={1} seed={1} result="wobble">
         {boil && <animate attributeName="seed" values="1;4;7" dur="0.375s" calcMode="discrete" repeatCount="indefinite" />}
       </feTurbulence>
-      <feDisplacementMap in="SourceGraphic" in2="wobble" scale={3} xChannelSelector="R" yChannelSelector="G" result="bent" />
+      <feDisplacementMap in="SourceGraphic" in2="wobble" scale={3 * wobble} xChannelSelector="R" yChannelSelector="G" result="bent" />
       <feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves={2} seed={2} result="grain">
         {boil && <animate attributeName="seed" values="2;5;8" dur="0.375s" calcMode="discrete" repeatCount="indefinite" />}
       </feTurbulence>

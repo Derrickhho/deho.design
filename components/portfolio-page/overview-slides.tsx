@@ -34,7 +34,7 @@ function Canvas({ annotations = [], children }: { annotations?: Doodle[]; childr
 
 function Photo({ rect, label, ghost }: { rect: PhotoRect; label?: string; ghost?: boolean }) {
   return (
-    <div className={`${styles.ovBox} ${styles.ovPhoto}`} style={box(rect, ghost ? { opacity: 0.1 } : undefined)}>
+    <div className={`${styles.ovBox} ${styles.ovPhoto}`} style={box(rect, ghost ? { opacity: 0.05 } : undefined)}>
       {rect.src ? (
         <img src={rect.src} alt={ghost ? "" : (label ?? "")} className={styles.ovPhotoImage} />
       ) : (

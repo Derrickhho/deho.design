@@ -1,3 +1,4 @@
+import { ShoppingCart } from "lucide-react"
 import type React from "react"
 import { Placeholder } from "./article"
 import { CodeBlock } from "./code-block"
@@ -109,7 +110,7 @@ export function CompanySlide({
 
 /**
  * A name and a line about it across the top, with a visual below at the full width, and an optional `code`
- * command under that. Spans the stage like the company slides' left column, so the visual takes whatever height
+ * command, or a `note` on where to buy it, under that. Spans the stage like the company slides' left column, so the visual takes whatever height
  * the screen leaves; `children` replace the placeholder visual.
  */
 export function StackedSlide({
@@ -117,6 +118,7 @@ export function StackedSlide({
   description,
   label,
   code,
+  note,
   children,
   annotations,
 }: {
@@ -124,6 +126,7 @@ export function StackedSlide({
   description: string
   label?: string
   code?: string
+  note?: string
   children?: React.ReactNode
 } & Annotated) {
   return (
@@ -134,6 +137,12 @@ export function StackedSlide({
           {children ?? <Placeholder height="100%" label={label} />}
         </div>
         {code && <CodeBlock command={code} />}
+        {note && (
+          <div className={styles.ovCode}>
+            <ShoppingCart className={styles.ovNoteIcon} aria-hidden />
+            <span className={styles.ovNoteText}>{note}</span>
+          </div>
+        )}
       </div>
     </Canvas>
   )

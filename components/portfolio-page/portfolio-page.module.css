@@ -829,6 +829,18 @@
   color: #3a9a5b;
 }
 
+.ovNoteIcon {
+  flex: none;
+  width: calc(36 * var(--px));
+  height: calc(36 * var(--px));
+  color: var(--gray-1);
+}
+
+.ovNoteText {
+  font-size: calc(28 * var(--px));
+  line-height: normal;
+}
+
 .ovCodeText {
   flex: 1;
   color: #1f3a6e;

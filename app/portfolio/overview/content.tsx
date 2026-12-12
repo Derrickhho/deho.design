@@ -90,7 +90,7 @@ const projects = [
     id: "aiya",
     name: "AiYa!",
     description: "One line on what AiYa! is and why you made it.",
-    code: "npm install aiya",
+    note: "Available at Abacus Row and On Waverly",
   },
 ]
 
@@ -155,7 +155,7 @@ export const slides: SlideData[] = [
     section: project.id,
     nested: true,
     content: (
-      <StackedSlide name={project.name} description={project.description} label={project.name} code={project.code}>
+      <StackedSlide name={project.name} description={project.description} label={project.name} code={project.code} note={project.note}>
         {project.library && <DoodleLibrary />}
       </StackedSlide>
     ),

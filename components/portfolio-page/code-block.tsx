@@ -1,6 +1,7 @@
 "use client"
 
 import { Check, Copy, Terminal } from "lucide-react"
+import type React from "react"
 import { useState } from "react"
 import styles from "./portfolio-page.module.css"
 
@@ -9,7 +10,9 @@ export function CodeBlock({ command }: { command: string }) {
   const [copied, setCopied] = useState(false)
   const [program, ...args] = command.split(" ")
 
-  async function copy() {
+  async function copy(e: React.MouseEvent) {
+    // In fullscreen a click on the slide turns it
+    e.stopPropagation()
     await navigator.clipboard.writeText(command)
     setCopied(true)
     setTimeout(() => setCopied(false), 1500)

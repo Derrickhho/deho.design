@@ -24,8 +24,12 @@ export type SlideData = {
   content: React.ReactNode
 }
 
+const sideOf = (x: number) => (x < window.innerWidth / 2 ? "prev" : "next")
+
 /** How close to the bottom of the screen, in pixels, the pointer reveals the controls in fullscreen */
 const CONTROLS_REVEAL = 96
+/** How long the pointer can sit still in fullscreen, in milliseconds, before it hides */
+const CURSOR_IDLE = 2500
 
 function isTyping(target: EventTarget | null) {
   return target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
@@ -49,6 +53,9 @@ export function Deck({
   const [fullscreen, setFullscreen] = useState(false)
   // In fullscreen the controls hide until the pointer comes near the bottom of the screen
   const [controlsShown, setControlsShown] = useState(false)
+  // In fullscreen a click on the left half goes back and on the right half goes on; the cursor shows which
+  const [half, setHalf] = useState<"prev" | "next">("next")
+  const [cursorIdle, setCursorIdle] = useState(false)
   const [grid, setGrid] = useState(false)
   // A slide reached by zooming in from the grid is already in place, so it skips the usual entrance
   const [zoomedIn, setZoomedIn] = useState(false)
@@ -96,12 +103,24 @@ export function Deck({
 
   useEffect(() => {
     setControlsShown(false)
+    setCursorIdle(false)
     if (!fullscreen) return
-    const onMove = (e: MouseEvent) => setControlsShown(window.innerHeight - e.clientY < CONTROLS_REVEAL)
+    let idle: ReturnType<typeof setTimeout> | undefined
+    const rest = () => {
+      clearTimeout(idle)
+      idle = setTimeout(() => setCursorIdle(true), CURSOR_IDLE)
+    }
+    const onMove = (e: MouseEvent) => {
+      setControlsShown(window.innerHeight - e.clientY < CONTROLS_REVEAL)
+      setCursorIdle(false)
+      rest()
+    }
     const onLeave = () => setControlsShown(false)
+    rest()
     window.addEventListener("mousemove", onMove)
     document.documentElement.addEventListener("mouseleave", onLeave)
     return () => {
+      clearTimeout(idle)
       window.removeEventListener("mousemove", onMove)
       document.documentElement.removeEventListener("mouseleave", onLeave)
     }
@@ -140,10 +159,19 @@ export function Deck({
   const slide = slides[index]
 
   return (
-    <div ref={deckRef} className={styles.deck} data-controls-shown={controlsShown || undefined}>
+    <div
+      ref={deckRef}
+      className={styles.deck}
+      data-controls-shown={controlsShown || undefined}
+      data-cursor-idle={cursorIdle || undefined}
+    >
       <div
         className={styles.deckFrame}
-        onClick={fullscreen && !grid ? () => go(index + 1) : undefined}
+        data-cursor={
+          fullscreen && !grid && (half === "prev" ? index > 0 : index < last) ? half : undefined
+        }
+        onMouseMove={fullscreen && !grid ? (e) => setHalf(sideOf(e.clientX)) : undefined}
+        onClick={fullscreen && !grid ? (e) => go(index + (sideOf(e.clientX) === "prev" ? -1 : 1)) : undefined}
       >
         {grid ? (
           <div className={styles.stage} role="group" aria-label="All slides">

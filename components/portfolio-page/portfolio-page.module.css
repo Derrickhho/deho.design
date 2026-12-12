@@ -353,7 +353,20 @@
   display: flex;
   flex: 1;
   min-height: 0;
-  cursor: pointer;
+}
+
+/* A cursor can't fade, so it hides outright once the pointer has rested */
+.deck:fullscreen[data-cursor-idle],
+.deck:fullscreen[data-cursor-idle] * {
+  cursor: none !important;
+}
+
+.deckFrame[data-cursor="prev"] {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 16H8M14 10l-6 6 6 6' stroke='white' stroke-width='6'/%3E%3Cpath d='M24 16H8M14 10l-6 6 6 6' stroke='%23111' stroke-width='2.5'/%3E%3C/svg%3E") 16 16, w-resize;
+}
+
+.deckFrame[data-cursor="next"] {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 16h16M18 10l6 6-6 6' stroke='white' stroke-width='6'/%3E%3Cpath d='M8 16h16M18 10l6 6-6 6' stroke='%23111' stroke-width='2.5'/%3E%3C/svg%3E") 16 16, e-resize;
 }
 
 .deck:fullscreen .stage {

@@ -19,7 +19,7 @@ export const overview = {
 /** The photo story after the title slide. A photo listed twice stays put while its doodle changes. */
 const photos: PhotoRect[] = [
   { x: 331, y: 115, w: 1258, h: 851, src: "/portfolio/overview/about-1.png" },
-  { x: 654, y: 167, w: 1092, h: 614 },
+  { x: 654, y: 167, w: 1092, h: 724, src: "/portfolio/overview/about-2.png" },
   { x: 199, y: 257, w: 910, h: 697 },
   { x: 483, y: 126, w: 1252, h: 705 },
 ]

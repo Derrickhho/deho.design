@@ -13,6 +13,8 @@ import styles from "./portfolio-page.module.css"
  */
 
 export type Rect = { x: number; y: number; w: number; h: number }
+/** A photo's place on the slide, and the image for it; without one, a placeholder stands in */
+export type PhotoRect = Rect & { src?: string }
 
 function box({ x, y, w, h }: Rect, extra?: React.CSSProperties) {
   return { "--x": x, "--y": y, "--w": w, "--h": h, ...extra } as React.CSSProperties
@@ -30,10 +32,14 @@ function Canvas({ annotations = [], children }: { annotations?: Doodle[]; childr
   )
 }
 
-function Photo({ rect, label, ghost }: { rect: Rect; label?: string; ghost?: boolean }) {
+function Photo({ rect, label, ghost }: { rect: PhotoRect; label?: string; ghost?: boolean }) {
   return (
     <div className={`${styles.ovBox} ${styles.ovPhoto}`} style={box(rect, ghost ? { opacity: 0.1 } : undefined)}>
-      <Placeholder height="100%" label={ghost ? undefined : label} />
+      {rect.src ? (
+        <img src={rect.src} alt={ghost ? "" : (label ?? "")} className={styles.ovPhotoImage} />
+      ) : (
+        <Placeholder height="100%" label={ghost ? undefined : label} />
+      )}
     </div>
   )
 }
@@ -57,8 +63,8 @@ export function PhotoSlide({
   label,
   annotations,
 }: {
-  photo: Rect
-  previous?: Rect
+  photo: PhotoRect
+  previous?: PhotoRect
   label?: string
 } & Annotated) {
   return (

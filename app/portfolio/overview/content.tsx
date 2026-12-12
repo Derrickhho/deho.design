@@ -3,8 +3,8 @@ import type { SlideData } from "../../../components/portfolio-page/deck"
 import {
   CompanySlide,
   DoodleLibrary,
+  type PhotoRect,
   PhotoSlide,
-  type Rect,
   StackedSlide,
   TitleCardSlide,
 } from "../../../components/portfolio-page/overview-slides"
@@ -17,8 +17,8 @@ export const overview = {
 }
 
 /** The photo story after the title slide. A photo listed twice stays put while its doodle changes. */
-const photos: Rect[] = [
-  { x: 331, y: 115, w: 1258, h: 851 },
+const photos: PhotoRect[] = [
+  { x: 331, y: 115, w: 1258, h: 851, src: "/portfolio/overview/about-1.png" },
   { x: 654, y: 167, w: 1092, h: 614 },
   { x: 199, y: 257, w: 910, h: 697 },
   { x: 483, y: 126, w: 1252, h: 705 },

@@ -765,7 +765,6 @@
   font-size: calc(20 * var(--px));
   line-height: normal;
   white-space: nowrap;
-  transform: translateX(-50%);
 }
 
 .ovSideText {

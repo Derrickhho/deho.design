@@ -104,7 +104,7 @@ const projects = [
 /** Dawdle's visual: every doodle in the kit, laid out where the visual would be */
 function libraryProps() {
   const { x, y, w, h } = STACKED_VISUAL
-  const entries = doodleLibrary({ x: x + 48, y: y + 40, w: w - 96, h: h - 80 })
+  const entries = doodleLibrary({ x, y: y + 40, w, h: h - 80 })
   return { frame: false, annotations: entries.map((e) => e.doodle), captions: entries.map((e) => e.caption) }
 }
 

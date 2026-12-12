@@ -11,6 +11,8 @@
   --pp-pill: #ffffff;
   --pp-pill-border: rgba(0, 0, 0, 0.06);
   --pp-accent: #2d75e0;
+  /* Where the rail's first line sits; slide text that should line up with it uses the same offset */
+  --pp-top: 88px;
 
   min-height: 100vh;
   background: var(--pp-bg);
@@ -59,7 +61,7 @@
 
 .rail {
   position: fixed;
-  top: 88px;
+  top: var(--pp-top);
   bottom: 21px;
   left: 40px;
   width: 136px;
@@ -740,11 +742,12 @@
   white-space: nowrap;
 }
 
+/* Spans the stage rather than the canvas, so its top lines up with the rail and its bottom follows the screen */
 .ovSide {
   position: absolute;
   left: calc(96 * var(--px));
-  top: calc(80 * var(--px));
-  bottom: calc(80 * var(--px));
+  top: calc(var(--pp-top) - var(--bleed-y));
+  bottom: calc(var(--pp-top) - var(--bleed-y));
   display: flex;
   flex-direction: column;
   width: calc(448 * var(--px));

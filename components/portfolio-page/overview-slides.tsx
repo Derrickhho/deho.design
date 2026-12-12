@@ -154,6 +154,27 @@ export function StackedSlide({
   )
 }
 
+export type GridPhoto = { src: string; alt: string; area: string; focus?: string }
+
+const GRID_LAYOUTS = { aiya: styles.ovGalleryAiya }
+
+/** Photos in a grid of named areas, sized by the layout's CSS. `focus` keeps a photo's subject in its crop. */
+export function PhotoGrid({ photos, layout }: { photos: GridPhoto[]; layout: keyof typeof GRID_LAYOUTS }) {
+  return (
+    <div className={`${styles.ovGallery} ${GRID_LAYOUTS[layout]}`}>
+      {photos.map((photo) => (
+        <img
+          key={photo.src}
+          src={photo.src}
+          alt={photo.alt}
+          className={styles.ovGalleryImage}
+          style={{ gridArea: photo.area, objectPosition: photo.focus }}
+        />
+      ))}
+    </div>
+  )
+}
+
 /** A line of text in the code block's frame, for a project with nothing to install. */
 function ProjectNote({ note }: { note: string }) {
   return (

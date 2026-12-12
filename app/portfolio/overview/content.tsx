@@ -4,7 +4,9 @@ import type { SlideData } from "../../../components/portfolio-page/deck"
 import {
   CompanySlide,
   DoodleLibrary,
+  type GridPhoto,
   type PhotoRect,
+  PhotoGrid,
   PhotoSlide,
   ProjectFigure,
   StackedSlide,
@@ -75,7 +77,23 @@ const companies = [
   },
 ]
 
-const projects: { id: string; name: string; description: string; visual?: ReactNode; code?: string; note?: string }[] = [
+const aiyaPhotos: GridPhoto[] = [
+  { src: "/portfolio/overview/aiya-box.jpg", alt: "The AiYa! box", area: "box", focus: "50% 55%" },
+  { src: "/portfolio/overview/aiya-open.jpg", alt: "The box open, with the how-to-play card in the lid", area: "open", focus: "50% 55%" },
+  { src: "/portfolio/overview/aiya-cards.jpg", alt: "A Monologue card fanned over the deck", area: "cards", focus: "70% 72%" },
+  { src: "/portfolio/overview/aiya-standing.jpg", alt: "Culture and Community cards standing in the box", area: "standing", focus: "50% 72%" },
+  { src: "/portfolio/overview/aiya-decks.jpg", alt: "The card decks by difficulty", area: "decks", focus: "45% 45%" },
+]
+
+const projects: {
+  id: string
+  name: string
+  description: string
+  visual?: ReactNode
+  images?: string[]
+  code?: string
+  note?: string
+}[] = [
   {
     id: "linecove",
     name: "Linecove",
@@ -94,6 +112,8 @@ const projects: { id: string; name: string; description: string; visual?: ReactN
     id: "aiya",
     name: "AiYa!",
     description: "One line on what AiYa! is and why you made it.",
+    visual: <PhotoGrid photos={aiyaPhotos} layout="aiya" />,
+    images: aiyaPhotos.map((photo) => photo.src),
     note: "Available at Abacus Row and On Waverly",
   },
 ]
@@ -161,6 +181,7 @@ export const slides: SlideData[] = [
     title: project.name,
     section: project.id,
     nested: true,
+    images: project.images,
     content: (
       <StackedSlide name={project.name} description={project.description} label={project.name} code={project.code} note={project.note}>
         {project.visual}

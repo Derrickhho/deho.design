@@ -10,6 +10,7 @@ import {
 } from "../../../components/portfolio-page/overview-slides"
 import { type Doodle, fan, shape } from "../../../components/portfolio-page/doodles/kit"
 import { doodleLibrary } from "../../../components/portfolio-page/doodles/library"
+import { WatershedLogo } from "../../../components/portfolio-page/logos/watershed"
 import { author } from "../site"
 
 export const overview = {
@@ -44,6 +45,7 @@ const companies = [
     name: "Watershed",
     description: "Measure, report, and act on your carbon footprint.",
     tint: "#e4f1ff",
+    logo: <WatershedLogo />,
   },
   {
     id: "common-room",
@@ -135,7 +137,15 @@ export const slides: SlideData[] = [
     title: company.name,
     section: company.id,
     nested: true,
-    content: <CompanySlide name={company.name} description={company.description} tint={company.tint} label={company.name} />,
+    content: (
+      <CompanySlide
+        name={company.name}
+        description={company.description}
+        tint={company.tint}
+        label={company.name}
+        logo={company.logo}
+      />
+    ),
   })),
   {
     id: "projects",

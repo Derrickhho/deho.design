@@ -82,6 +82,7 @@ export function CompanySlide({
   tint,
   visual = { x: 773, y: 167, w: 1014, h: 747 },
   label,
+  logo,
   annotations,
 }: {
   name: string
@@ -89,11 +90,14 @@ export function CompanySlide({
   tint: string
   visual?: Rect
   label?: string
+  /** Sits at the bottom of the left column */
+  logo?: React.ReactNode
 } & Annotated) {
   return (
     <Canvas annotations={annotations}>
       <div className={styles.ovSide}>
         <SideText title={name} body={description} />
+        {logo && <div className={styles.ovLogo}>{logo}</div>}
       </div>
       <div className={styles.ovPanel} style={{ backgroundColor: tint }} />
       <Photo rect={visual} label={label} />

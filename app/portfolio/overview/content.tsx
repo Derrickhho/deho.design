@@ -51,14 +51,12 @@ const companies = [
     name: "Harvey",
     description: "AI for legal and professional services: research, draft, and review work with an agent that knows the domain.",
     tint: "#ece8e1",
-    visuals: 2,
   },
   {
     id: "watershed",
     name: "Watershed",
     description: "Measure, report, and act on your carbon footprint.",
     tint: "#e4f1ff",
-    visuals: 2,
   },
   {
     id: "common-room",
@@ -66,7 +64,6 @@ const companies = [
     description:
       "Track any customer interaction, spot signals from noise, and take action with context—all in one place.",
     tint: "#bacbcf",
-    visuals: 2,
   },
   {
     id: "robinhood",
@@ -74,7 +71,6 @@ const companies = [
     description:
       "Focused on democratizing finance for all by allowing you to invest, manage your money, and plan for the future—in a way that’s as easy to understand as possible.",
     tint: "#bfdecb",
-    visuals: 2,
   },
   {
     id: "dropbox",
@@ -82,7 +78,6 @@ const companies = [
     description:
       "Store, access, and edit your files from anywhere. Dropbox Paper also is the built in text editor allowing you to share docs easily and delightfully across your team.",
     tint: "#b6d2ea",
-    visuals: 3,
   },
 ]
 
@@ -146,22 +141,13 @@ export const slides: SlideData[] = [
       />
     ),
   },
-  ...companies.flatMap((company) =>
-    Array.from({ length: company.visuals }, (_, i) => ({
-      id: `${company.id}-${i + 1}`,
-      title: company.name,
-      section: company.id,
-      nested: true,
-      content: (
-        <CompanySlide
-          name={company.name}
-          description={company.description}
-          tint={company.tint}
-          label={`${company.name} ${i + 1}`}
-        />
-      ),
-    })),
-  ),
+  ...companies.map((company) => ({
+    id: company.id,
+    title: company.name,
+    section: company.id,
+    nested: true,
+    content: <CompanySlide name={company.name} description={company.description} tint={company.tint} label={company.name} />,
+  })),
   {
     id: "design-principles",
     title: "Design principles",
@@ -197,9 +183,7 @@ export const overviewContent = (
         <div key={company.id}>
           <Subheading id={company.id}>{company.name}</Subheading>
           <P>{company.description}</P>
-          {Array.from({ length: company.visuals }, (_, i) => (
-            <Figure key={i} ratio="1014 / 747" label={`${company.name} ${i + 1}`} />
-          ))}
+          <Figure ratio="1014 / 747" label={company.name} />
         </div>
       ))}
     </Section>

@@ -10,9 +10,11 @@ import "./linecove-hero.css"
 // 1. The reader drag-selects a passage from the start of a line; the highlight follows the I-beam.
 // 2. The pointer steps aside and the camera pushes in where a long line meets a shorter one,
 //    so the rounded outer corner and the curved inward step fill the frame.
-// 3. The camera pulls back, a click in the text clears the selection, and the loop starts over.
+// 3. Up close, a corner radius control appears; the pointer drags it rounder, down to
+//    the browser's sharp default, and back, and the corners follow it live.
+// 4. The camera pulls back, a click in the text clears the selection, and the loop starts over.
 //
-// Real strings: the address, the title and the paragraph. The rest is placeholder.
+// Real strings: the address, the title, the paragraph and the control's label and value. The rest is placeholder.
 
 const LEAD = "Text selections are usually a stack of hard rectangles."
 // Broken by hand so the first line ends well past the second: that step is the close-up.
@@ -30,12 +32,13 @@ const HEIGHT = 460
 
 const COLOR = "#ADD6FF"
 const RADIUS = 6
+const MAX_RADIUS = 16
 const PADDING = 2
 
-type S = { sel: number; zoom: boolean }
+type S = { sel: number; zoom: boolean; panel: boolean; radius: number }
 
-const initial: S = { sel: START, zoom: false }
-const poster: S = { sel: END, zoom: true }
+const initial: S = { sel: START, zoom: false, panel: false, radius: RADIUS }
+const poster: S = { sel: END, zoom: true, panel: true, radius: 10 }
 
 const REST = { x: 930, y: 390 }
 
@@ -53,7 +56,28 @@ async function script(a: Act<S>) {
   await a.move(REST)
   await a.wait(300)
   await a.set({ zoom: true })
-  await a.wait(3200)
+  await a.wait(1500)
+
+  // Edit the radius: rounder, then square like the browser's default, then settle
+  await a.set({ panel: true })
+  await a.wait(400)
+  const track = a.rect("radius-track")
+  const y = track.y + track.height / 2
+  const xOf = (r: number) => track.x + (track.width * r) / MAX_RADIUS
+  const radiusAt = (x: number) => Math.round(Math.min(MAX_RADIUS, Math.max(0, ((x - track.x) / track.width) * MAX_RADIUS)))
+  const scrub = (at: { x: number }) => a.put({ radius: radiusAt(at.x) })
+  await a.move({ x: xOf(RADIUS), y })
+  await a.wait(150)
+  await a.drag({ x: xOf(14), y }, scrub, { duration: 800 })
+  await a.wait(500)
+  await a.drag({ x: xOf(0), y }, scrub, { duration: 1000 })
+  await a.wait(700)
+  await a.drag({ x: xOf(10), y }, scrub, { duration: 700 })
+  await a.wait(900)
+
+  await a.move(REST)
+  await a.set({ panel: false })
+  await a.wait(300)
   await a.set({ zoom: false })
   await a.wait(1400)
 
@@ -62,7 +86,7 @@ async function script(a: Act<S>) {
   await a.move({ x: p.x + p.width * 0.7, y: p.y + p.height - 14 })
   await a.wait(150)
   await a.click()
-  a.put({ sel: START })
+  a.put({ sel: START, radius: RADIUS })
   await a.move(REST)
   await a.wait(900)
 }
@@ -96,41 +120,53 @@ function Scene({ s }: { s: S }) {
   }, [s.sel])
 
   return (
-    <Camera focus={s.zoom ? focus : null} max={3.5} pad={24} duration={1200}>
-      <div ref={content} className="lc-content">
-        <Window url="deho.design" urlShape="pill" className="lc-window">
-          <div className="lc-page">
-            <div className="lc-title">Rounded selections</div>
-            <div className="lc-meta">
-              <Bar w={84} h={8} tone={2} />
-              <Bar w={56} h={8} tone={2} />
-            </div>
-            <div className="lc-text">
-              <svg className="lc-highlight" aria-hidden>
-                <path d={lineBoxesToPath(boxes, { radius: RADIUS })} fill={COLOR} />
-              </svg>
-              <p ref={para} className="lc-para" data-target="para" data-cursor="ibeam">
-                {LEAD}
-                <br />
-                <span data-target="sel-start" className="lc-anchor" />
-                {LINES.map((line, i) => (
-                  <Fragment key={i}>
-                    {i > 0 && <br />}
-                    {line}
-                  </Fragment>
+    <>
+      <Camera focus={s.zoom ? focus : null} max={3.5} pad={24} duration={1200}>
+        <div ref={content} className="lc-content">
+          <Window url="deho.design" urlShape="pill" className="lc-window">
+            <div className="lc-page">
+              <div className="lc-title">Rounded selections</div>
+              <div className="lc-meta">
+                <Bar w={84} h={8} tone={2} />
+                <Bar w={56} h={8} tone={2} />
+              </div>
+              <div className="lc-text">
+                <svg className="lc-highlight" aria-hidden>
+                  <path d={lineBoxesToPath(boxes, { radius: s.radius })} fill={COLOR} />
+                </svg>
+                <p ref={para} className="lc-para" data-target="para" data-cursor="ibeam">
+                  {LEAD}
+                  <br />
+                  <span data-target="sel-start" className="lc-anchor" />
+                  {LINES.map((line, i) => (
+                    <Fragment key={i}>
+                      {i > 0 && <br />}
+                      {line}
+                    </Fragment>
+                  ))}
+                  <span data-target="sel-end" className="lc-anchor" />
+                </p>
+              </div>
+              <div className="lc-lines">
+                {["100%", "96%", "99%", "62%"].map((w, i) => (
+                  <Bar key={i} w={w} h={8} tone={2} />
                 ))}
-                <span data-target="sel-end" className="lc-anchor" />
-              </p>
+              </div>
             </div>
-            <div className="lc-lines">
-              {["100%", "96%", "99%", "62%"].map((w, i) => (
-                <Bar key={i} w={w} h={8} tone={2} />
-              ))}
-            </div>
-          </div>
-        </Window>
+          </Window>
+        </div>
+      </Camera>
+      <div className="lc-panel" data-show={s.panel || undefined}>
+        <div className="lc-panel-row">
+          <span className="lc-panel-label">Corner radius</span>
+          <span className="lc-panel-value">{s.radius}px</span>
+        </div>
+        <div className="lc-slider" data-target="radius-track">
+          <div className="lc-slider-fill" style={{ width: `${(s.radius / MAX_RADIUS) * 100}%` }} />
+          <div className="lc-slider-thumb" style={{ left: `${(s.radius / MAX_RADIUS) * 100}%` }} />
+        </div>
       </div>
-    </Camera>
+    </>
   )
 }
 

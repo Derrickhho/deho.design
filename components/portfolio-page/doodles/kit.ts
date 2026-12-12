@@ -93,6 +93,8 @@ const shapes = {
 
 export type ShapeName = keyof typeof shapes
 
+export const shapeNames = Object.keys(shapes) as ShapeName[]
+
 /**
  * A shape from the set. `x` and `y` place its top-left corner, and it turns clockwise around that corner, as
  * Figma does (Figma shows the same turn as a negative rotation). `scale` sizes the shape, not the brush.

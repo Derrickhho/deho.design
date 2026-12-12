@@ -757,6 +757,17 @@
   width: calc(1100 * var(--px));
 }
 
+.ovCaption {
+  position: absolute;
+  left: calc(var(--x) * var(--px));
+  top: calc(var(--y) * var(--px));
+  color: var(--gray-3);
+  font-size: calc(20 * var(--px));
+  line-height: normal;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
 .ovSideText {
   display: flex;
   flex-direction: column;

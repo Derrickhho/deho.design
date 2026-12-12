@@ -1,7 +1,15 @@
 import { ArticleHeader, BentoFigure, Figure, P, Section, Subheading } from "../../../components/portfolio-page/article"
 import type { SlideData } from "../../../components/portfolio-page/deck"
-import { CompanySlide, PhotoSlide, type Rect, StackedSlide, TitleCardSlide } from "../../../components/portfolio-page/overview-slides"
+import {
+  CompanySlide,
+  PhotoSlide,
+  type Rect,
+  STACKED_VISUAL,
+  StackedSlide,
+  TitleCardSlide,
+} from "../../../components/portfolio-page/overview-slides"
 import { type Doodle, fan, shape } from "../../../components/portfolio-page/doodles/kit"
+import { doodleLibrary } from "../../../components/portfolio-page/doodles/library"
 import { author } from "../site"
 
 export const overview = {
@@ -82,7 +90,8 @@ const projects = [
   {
     id: "dawdle",
     name: "Dawdle",
-    description: "One line on what Dawdle is and why you made it.",
+    description: "The library of hand-drawn annotations animated throughout this presentation.",
+    library: true,
   },
   {
     id: "aiya",
@@ -91,6 +100,13 @@ const projects = [
     tint: "#f3dede",
   },
 ]
+
+/** Dawdle's container: every doodle in the kit, laid out over the visual */
+function libraryProps() {
+  const { x, y, w, h } = STACKED_VISUAL
+  const entries = doodleLibrary({ x: x + 48, y: y + 40, w: w - 96, h: h - 80 })
+  return { annotations: entries.map((e) => e.doodle), captions: entries.map((e) => e.caption) }
+}
 
 export const slides: SlideData[] = [
   {
@@ -147,7 +163,11 @@ export const slides: SlideData[] = [
     content: project.tint ? (
       <CompanySlide name={project.name} description={project.description} tint={project.tint} label={project.name} />
     ) : (
-      <StackedSlide name={project.name} description={project.description} label={project.name} />
+      <StackedSlide
+        name={project.name}
+        description={project.description}
+        {...(project.library ? libraryProps() : { label: project.name })}
+      />
     ),
   })),
 ]

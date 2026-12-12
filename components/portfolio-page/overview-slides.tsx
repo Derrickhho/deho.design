@@ -101,18 +101,22 @@ export function CompanySlide({
   )
 }
 
-/** A name and a line about it across the top, with a visual below at the full width. */
+export const STACKED_VISUAL: Rect = { x: 96, y: 256, w: 1728, h: 744 }
+
+/** A name and a line about it across the top, with a visual below at the full width; captions sit over it. */
 export function StackedSlide({
   name,
   description,
-  visual = { x: 96, y: 256, w: 1728, h: 744 },
+  visual = STACKED_VISUAL,
   label,
+  captions = [],
   annotations,
 }: {
   name: string
   description: string
   visual?: Rect
   label?: string
+  captions?: { text: string; x: number; y: number }[]
 } & Annotated) {
   return (
     <Canvas annotations={annotations}>
@@ -120,6 +124,11 @@ export function StackedSlide({
         <SideText title={name} body={description} />
       </div>
       <Photo rect={visual} label={label} />
+      {captions.map((c) => (
+        <span key={c.text} className={styles.ovCaption} style={{ "--x": c.x, "--y": c.y } as React.CSSProperties}>
+          {c.text}
+        </span>
+      ))}
     </Canvas>
   )
 }

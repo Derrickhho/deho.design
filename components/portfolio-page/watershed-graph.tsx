@@ -107,6 +107,9 @@ const byId = new Map(ACTIVITIES.map((activity) => [activity.id, activity]))
 const total = (activity: Activity) => activity.direct + (activity.inputs ?? []).reduce((sum, i) => sum + i.kg, 0)
 const consumers = (id: string) => ACTIVITIES.filter((activity) => activity.inputs?.some((i) => i.id === id))
 const contribution = (from: string, to: string) => byId.get(to)?.inputs?.find((i) => i.id === from)?.kg ?? 0
+/** Inputs heaviest in the middle, lighter ones fanning out to either side, so what feeds them sits centred */
+const centreOut = (ids: string[]) => ids.reduce<string[]>((row, id, i) => (i % 2 ? [id, ...row] : [...row, id]), [])
+const byKg = (id: string) => centreOut([...(byId.get(id)!.inputs ?? [])].sort((a, b) => b.kg - a.kg).map((i) => i.id))
 
 /**
  * The rows shown around a focused activity: its inputs above (and above them, the inputs of any input carrying
@@ -116,9 +119,9 @@ function focusRows(focus: string) {
   const shown = new Set([focus])
   const take = (ids: string[]) => ids.filter((id) => !shown.has(id) && shown.add(id))
 
-  const up1 = take([...(byId.get(focus)!.inputs ?? [])].sort((a, b) => b.kg - a.kg).map((i) => i.id))
+  const up1 = take(byKg(focus))
   const heavy = up1.filter((id) => contribution(id, focus) >= total(byId.get(focus)!) * 0.3)
-  const up2 = take(heavy.flatMap((id) => (byId.get(id)!.inputs ?? []).map((i) => i.id))).slice(0, 7)
+  const up2 = take(heavy.flatMap(byKg)).slice(0, 7)
 
   const down: string[][] = []
   let last = [focus]
@@ -145,7 +148,6 @@ type Placed = { key: string; id: string; x: number; y: number }
 type Graph = { nodes: Placed[]; focus: string; fresh: boolean }
 
 const feeds = (a: string, b: string) => contribution(a, b) > 0
-const byKg = (id: string) => [...(byId.get(id)!.inputs ?? [])].sort((a, b) => b.kg - a.kg).map((i) => i.id)
 
 /** A row of nodes centred on `centre`; keys carry the row so an activity can appear once per row */
 function placeRow(ids: string[], centre: number, y: number): Placed[] {
@@ -280,8 +282,9 @@ function useFitScale() {
 export function WatershedGraph() {
   const { ref, scale } = useFitScale()
   const [mode, setMode] = useState<"graph" | "table">("graph")
-  const [graph, setGraph] = useState(() => freshGraph(ROOT))
-  const [panelOpen, setPanelOpen] = useState(false)
+  const [{ graph, panelOpen }, setState] = useState(() => ({ graph: freshGraph(ROOT), panelOpen: false }))
+  /** Each click's starting point, so clicking the selected node again steps back */
+  const [history, setHistory] = useState<{ graph: Graph; panelOpen: boolean }[]>([])
   const edges = useMemo(() => graphEdges(graph.nodes), [graph])
   const focusNode = graph.nodes.find((n) => n.key === graph.focus)!
   const viewWidth = VIEWPORT.w - (panelOpen ? PANEL_W : 0)
@@ -296,20 +299,23 @@ export function WatershedGraph() {
   const heaviest = Math.max(...edges.map((edge) => edge.kg), 0.01)
   const paths = edges.map((edge) => ({ ...edge, d: edgePath(edge.from, edge.to), ...heat(edge.kg / heaviest) })).sort((a, b) => a.kg - b.kg)
 
-  const open = (key: string) => {
-    setGraph((was) => growGraph(was, key))
-    setPanelOpen(true)
+  const go = (next: Graph) => {
+    setHistory([...history, { graph, panelOpen }])
+    setState({ graph: next, panelOpen: true })
   }
+  const back = () => {
+    setState(history.at(-1) ?? { graph: freshGraph(ROOT), panelOpen: false })
+    setHistory(history.slice(0, -1))
+  }
+  const open = (key: string) => (panelOpen && key === graph.focus ? back() : go(growGraph(graph, key)))
+  const setPanelOpen = (open: boolean) => setState({ graph, panelOpen: open })
 
   /** Opens an activity by id: the copy next to the focus if there is one, any copy on screen, or a new graph */
   const select = (id: string) => {
     const copies = graph.nodes.filter((n) => n.id === id)
     const near = copies.find((n) => Math.abs(n.y - focusNode.y) === NODE.row) ?? copies[0]
     if (near) open(near.key)
-    else {
-      setGraph(freshGraph(id))
-      setPanelOpen(true)
-    }
+    else go(freshGraph(id))
   }
 
   const zoom = (factor: number) =>

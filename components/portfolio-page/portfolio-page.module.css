@@ -178,6 +178,7 @@
   flex: 1;
   min-height: 0;
   /* A gutter inside the scroll box for the active dot, which would otherwise be clipped. */
+  position: relative;
   margin: 16px 0 0 -16px;
   padding: 0 0 0 16px;
   list-style: none;
@@ -225,21 +226,23 @@
   color: var(--pp-text);
 }
 
-.root .railTocItemActive {
-  position: relative;
+.railDot {
+  position: absolute;
+  top: 0;
+  left: 3px;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--pp-text);
+  pointer-events: none;
+  transition:
+    translate 200ms cubic-bezier(0.65, 0, 0.35, 1),
+    scale 120ms ease;
 }
 
-/* Hangs in the gutter so the labels keep their left edge. */
-.root .railTocItemActive::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: -12px;
-  width: 4px;
-  height: 4px;
-  margin-top: -2px;
-  border-radius: 50%;
-  background: currentColor;
+.railDotMoving {
+  scale: 0.5;
 }
 
 .mobileBar {

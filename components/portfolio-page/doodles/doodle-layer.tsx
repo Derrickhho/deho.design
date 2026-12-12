@@ -40,13 +40,13 @@ function pieces({ lines, motion, delay = DELAY }: Doodle) {
   })
 }
 
-/** Doodles over a 1920 × 1080 slide canvas. */
-export function DoodleLayer({ doodles }: { doodles: Doodle[] }) {
+/** Doodles over a 1920 × 1080 slide canvas, or over a smaller box of slide pixels. */
+export function DoodleLayer({ doodles, size = [1920, 1080] }: { doodles: Doodle[]; size?: [number, number] }) {
   if (!doodles.length) return null
   return (
     <svg
       aria-hidden
-      viewBox="0 0 1920 1080"
+      viewBox={`0 0 ${size[0]} ${size[1]}`}
       overflow="visible"
       className="pointer-events-none absolute inset-0 size-full"
     >

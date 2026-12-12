@@ -2,14 +2,13 @@ import { ArticleHeader, BentoFigure, Figure, P, Section, Subheading } from "../.
 import type { SlideData } from "../../../components/portfolio-page/deck"
 import {
   CompanySlide,
+  DoodleLibrary,
   PhotoSlide,
   type Rect,
-  STACKED_VISUAL,
   StackedSlide,
   TitleCardSlide,
 } from "../../../components/portfolio-page/overview-slides"
 import { type Doodle, fan, shape } from "../../../components/portfolio-page/doodles/kit"
-import { doodleLibrary } from "../../../components/portfolio-page/doodles/library"
 import { author } from "../site"
 
 export const overview = {
@@ -85,6 +84,7 @@ const projects = [
     name: "Dawdle",
     description: "The library of hand-drawn annotations animated throughout this presentation.",
     library: true,
+    code: "npm install dawdle",
   },
   {
     id: "aiya",
@@ -93,13 +93,6 @@ const projects = [
     tint: "#f3dede",
   },
 ]
-
-/** Dawdle's visual: every doodle in the kit, laid out inside a container where the visual would be */
-function libraryProps() {
-  const { x, y, w, h } = STACKED_VISUAL
-  const entries = doodleLibrary({ x: x + 72, y: y + 48, w: w - 144, h: h - 96 })
-  return { frame: false, container: true, annotations: entries.map((e) => e.doodle), captions: entries.map((e) => e.caption) }
-}
 
 export const slides: SlideData[] = [
   {
@@ -164,12 +157,9 @@ export const slides: SlideData[] = [
     content: project.tint ? (
       <CompanySlide name={project.name} description={project.description} tint={project.tint} label={project.name} />
     ) : (
-      <StackedSlide
-        name={project.name}
-        description={project.description}
-        code={project.code}
-        {...(project.library ? libraryProps() : { label: project.name })}
-      />
+      <StackedSlide name={project.name} description={project.description} label={project.name} code={project.code}>
+        {project.library && <DoodleLibrary />}
+      </StackedSlide>
     ),
   })),
 ]

@@ -3,6 +3,7 @@ import { Placeholder } from "./article"
 import { CodeBlock } from "./code-block"
 import { DoodleLayer } from "./doodles/doodle-layer"
 import type { Doodle } from "./doodles/kit"
+import { doodleLibrary } from "./doodles/library"
 import styles from "./portfolio-page.module.css"
 
 /*
@@ -106,55 +107,52 @@ export function CompanySlide({
   )
 }
 
-export const STACKED_VISUAL: Rect = { x: 96, y: 256, w: 1728, h: 744 }
-
-const CODE_HEIGHT = 112
-const CODE_GAP = 32
-
 /**
- * A name and a line about it across the top, with a visual below at the full width; captions sit over it.
- * Without `frame`, the visual's area is left bare for annotations to fill, or holds an empty `container`. A `code` command takes the
- * bottom of the visual's area.
+ * A name and a line about it across the top, with a visual below at the full width, and an optional `code`
+ * command under that. Spans the stage like the company slides' left column, so the visual takes whatever height
+ * the screen leaves; `children` replace the placeholder visual.
  */
 export function StackedSlide({
   name,
   description,
-  visual = STACKED_VISUAL,
   label,
-  frame = true,
-  container = false,
-  captions = [],
   code,
+  children,
   annotations,
 }: {
   name: string
   description: string
-  visual?: Rect
   label?: string
-  frame?: boolean
-  container?: boolean
-  captions?: { text: string; x: number; y: number }[]
   code?: string
+  children?: React.ReactNode
 } & Annotated) {
-  const photo = code ? { ...visual, h: visual.h - CODE_HEIGHT - CODE_GAP } : visual
   return (
     <Canvas annotations={annotations}>
-      <div className={styles.ovTop}>
+      <div className={styles.ovStack}>
         <SideText title={name} body={description} />
+        <div className={`${styles.ovStackVisual} ${styles.ovPhoto}`}>
+          {children ?? <Placeholder height="100%" label={label} />}
+        </div>
+        {code && <CodeBlock command={code} />}
       </div>
-      {frame && <Photo rect={photo} label={label} />}
-      {container && <div className={`${styles.ovBox} ${styles.ovContainer}`} style={box(photo)} />}
-      {code && (
-        <CodeBlock
-          command={code}
-          style={box({ ...visual, y: visual.y + visual.h - CODE_HEIGHT, h: CODE_HEIGHT })}
-        />
-      )}
-      {captions.map((c) => (
-        <span key={c.text} className={styles.ovCaption} style={{ "--x": c.x, "--y": c.y } as React.CSSProperties}>
-          {c.text}
-        </span>
-      ))}
     </Canvas>
+  )
+}
+
+const LIBRARY_MARK = 130
+
+/** Every doodle in the kit in a grid, each over its name, on a panel that fills the space it's given. */
+export function DoodleLibrary() {
+  return (
+    <div className={styles.ovLibrary}>
+      {doodleLibrary({ size: LIBRARY_MARK }).map(({ name, doodle }) => (
+        <div key={name} className={styles.ovLibraryItem}>
+          <div className={styles.ovLibraryMark} style={{ "--size": LIBRARY_MARK } as React.CSSProperties}>
+            <DoodleLayer doodles={[doodle]} size={[LIBRARY_MARK, LIBRARY_MARK]} />
+          </div>
+          <span className={styles.ovCaption}>{name}</span>
+        </div>
+      ))}
+    </div>
   )
 }

@@ -753,34 +753,67 @@
   width: calc(448 * var(--px));
 }
 
-.ovTop {
+/* Spans the stage like .ovSide, so the visual takes the height the screen leaves */
+.ovStack {
   position: absolute;
   left: calc(96 * var(--px));
-  top: calc(80 * var(--px));
-  width: calc(1100 * var(--px));
+  right: calc(96 * var(--px));
+  top: calc(var(--pp-top) - var(--bleed-y));
+  bottom: calc(var(--pp-top) - var(--bleed-y));
+  display: flex;
+  flex-direction: column;
+  gap: calc(32 * var(--px));
+}
+
+.ovStack > .ovSideText {
+  margin-bottom: calc(24 * var(--px));
+}
+
+.ovStackVisual {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Outer marks sit the padding in from every edge; the space left over is shared out between them */
+.ovLibrary {
+  --pad: calc(72 * var(--px));
+
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(5, auto);
+  justify-content: space-between;
+  align-content: space-between;
+  min-height: 0;
+  padding: var(--pad);
+  border-radius: calc(24 * var(--px));
+  background: var(--pp-surface);
+}
+
+.ovLibraryItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(24 * var(--px));
+}
+
+.ovLibraryMark {
+  position: relative;
+  width: calc(var(--size) * var(--px));
+  height: calc(var(--size) * var(--px));
 }
 
 .ovCaption {
-  position: absolute;
-  left: calc(var(--x) * var(--px));
-  top: calc(var(--y) * var(--px));
   color: var(--gray-3);
   font-size: calc(20 * var(--px));
   line-height: normal;
   white-space: nowrap;
 }
 
-.ovContainer {
-  border-radius: calc(24 * var(--px));
-  background: var(--pp-surface);
-}
-
 .ovCode {
-  position: absolute;
-  left: calc(var(--x) * var(--px));
-  top: calc(var(--y) * var(--px));
-  width: calc(var(--w) * var(--px));
-  height: calc(var(--h) * var(--px));
+  flex: none;
+  height: calc(112 * var(--px));
   display: flex;
   align-items: center;
   gap: calc(40 * var(--px));

@@ -1,12 +1,11 @@
 "use client"
 
 import { Check, Copy, Terminal } from "lucide-react"
-import type React from "react"
 import { useState } from "react"
 import styles from "./portfolio-page.module.css"
 
 /** A one-line shell command with a copy button; the command name is tinted apart from its arguments. */
-export function CodeBlock({ command, style }: { command: string; style?: React.CSSProperties }) {
+export function CodeBlock({ command }: { command: string }) {
   const [copied, setCopied] = useState(false)
   const [program, ...args] = command.split(" ")
 
@@ -17,7 +16,7 @@ export function CodeBlock({ command, style }: { command: string; style?: React.C
   }
 
   return (
-    <div className={styles.ovCode} style={style}>
+    <div className={styles.ovCode}>
       <Terminal className={styles.ovCodePrompt} aria-hidden />
       <code className={styles.ovCodeText}>
         <span className={styles.ovCodeProgram}>{program}</span> {args.join(" ")}

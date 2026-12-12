@@ -177,8 +177,9 @@
 .railToc {
   flex: 1;
   min-height: 0;
-  margin: 16px 0 0;
-  padding: 0;
+  /* A gutter inside the scroll box for the active dot, which would otherwise be clipped. */
+  margin: 16px 0 0 -16px;
+  padding: 0 0 0 16px;
   list-style: none;
   overflow-y: auto;
   scrollbar-width: none;
@@ -222,6 +223,23 @@
 .root .railTocItemActive,
 .root .railTocItemActive:hover {
   color: var(--pp-text);
+}
+
+.root .railTocItemActive {
+  position: relative;
+}
+
+/* Hangs in the gutter so the labels keep their left edge. */
+.root .railTocItemActive::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -12px;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .mobileBar {

@@ -78,7 +78,6 @@ const projects = [
     id: "linecove",
     name: "Linecove",
     description: "One line on what Linecove is and why you made it.",
-    tint: "#e6e3f3",
   },
   {
     id: "dawdle",

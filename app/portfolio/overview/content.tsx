@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { ArticleHeader, BentoFigure, Figure, P, Section, Subheading } from "../../../components/portfolio-page/article"
 import type { SlideData } from "../../../components/portfolio-page/deck"
 import {
@@ -9,6 +10,7 @@ import {
   TitleCardSlide,
 } from "../../../components/portfolio-page/overview-slides"
 import { type Doodle, fan, shape } from "../../../components/portfolio-page/doodles/kit"
+import { LinecoveHero } from "../../../components/portfolio-page/linecove-hero"
 import { author } from "../site"
 
 export const overview = {
@@ -72,18 +74,19 @@ const companies = [
   },
 ]
 
-const projects = [
+const projects: { id: string; name: string; description: string; visual?: ReactNode; code?: string; note?: string }[] = [
   {
     id: "linecove",
     name: "Linecove",
     description: "One line on what Linecove is and why you made it.",
     code: "npm install linecove",
+    visual: <LinecoveHero />,
   },
   {
     id: "dawdle",
     name: "Dawdle",
     description: "The library of hand-drawn annotations animated throughout this presentation.",
-    library: true,
+    visual: <DoodleLibrary />,
     code: "npm install dawdle",
   },
   {
@@ -159,7 +162,7 @@ export const slides: SlideData[] = [
     nested: true,
     content: (
       <StackedSlide name={project.name} description={project.description} label={project.name} code={project.code} note={project.note}>
-        {project.library && <DoodleLibrary />}
+        {project.visual}
       </StackedSlide>
     ),
   })),

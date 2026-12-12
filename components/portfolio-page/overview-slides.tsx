@@ -94,6 +94,7 @@ export function CompanySlide({
   label,
   logo,
   notes,
+  notesColor,
   annotations,
 }: {
   name: string
@@ -105,6 +106,8 @@ export function CompanySlide({
   logo?: string
   /** Handwritten asides at the foot of the left column */
   notes?: string[]
+  /** Usually the logo's color, so the notes read as part of the same brand */
+  notesColor?: string
 } & Annotated) {
   return (
     <Canvas annotations={annotations}>
@@ -116,7 +119,7 @@ export function CompanySlide({
         )}
         <SideText title={name} body={description} />
         {notes?.length ? (
-          <ul className={`${styles.ovNotes} ${handwriting.className}`}>
+          <ul className={`${styles.ovNotes} ${handwriting.className}`} style={{ color: notesColor }}>
             {notes.map((note) => (
               <li key={note}>{note}</li>
             ))}

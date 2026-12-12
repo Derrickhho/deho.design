@@ -906,8 +906,11 @@
 }
 
 .ovGalleryAiya {
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-areas: "box open cards";
+  grid-template-columns: 1.8fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  grid-template-areas:
+    "cards box"
+    "cards open";
 }
 
 /* Each caption arrives with its doodle, which draws in on the same delay. */

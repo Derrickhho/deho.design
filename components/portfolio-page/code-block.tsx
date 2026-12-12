@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowUpRight, ShoppingCart, Terminal } from "lucide-react"
+import { ArrowUpRight, Copy, ShoppingCart, Terminal } from "lucide-react"
 import type React from "react"
 import { useState } from "react"
 import styles from "./portfolio-page.module.css"
@@ -24,7 +24,10 @@ export function CodeBlock({ command }: { command: string }) {
       <code className={styles.ovCodeText}>
         <span className={styles.ovCodeProgram}>{program}</span> {args.join(" ")}
       </code>
-      <span className={styles.ovCodeAction}>{copied ? "Copied" : "Copy to clipboard"}</span>
+      <span className={styles.ovCodeAction}>
+        <span className={styles.ovCodeActionLabel}>{copied ? "Copied" : "Copy to clipboard"}</span>
+        <Copy aria-hidden />
+      </span>
     </button>
   )
 }
@@ -36,8 +39,8 @@ export function ShopNote({ note, href }: { note: string; href: string }) {
       <ShoppingCart className={styles.ovNoteIcon} aria-hidden />
       <span className={styles.ovNoteText}>{note}</span>
       <span className={styles.ovCodeAction}>
+        <span className={styles.ovCodeActionLabel}>Shop</span>
         <ArrowUpRight aria-hidden />
-        Shop
       </span>
     </a>
   )

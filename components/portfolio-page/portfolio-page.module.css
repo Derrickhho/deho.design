@@ -982,7 +982,7 @@ button.ovCode:hover,
 a.ovCode:hover,
 button.ovCode:focus-visible,
 a.ovCode:focus-visible {
-  background: #e8edf3;
+  background: #dededc;
 }
 
 .ovCodePrompt {
@@ -1016,9 +1016,13 @@ a.ovCode:focus-visible {
   display: flex;
   flex: none;
   align-items: center;
-  gap: calc(6 * var(--px));
+  color: var(--gray-3);
+}
+
+.ovCodeActionLabel {
   overflow: hidden;
   max-width: 0;
+  margin-right: 0;
   color: #1f3a6e;
   font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
   font-size: calc(22 * var(--px));
@@ -1026,19 +1030,22 @@ a.ovCode:focus-visible {
   opacity: 0;
   transition:
     max-width 160ms ease,
+    margin-right 160ms ease,
     opacity 160ms ease;
 }
 
-.ovCode:hover .ovCodeAction,
-.ovCode:focus-visible .ovCodeAction,
-.ovCode[data-copied] .ovCodeAction {
-  max-width: calc(320 * var(--px));
+.ovCode:hover .ovCodeActionLabel,
+.ovCode:focus-visible .ovCodeActionLabel,
+.ovCode[data-copied] .ovCodeActionLabel {
+  max-width: calc(280 * var(--px));
+  margin-right: calc(10 * var(--px));
   opacity: 1;
 }
 
 .ovCodeAction svg {
-  width: calc(22 * var(--px));
-  height: calc(22 * var(--px));
+  flex: none;
+  width: calc(26 * var(--px));
+  height: calc(26 * var(--px));
 }
 
 .ovCodeProgram {

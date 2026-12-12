@@ -833,7 +833,7 @@
   flex: none;
   width: calc(36 * var(--px));
   height: calc(36 * var(--px));
-  color: var(--gray-1);
+  color: #7c4dce;
 }
 
 .ovNoteText {

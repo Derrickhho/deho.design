@@ -6,7 +6,7 @@ import type { Doodle, Motion } from "./kit"
 
 const COLOR = "#F2C94C"
 /** Close to the average width of the hand-drawn brush; the fray widens it in places */
-const BRUSH_WIDTH = 6.5
+export const BRUSH_WIDTH = 6.5
 
 const DELAY = 0.15
 /** Slide pixels per second, kept within a range so short doodles don't flash and long ones don't drag */
@@ -100,7 +100,7 @@ function BrushStrokes({ doodle }: { doodle: Doodle }) {
  * A slow wobble that bends the stroke, then a fine grain that frays its edges. With `boil`, the noise is
  * redrawn three times a step, about 8 frames a second; stepping, not easing, is what reads as hand-drawn.
  */
-function BrushFilter({
+export function BrushFilter({
   id,
   region,
   boil,

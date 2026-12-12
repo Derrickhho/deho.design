@@ -90,7 +90,6 @@ export function CompanySlide({
   name,
   description,
   tint,
-  visual = { x: 773, y: 167, w: 1014, h: 747 },
   label,
   logo,
   annotations,
@@ -98,7 +97,6 @@ export function CompanySlide({
   name: string
   description: string
   tint: string
-  visual?: Rect
   label?: string
   /** An image that sits at the bottom of the left column */
   logo?: string
@@ -113,11 +111,21 @@ export function CompanySlide({
           </div>
         )}
       </div>
-      <div className={styles.ovPanel} style={{ backgroundColor: tint }} />
-      <Photo rect={visual} label={label} />
+      <div className={styles.ovPanel} style={{ backgroundColor: tint }}>
+        <div className={styles.ovBento}>
+          {BENTO_TILES.map((area) => (
+            <div key={area} className={`${styles.ovBentoTile} ${styles.ovPhoto}`} style={{ gridArea: area }}>
+              <Placeholder height="100%" label={area === "main" ? label : undefined} />
+            </div>
+          ))}
+        </div>
+      </div>
     </Canvas>
   )
 }
+
+/** The main screen in the middle, with smaller details and interactions around it */
+const BENTO_TILES = ["main", "top", "bottom", "left-top", "left-bottom", "right-top", "right-bottom"]
 
 /**
  * A name and a line about it across the top, with a visual below at the full width, and an optional `code`

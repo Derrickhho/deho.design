@@ -123,9 +123,9 @@ function Scene({ s }: { s: S }) {
     <>
       <Camera focus={s.zoom ? focus : null} max={3.5} pad={24} duration={1200}>
         <div ref={content} className="lc-content">
-          <Window url="deho.design" urlShape="pill" className="lc-window">
+          <Window url="linecove.deho.design" urlShape="pill" className="lc-window">
             <div className="lc-page">
-              <div className="lc-title">Rounded selections</div>
+              <div className="lc-title">Linecove</div>
               <div className="lc-meta">
                 <Bar w={84} h={8} tone={2} />
                 <Bar w={56} h={8} tone={2} />

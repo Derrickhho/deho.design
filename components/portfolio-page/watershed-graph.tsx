@@ -1,6 +1,6 @@
 "use client"
 
-import { CheckCircle2, ChevronDown, ChevronRight, Pencil, X } from "lucide-react"
+import { ChevronDown, ChevronLeft, Eye, Pencil, X } from "lucide-react"
 import { type PointerEvent, type SyntheticEvent, useEffect, useMemo, useRef, useState } from "react"
 import styles from "./watershed-graph.module.css"
 
@@ -309,6 +309,11 @@ export function WatershedGraph() {
   }
   const open = (key: string) => (panelOpen && key === graph.focus ? back() : go(growGraph(graph, key)))
   const setPanelOpen = (open: boolean) => setState({ graph, panelOpen: open })
+  const reset = () => {
+    setState({ graph: freshGraph(ROOT), panelOpen: false })
+    setHistory([])
+    setMode("graph")
+  }
 
   /** Opens an activity by id: the copy next to the focus if there is one, any copy on screen, or a new graph */
   const select = (id: string) => {
@@ -368,21 +373,17 @@ export function WatershedGraph() {
 
         <div className={styles.main}>
           <header className={styles.header}>
-            <div className={styles.headerRow}>
-              <div className={styles.breadcrumb}>
-                <span className={styles.breadcrumbParent}>Materials</span>
-                <ChevronRight size={14} strokeWidth={2} className={styles.breadcrumbSep} />
-                <span className={styles.breadcrumbCurrent}>Xylitol</span>
-              </div>
-              <span className={styles.measurement}>
-                <CheckCircle2 size={14} strokeWidth={2.25} className={styles.measurementCheck} />
-                2024 GHG Measurement
-                <ChevronDown size={12} strokeWidth={2.5} />
-              </span>
+            <div className={styles.headerTitle}>
+              <ChevronLeft size={14} strokeWidth={2.25} />
+              Edit production graph
             </div>
-            <div className={styles.tabs}>
-              <span className={`${styles.tab} ${styles.tabActive}`}>Overview</span>
-              <span className={styles.tab}>Production graph</span>
+            <div className={styles.headerActions}>
+              <button type="button" className={`${styles.button} ${styles.buttonCancel}`} onClick={reset}>
+                Cancel
+              </button>
+              <button type="button" className={`${styles.button} ${styles.buttonSave}`} disabled>
+                Save
+              </button>
             </div>
           </header>
 
@@ -398,8 +399,8 @@ export function WatershedGraph() {
               </button>
             </div>
             <button type="button" className={styles.outlineButton}>
-              <Pencil size={13} strokeWidth={2} />
-              Edit
+              <Eye size={13} strokeWidth={2} />
+              View options
             </button>
           </div>
 

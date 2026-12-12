@@ -902,7 +902,7 @@
 .ovSideText {
   display: flex;
   flex-direction: column;
-  gap: calc(24 * var(--px));
+  gap: calc(12 * var(--px));
 }
 
 .ovHeading {

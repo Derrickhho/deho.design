@@ -1079,9 +1079,6 @@
   right: calc(-1 * var(--bleed-x));
   bottom: calc(-1 * var(--bleed-y));
   left: calc(640 * var(--px));
-  box-shadow:
-    calc(-2 * var(--px)) 0 calc(6 * var(--px)) rgba(0, 0, 0, 0.04),
-    calc(-16 * var(--px)) 0 calc(48 * var(--px)) rgba(0, 0, 0, 0.08);
 }
 
 /* Header */

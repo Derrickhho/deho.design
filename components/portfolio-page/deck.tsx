@@ -57,13 +57,10 @@ export function Deck({
   const [half, setHalf] = useState<"prev" | "next">("next")
   const [cursorIdle, setCursorIdle] = useState(false)
   const [grid, setGrid] = useState(false)
-  // A slide reached by zooming in from the grid is already in place, so it skips the usual entrance
-  const [zoomedIn, setZoomedIn] = useState(false)
   const last = slides.length - 1
 
   const go = useCallback(
     (next: number) => {
-      setZoomedIn(false)
       onChange(Math.max(0, Math.min(last, next)))
     },
     [onChange, last],
@@ -75,10 +72,7 @@ export function Deck({
       // Select the slide before the transition snapshots the grid, so the zoom grows out of its thumbnail
       flushSync(() => go(next))
       const update = () =>
-        flushSync(() => {
-          setZoomedIn(!open)
-          setGrid(open)
-        })
+        flushSync(() => setGrid(open))
       if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) update()
       else document.startViewTransition(update)
     },
@@ -214,7 +208,6 @@ export function Deck({
             <div
               key={slide.id}
               className={styles.slideFrame}
-              data-zoomed-in={zoomedIn || undefined}
               style={{ viewTransitionName: "deck-slide" }}
             >
               {slide.content}

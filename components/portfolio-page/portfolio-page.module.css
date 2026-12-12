@@ -406,18 +406,6 @@
 .slideFrame {
   position: absolute;
   inset: 0;
-  animation: slideIn 220ms ease;
-}
-
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateY(calc(0.6 * var(--u)));
-  }
-}
-
-.slideFrame[data-zoomed-in] {
-  animation: none;
 }
 
 .deckGrid {

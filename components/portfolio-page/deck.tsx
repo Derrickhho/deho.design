@@ -22,6 +22,8 @@ export type SlideData = {
   /** A shorter title for the rail */
   label?: string
   content: React.ReactNode
+  /** Images the slide shows, fetched and decoded up front so the slide appears whole the moment it's reached */
+  images?: string[]
 }
 
 const sideOf = (x: number) => (x < window.innerWidth / 2 ? "prev" : "next")
@@ -149,6 +151,16 @@ export function Deck({
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
   }, [go, grid, index, last, showGrid, toggleFullscreen])
+
+  const preloaded = useRef<HTMLImageElement[]>([])
+  useEffect(() => {
+    preloaded.current = [...new Set(slides.flatMap((s) => s.images ?? []))].map((src) => {
+      const img = new Image()
+      img.src = src
+      img.decode().catch(() => {})
+      return img
+    })
+  }, [slides])
 
   const slide = slides[index]
 

@@ -37,14 +37,14 @@ const companies = [
     name: "Harvey",
     description: "Leading the Core Assistant and Agent team and learning a lot about the law.",
     tint: "#ece8e1",
-    logo: <img src="/portfolio/overview/harvey-logo.png" alt="Harvey" />,
+    logo: "/portfolio/overview/harvey-logo.png",
   },
   {
     id: "watershed",
     name: "Watershed",
     description: "Did some things to reduce our world's carbon emissions. Learned a lot about science, regulation, and AI.",
     tint: "#e4f1ff",
-    logo: <img src="/portfolio/overview/watershed-logo.png" alt="Watershed" />,
+    logo: "/portfolio/overview/watershed-logo.png",
   },
   {
     id: "common-room",
@@ -52,7 +52,7 @@ const companies = [
     description:
       "Reunited with some Dropboxers and worked on a little bit of everything. Launched a product from zero to GA and learned a lot about B2B and the art of customer obsession.",
     tint: "#bacbcf",
-    logo: <img src="/portfolio/overview/common-room-logo.png" alt="Common Room" />,
+    logo: "/portfolio/overview/common-room-logo.png",
   },
   {
     id: "robinhood",
@@ -60,7 +60,7 @@ const companies = [
     description:
       "Built out the Growth team as we scaled through Gamestop and an IPO.",
     tint: "#bfdecb",
-    logo: <img src="/portfolio/overview/robinhood-logo.png" alt="Robinhood" />,
+    logo: "/portfolio/overview/robinhood-logo.png",
   },
   {
     id: "dropbox",
@@ -68,7 +68,7 @@ const companies = [
     description:
       "Designed Dropbox Paper ;'). Learned a lot and made a lot of lifelong friends.",
     tint: "#b6d2ea",
-    logo: <img src="/portfolio/overview/dropbox-logo.png" alt="Dropbox" />,
+    logo: "/portfolio/overview/dropbox-logo.png",
   },
 ]
 
@@ -102,15 +102,17 @@ export const slides: SlideData[] = [
     content: <TitleCardSlide title={author.split(" ")[0]} annotations={[shape("squiggle", { x: 110, y: 772 })]} />,
   },
   ...story.map(({ photo, doodle }, i) => {
-    const previous = story[i - 1]?.photo
+    const before = story[i - 1]?.photo
+    const previous = before !== undefined && before !== photo ? photos[before] : undefined
     return {
       id: `about-${i + 1}`,
       title: "About",
       section: "about",
+      images: [photos[photo].src, previous?.src].filter((src) => src !== undefined),
       content: (
         <PhotoSlide
           photo={photos[photo]}
-          previous={previous !== undefined && previous !== photo ? photos[previous] : undefined}
+          previous={previous}
           label={`Photo ${photo + 1}`}
           annotations={[doodle]}
         />
@@ -133,6 +135,7 @@ export const slides: SlideData[] = [
     title: company.name,
     section: company.id,
     nested: true,
+    images: company.logo ? [company.logo] : [],
     content: (
       <CompanySlide
         name={company.name}

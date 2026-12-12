@@ -38,6 +38,7 @@ const companies = [
     name: "Harvey",
     description: "AI for legal and professional services: research, draft, and review work with an agent that knows the domain.",
     tint: "#ece8e1",
+    logo: <img src="/portfolio/overview/harvey-logo.png" alt="Harvey" />,
   },
   {
     id: "watershed",

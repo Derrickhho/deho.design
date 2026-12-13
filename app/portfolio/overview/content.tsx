@@ -216,7 +216,12 @@ export const overviewContent = (
         Introduce yourself in a sentence or two: where you grew up, what you care about, and what you do outside of
         work. The photos tell the rest.
       </P>
-      <BentoFigure caption="A few photos, from childhood to now." />
+      <BentoFigure
+        caption="A few photos, from childhood to now."
+        photos={photos
+          .filter((photo): photo is PhotoRect & { src: string } => Boolean(photo.src))
+          .map((photo, i) => ({ src: photo.src, alt: `Photo ${i + 1}` }))}
+      />
     </Section>
 
     <Section id="work-experience" title="Work experience">

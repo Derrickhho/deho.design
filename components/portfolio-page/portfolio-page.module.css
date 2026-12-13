@@ -1299,6 +1299,14 @@ a.ovCode:focus-visible {
   grid-row: span 1;
 }
 
+.bentoImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
 @media (max-width: 480px) {
   .bento {
     grid-template-rows: 180px 120px 120px;

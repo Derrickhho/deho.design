@@ -193,12 +193,12 @@ function graphEdges(nodes: Placed[]) {
   )
 }
 
-/** Gray → amber → orange → red, by how much of the heaviest visible edge this one carries */
+/** Green → yellow → orange → red, by how much of the heaviest visible edge this one carries */
 const RAMP: [number, number[]][] = [
-  [0, [201, 204, 211]],
-  [0.18, [255, 214, 150]],
-  [0.45, [255, 132, 48]],
-  [0.75, [255, 48, 24]],
+  [0, [120, 190, 110]],
+  [0.22, [210, 210, 80]],
+  [0.48, [255, 160, 50]],
+  [0.75, [255, 64, 28]],
   [1, [196, 0, 0]],
 ]
 

@@ -193,15 +193,24 @@ function graphEdges(nodes: Placed[]) {
   )
 }
 
-const GRAY = "rgb(201, 204, 211)"
-const PINK = [255, 196, 196]
-const RED = [255, 20, 20]
+/** Gray → amber → orange → red, by how much of the heaviest visible edge this one carries */
+const RAMP: [number, number[]][] = [
+  [0, [201, 204, 211]],
+  [0.18, [255, 214, 150]],
+  [0.45, [255, 132, 48]],
+  [0.75, [255, 48, 24]],
+  [1, [196, 0, 0]],
+]
 
-/** An edge's share of the heaviest edge on screen, as colour and weight: gray when slight, then pink to red */
 function heat(share: number) {
-  if (share < 0.08) return { color: GRAY, width: 2 }
-  const t = Math.min(1, (share - 0.08) / 0.8)
-  return { color: `rgb(${PINK.map((v, i) => Math.round(v + (RED[i] - v) * t)).join(", ")})`, width: 2.5 + 9.5 * share }
+  const t = Math.min(1, Math.max(0, share))
+  const i = RAMP.findIndex((stop, n) => n === RAMP.length - 1 || t <= RAMP[n + 1][0])
+  const [a, b] = [RAMP[Math.max(0, i)], RAMP[Math.min(RAMP.length - 1, i + 1)]]
+  const u = a[0] === b[0] ? 1 : (t - a[0]) / (b[0] - a[0])
+  return {
+    color: `rgb(${a[1].map((v, n) => Math.round(v + (b[1][n] - v) * u)).join(", ")})`,
+    width: 2 + 10 * t,
+  }
 }
 
 /** Down from the input, along a bus, and down into the activity it feeds, with rounded elbows */

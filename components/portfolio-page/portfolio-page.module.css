@@ -1023,7 +1023,7 @@ a.ovCode:focus-visible {
 .ovCodeActionLabel {
   position: absolute;
   right: calc(100% + 28 * var(--px));
-  color: var(--pp-faint);
+  color: rgba(0, 0, 0, 0.4);
   font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
   font-size: calc(22 * var(--px));
   white-space: nowrap;

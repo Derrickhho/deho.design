@@ -246,18 +246,7 @@ function follow(view: View, graph: Graph, width: number): View {
   return inSight ? view : frameBox(box, width, view.k)
 }
 
-const NAV: { icon: string; y: number }[] = [
-  { icon: "nav-home", y: 72 },
-  { icon: "nav-tasks", y: 106 },
-  { icon: "nav-facilities", y: 185 },
-  { icon: "nav-data", y: 218 },
-  { icon: "nav-formulas", y: 286 },
-  { icon: "nav-layers", y: 398 },
-  { icon: "nav-chart", y: 435 },
-  { icon: "nav-report", y: 620 },
-  { icon: "nav-reductions", y: 699 },
-  { icon: "nav-clean-power", y: 734 },
-]
+const NAV = ["nav-home", "nav-tasks", "nav-facilities", "nav-data", "nav-formulas", "nav-layers", "nav-chart", "nav-report", "nav-reductions", "nav-clean-power"]
 
 function Icon({ name, size }: { name: string; size: number }) {
   return <img src={`${ICONS}/${name}.svg`} alt="" width={size} height={size} className={styles.icon} draggable={false} />
@@ -364,11 +353,13 @@ export function WatershedGraph() {
           <span className={styles.navLogo}>
             <img src={`${ICONS}/globe.svg`} alt="" width={20} height={20} className={styles.icon} />
           </span>
-          {NAV.map(({ icon, y }) => (
-            <span key={icon} className={styles.navItem} style={{ top: y - 16 }}>
-              <Icon name={icon} size={14} />
-            </span>
-          ))}
+          <span className={styles.navItems}>
+            {NAV.map((icon) => (
+              <span key={icon} className={styles.navItem}>
+                <Icon name={icon} size={14} />
+              </span>
+            ))}
+          </span>
         </nav>
 
         <div className={styles.main}>

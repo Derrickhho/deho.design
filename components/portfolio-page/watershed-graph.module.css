@@ -56,22 +56,35 @@
 /* Nav */
 
 .nav {
-  position: relative;
+  display: flex;
   flex: none;
+  flex-direction: column;
+  align-items: center;
   width: 54px;
   height: 100%;
   background: var(--text-strong);
 }
 
 .navLogo {
-  position: absolute;
-  top: 18px;
-  left: 16px;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 48px;
+}
+
+.navItems {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  width: 100%;
+  padding: 8px 0 16px;
 }
 
 .navItem {
-  position: absolute;
-  left: 11px;
   display: flex;
   align-items: center;
   justify-content: center;

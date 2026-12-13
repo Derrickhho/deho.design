@@ -207,10 +207,7 @@ function heat(share: number) {
   const i = RAMP.findIndex((stop, n) => n === RAMP.length - 1 || t <= RAMP[n + 1][0])
   const [a, b] = [RAMP[Math.max(0, i)], RAMP[Math.min(RAMP.length - 1, i + 1)]]
   const u = a[0] === b[0] ? 1 : (t - a[0]) / (b[0] - a[0])
-  return {
-    color: `rgb(${a[1].map((v, n) => Math.round(v + (b[1][n] - v) * u)).join(", ")})`,
-    width: 2 + 10 * t,
-  }
+  return `rgb(${a[1].map((v, n) => Math.round(v + (b[1][n] - v) * u)).join(", ")})`
 }
 
 /** Down from the input, along a bus, and down into the activity it feeds, with rounded elbows */
@@ -295,7 +292,13 @@ export function WatershedGraph() {
   useEffect(() => setView((was) => (graph.fresh ? fitView(graph.nodes, viewWidth) : follow(was, graph, viewWidth))), [graph, viewWidth])
 
   const heaviest = Math.max(...edges.map((edge) => edge.kg), 0.01)
-  const paths = edges.map((edge) => ({ ...edge, d: edgePath(edge.from, edge.to), ...heat(edge.kg / heaviest) })).sort((a, b) => a.kg - b.kg)
+  const ranked = [...edges].sort((a, b) => a.kg - b.kg || a.id.localeCompare(b.id))
+  const paths = ranked.map((edge, i) => ({
+    ...edge,
+    d: edgePath(edge.from, edge.to),
+    color: heat(edge.kg / heaviest),
+    width: 1.5 + (11 * i) / Math.max(1, ranked.length - 1),
+  }))
 
   const go = (next: Graph) => {
     setHistory([...history, { graph, panelOpen }])

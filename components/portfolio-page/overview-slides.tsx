@@ -17,6 +17,37 @@ export type Rect = { x: number; y: number; w: number; h: number }
 /** A photo's place on the slide, and the image for it; without one, a placeholder stands in */
 export type PhotoRect = Rect & { src?: string }
 
+const WRITE_STEP = 38
+
+/** The glyphs of a line, each one inking in after the one before it. */
+function Written({ text, start }: { text: string; start: number }) {
+  return Array.from(text).map((char, i) => (
+    <span key={i} className={styles.ovNoteChar} style={{ animationDelay: `${start + i * WRITE_STEP}ms` }}>
+      {char === " " ? "\u00a0" : char}
+    </span>
+  ))
+}
+
+/** "Why I joined..." and its reasons, written out a letter at a time when the slide appears. */
+function HandwrittenNotes({ notes, color }: { notes: string[]; color?: string }) {
+  let at = 0
+  const line = (text: string) => {
+    const start = at
+    at += Array.from(text).length * WRITE_STEP + 160
+    return <Written text={text} start={start} />
+  }
+  return (
+    <div className={`${styles.ovNotes} ${handwriting.className}`} style={{ color }}>
+      <p className={styles.ovNotesLead}>{line("Why I joined...")}</p>
+      <ul className={styles.ovNotesList}>
+        {notes.map((note) => (
+          <li key={note}>{line(`– ${note}`)}</li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 function box({ x, y, w, h }: Rect, extra?: React.CSSProperties) {
   return { "--x": x, "--y": y, "--w": w, "--h": h, ...extra } as React.CSSProperties
 }
@@ -122,16 +153,7 @@ export function CompanySlide({
           </div>
         )}
         <SideText title={name} body={description} />
-        {notes?.length ? (
-          <div className={`${styles.ovNotes} ${handwriting.className}`} style={{ color: notesColor }}>
-            <p className={styles.ovNotesLead}>Why I joined...</p>
-            <ul className={styles.ovNotesList}>
-              {notes.map((note) => (
-                <li key={note}>{note}</li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
+        {notes?.length ? <HandwrittenNotes notes={notes} color={notesColor} /> : null}
       </div>
       <div className={styles.ovPanel} style={{ backgroundColor: tint }} />
       {typeof screen === "string" || !screen ? (

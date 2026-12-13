@@ -144,9 +144,9 @@ export function Figure({
   )
 }
 
-const BENTO_CELLS = 5
+const BENTO_CELLS = 4
 
-/** One wide tile over four smaller ones. Pass `photos` to fill cells from the top; the rest stay placeholders. */
+/** Four tiles of mixed size. Pass `photos` to fill cells from the top; the rest stay placeholders. */
 export function BentoFigure({ caption, photos = [] }: { caption?: React.ReactNode; photos?: { src: string; alt?: string }[] }) {
   return (
     <figure className={styles.figure}>
@@ -154,7 +154,7 @@ export function BentoFigure({ caption, photos = [] }: { caption?: React.ReactNod
         {Array.from({ length: BENTO_CELLS }, (_, i) => {
           const photo = photos[i]
           if (photo) return <img key={`${photo.src}-${i}`} src={photo.src} alt={photo.alt ?? ""} className={styles.bentoImage} />
-          return <Placeholder key={i} height="100%" strong={i === 2 || i === 3} />
+          return <Placeholder key={i} height="100%" strong={i === 3} />
         })}
       </div>
       {caption && <Caption>{caption}</Caption>}

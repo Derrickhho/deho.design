@@ -217,7 +217,7 @@ function edgePath(from: { x: number; y: number }, to: { x: number; y: number }) 
   const x2 = to.x + NODE.w / 2
   const y2 = to.y
   const bus = (y1 + y2) / 2
-  const r = Math.max(0.01, Math.min(20, Math.abs(x2 - x1) / 2, (y2 - y1) / 4))
+  const r = Math.max(0.01, Math.min(42, Math.abs(x2 - x1) / 2, (y2 - y1) / 2.1))
   const s = Math.sign(x2 - x1) || 1
   return `M${x1} ${y1} V${bus - r} Q${x1} ${bus} ${x1 + s * r} ${bus} H${x2 - s * r} Q${x2} ${bus} ${x2} ${bus + r} V${y2}`
 }
@@ -297,7 +297,10 @@ export function WatershedGraph() {
     ...edge,
     d: edgePath(edge.from, edge.to),
     color: heat(edge.kg / heaviest),
-    width: 1.5 + (11 * i) / Math.max(1, ranked.length - 1),
+    width: (() => {
+      const t = i / Math.max(1, ranked.length - 1)
+      return 1 + 4 * t + 16 * t * t
+    })(),
   }))
 
   const go = (next: Graph) => {

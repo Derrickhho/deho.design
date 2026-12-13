@@ -17,7 +17,7 @@ export type Rect = { x: number; y: number; w: number; h: number }
 /** A photo's place on the slide, and the image for it; without one, a placeholder stands in */
 export type PhotoRect = Rect & { src?: string }
 
-const WRITE_STEP = 38
+const WRITE_STEP = 10
 
 /** The glyphs of a line, each one inking in after the one before it. */
 function Written({ text, start }: { text: string; start: number }) {
@@ -33,7 +33,7 @@ function HandwrittenNotes({ notes, color }: { notes: string[]; color?: string })
   let at = 0
   const line = (text: string) => {
     const start = at
-    at += Array.from(text).length * WRITE_STEP + 160
+    at += Array.from(text).length * WRITE_STEP + 40
     return <Written text={text} start={start} />
   }
   return (

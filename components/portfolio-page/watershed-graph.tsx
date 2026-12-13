@@ -297,10 +297,7 @@ export function WatershedGraph() {
     ...edge,
     d: edgePath(edge.from, edge.to),
     color: heat(edge.kg / heaviest),
-    width: (() => {
-      const t = i / Math.max(1, ranked.length - 1)
-      return 1 + 4 * t + 16 * t * t
-    })(),
+    width: 1.4 + (7.6 * i) / Math.max(1, ranked.length - 1),
   }))
 
   const go = (next: Graph) => {

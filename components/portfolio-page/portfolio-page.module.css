@@ -1104,26 +1104,8 @@ a.ovCode:focus-visible {
   list-style: none;
 }
 
-.ovNoteChar {
-  display: inline-block;
-  opacity: 0;
-  clip-path: inset(-0.25em 100% -0.3em 0);
-  animation: ovWrite 24ms linear forwards;
-}
-
-@keyframes ovWrite {
-  to {
-    opacity: 1;
-    clip-path: inset(-0.25em 0 -0.3em 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ovNoteChar {
-    opacity: 1;
-    clip-path: none;
-    animation: none;
-  }
+.ovNotesList li::before {
+  content: "– ";
 }
 
 .ovPanel {

@@ -18,6 +18,7 @@ import { AppLink } from "./components/app-link"
 import type { ContentData, FileSystemItem } from "./types/content"
 import { enterMotionClass } from "./components/enter-motion"
 import { useLinecove } from "./components/linecove-selection"
+import { LinecoveHeroFrame } from "./components/portfolio-page/linecove-hero"
 import type { FinderTheme } from "./types/theme"
 import portfolioJson from "./content/portfolio.json"
 import { collectImagePaths } from "./lib/image-utils"
@@ -238,6 +239,10 @@ function FinderPortfolioContent() {
     .find(folder => folder.id === "info")?.children
     ?.find(file => file.id === "contact-me")?.content
 
+  const linecoveContent = portfolioContent
+    .find(folder => folder.id === "projects")?.children
+    ?.find(file => file.id === "linecove")?.content
+
   return (
     <ErrorBoundary>
       {isMobile ? (
@@ -269,6 +274,18 @@ function FinderPortfolioContent() {
                 ))}
               </div>
             </div>
+
+            {linecoveContent ? (
+              <div>
+                <MobileSectionLabel label="Projects" />
+                <div className="mt-4" style={{ color: theme.content.bodyText }}>
+                  <div className="pb-3">
+                    <LinecoveHeroFrame />
+                  </div>
+                  <FlexibleContentRenderer content={linecoveContent} />
+                </div>
+              </div>
+            ) : null}
 
             <div>
               <MobileSectionLabel label="Contact me" />
@@ -323,6 +340,7 @@ function FinderPortfolioContent() {
                     content={currentFile?.content}
                     isEmpty={!currentFile}
                     isTablet={true}
+                    linecoveHero={currentFile?.id === "linecove"}
                     enterStart={showEnter ? portfolioContent.length + (currentFolder?.children?.length ?? 0) + 1 : undefined}
                   />
                 </>
@@ -381,6 +399,7 @@ function FinderPortfolioContent() {
                     ] : undefined}
                     content={currentFile?.content}
                     isEmpty={!currentFile}
+                    linecoveHero={currentFile?.id === "linecove"}
                     enterStart={showEnter ? portfolioContent.length + (currentFolder?.children?.length ?? 0) + 1 : undefined}
                   />
                 </>

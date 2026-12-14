@@ -8,6 +8,7 @@ import { ErrorBoundary } from "./error-boundary"
 import { AppLink } from "./app-link"
 import { useLinecove } from "./linecove-selection"
 import { enterMotionClass } from "./enter-motion"
+import { LinecoveHeroFrame } from "./portfolio-page/linecove-hero"
 import type { ContentData } from "../types/content"
 
 export interface Breadcrumb {
@@ -22,14 +23,16 @@ interface FinderContentProps {
   isEmpty?: boolean
   isTablet?: boolean
   enterStart?: number
+  linecoveHero?: boolean
 }
 
-export function FinderContent({ breadcrumbs, children, content, isEmpty = false, enterStart }: FinderContentProps) {
+export function FinderContent({ breadcrumbs, children, content, isEmpty = false, enterStart, linecoveHero = false }: FinderContentProps) {
   const { theme } = useTheme()
   const linecoveRef = useLinecove<HTMLDivElement>()
   const showsBreadcrumb = Boolean(breadcrumbs && breadcrumbs.length > 0)
   const enterClassName = enterMotionClass(showsBreadcrumb || isEmpty ? enterStart : undefined)
   const contentEnterStart = enterStart !== undefined ? enterStart + (showsBreadcrumb ? 1 : 0) : undefined
+  const heroEnter = enterMotionClass(linecoveHero ? contentEnterStart : undefined)
 
   const styles = {
     backgroundColor: theme.content.background,
@@ -79,8 +82,13 @@ export function FinderContent({ breadcrumbs, children, content, isEmpty = false,
       )}
       <div className="p-3 overflow-y-auto flex-1 min-w-0 scrollbar-hide" style={{ color: theme.content.bodyText }}>
         <ErrorBoundary>
+          {linecoveHero ? (
+            <div className={`pb-3${heroEnter ? ` ${heroEnter}` : ""}`}>
+              <LinecoveHeroFrame />
+            </div>
+          ) : null}
           {content ? (
-            <FlexibleContentRenderer content={content} enterStart={contentEnterStart} />
+            <FlexibleContentRenderer content={content} enterStart={linecoveHero && contentEnterStart !== undefined ? contentEnterStart + 1 : contentEnterStart} />
           ) : (
             children
           )}

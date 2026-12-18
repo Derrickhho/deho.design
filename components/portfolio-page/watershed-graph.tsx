@@ -3,6 +3,8 @@
 import { ChevronDown, ChevronLeft, Eye, Pencil, Play, RotateCw, Square, X } from "lucide-react"
 import { type PointerEvent, type SyntheticEvent, useEffect, useMemo, useRef, useState } from "react"
 import { Button, Chip, Dialog, Field, FormSection, Icon, IconButton, Pill, SegmentedControl, Select, Tabs, TextInput, Well, theme } from "../design-systems/watershed/components"
+import { bezier } from "../stageshow/kit/ease"
+import { clamp, easeInOutCubic } from "../stageshow/kit/util"
 import styles from "./watershed-graph.module.css"
 
 /*
@@ -438,12 +440,42 @@ type Regenerating = "loading" | "done" | null
 
 const sleep = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms))
 
+/** A cursor arriving from off the frame, already moving. The stageshow `enter` curve. */
+const enterEase = bezier("enter")
+
+type Point = { x: number; y: number }
+
 /** A point in the frame's own coordinates, so the cursor lands on a control after the frame is scaled */
-function centerIn(frame: HTMLElement, el: Element) {
+function centerIn(frame: HTMLElement, el: Element): Point {
   const a = frame.getBoundingClientRect()
   const b = el.getBoundingClientRect()
   const scale = a.width / frame.offsetWidth || 1
   return { x: (b.left + b.width / 2 - a.left) / scale, y: (b.top + b.height / 2 - a.top) / scale }
+}
+
+/**
+ * One frame of a stageshow `move`: a shallow arc, eased in and out, bowed at most 24px
+ * to the side of the straight line. `t` is 0 to 1.
+ */
+function arcPoint(from: Point, end: Point, t: number): Point {
+  const dist = Math.hypot(end.x - from.x, end.y - from.y)
+  const e = easeInOutCubic(t)
+  const bow = Math.min(dist * 0.08, 24)
+  const lift = Math.sin(Math.PI * e) * bow
+  const nx = -(end.y - from.y) / dist
+  const ny = (end.x - from.x) / dist
+  return { x: from.x + (end.x - from.x) * e + nx * lift, y: from.y + (end.y - from.y) * e + ny * lift }
+}
+
+/** Where a stageshow `enter` starts: past the frame edge nearest the target, so the hand is hidden. */
+function enterFrom(end: Point, size: { w: number; h: number }): Point {
+  const out = 40
+  const gaps = [end.x, size.w - end.x, end.y, size.h - end.y]
+  const side = gaps.indexOf(Math.min(...gaps))
+  if (side === 0) return { x: -out, y: end.y + size.h * 0.12 }
+  if (side === 1) return { x: size.w + out * 0.4, y: end.y + size.h * 0.12 }
+  if (side === 2) return { x: end.x - size.w * 0.06, y: -out }
+  return { x: end.x + size.w * 0.06, y: size.h + out * 0.4 }
 }
 
 /** Sets a controlled select the way a click would, without opening the browser's menu */
@@ -617,8 +649,9 @@ export function WatershedGraph() {
   const stop = (e: SyntheticEvent) => e.stopPropagation()
 
   const frameRef = useRef<HTMLDivElement>(null)
+  const cursorRef = useRef<HTMLSpanElement>(null)
+  const cursorAt = useRef<Point>({ x: 0, y: 0 })
   const [tour, setTour] = useState(false)
-  const [cursor, setCursor] = useState<{ x: number; y: number; press: boolean } | null>(null)
   const tourToken = useRef(0)
 
   const resetDemo = () => {
@@ -637,7 +670,6 @@ export function WatershedGraph() {
     if (tour) {
       tourToken.current += 1
       setTour(false)
-      setCursor(null)
       resetDemo()
     } else setTour(true)
   }
@@ -649,6 +681,45 @@ export function WatershedGraph() {
     const live = () => !stopped && tourToken.current === token
     const frame = () => frameRef.current
 
+    const place = (p: Point) => {
+      cursorAt.current = p
+      const el = cursorRef.current
+      if (!el) return
+      el.style.visibility = "visible"
+      el.style.left = `${p.x}px`
+      el.style.top = `${p.y}px`
+    }
+
+    const hideCursor = () => {
+      const el = cursorRef.current
+      if (!el) return
+      el.style.visibility = "hidden"
+      el.removeAttribute("data-pressed")
+    }
+
+    /** A ring that spreads from the click and fades, and stays where the click was. */
+    const ripple = () => {
+      const box = frame()
+      if (!box) return
+      const ring = document.createElement("span")
+      ring.className = styles.cursorRing
+      ring.style.left = `${cursorAt.current.x}px`
+      ring.style.top = `${cursorAt.current.y}px`
+      box.appendChild(ring)
+      ring.addEventListener("animationend", () => ring.remove())
+    }
+
+    async function tween(ms: number, step: (t: number) => void) {
+      const start = performance.now()
+      for (;;) {
+        if (!live()) return
+        const t = Math.min(1, (performance.now() - start) / ms)
+        step(t)
+        if (t === 1) return
+        await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)))
+      }
+    }
+
     async function waitFor(selector: string) {
       const start = performance.now()
       while (live() && performance.now() - start < 8000) {
@@ -659,65 +730,83 @@ export function WatershedGraph() {
       return null
     }
 
-    async function glide(el: Element) {
+    /** `move`: the hand travels in a shallow arc, quicker over a short hop. */
+    async function move(el: Element) {
       const box = frame()
       if (!box || !live()) return
-      setCursor({ ...centerIn(box, el), press: false })
-      await sleep(680)
+      const from = { ...cursorAt.current }
+      const end = centerIn(box, el)
+      const dist = Math.hypot(end.x - from.x, end.y - from.y)
+      if (dist < 0.5) return
+      const ms = clamp(260 + dist * 0.9, 300, 650)
+      await tween(ms, (t) => place(arcPoint(from, end, t)))
     }
 
-    async function press(el: HTMLElement) {
-      await glide(el)
+    /**
+     * `enter`: in from outside the frame, already moving, settling on the target.
+     * It never fades in mid-frame.
+     */
+    async function enter(el: Element) {
+      const box = frame()
+      if (!box || !live()) return
+      const end = centerIn(box, el)
+      const from = enterFrom(end, { w: box.offsetWidth, h: box.offsetHeight })
+      place(from)
+      await tween(700, (t) => {
+        const e = enterEase(t)
+        place({ x: from.x + (end.x - from.x) * e, y: from.y + (end.y - from.y) * e })
+      })
+    }
+
+    /**
+     * `click`: move there, rest 120ms, press for 100ms, then release. The action
+     * runs as the press lifts, which is when a click fires.
+     */
+    async function press(el: HTMLElement, act: () => void) {
+      await move(el)
       if (!live()) return
-      setCursor((c) => (c ? { ...c, press: true } : c))
-      await sleep(130)
+      await sleep(120)
       if (!live()) return
-      el.click()
-      setCursor((c) => (c ? { ...c, press: false } : c))
-      await sleep(320)
+      const cursor = cursorRef.current
+      cursor?.setAttribute("data-pressed", "true")
+      ripple()
+      await sleep(100)
+      cursor?.removeAttribute("data-pressed")
+      if (!live()) return
+      act()
     }
 
     ;(async () => {
       while (live()) {
         resetDemo()
-        setCursor({ x: 640, y: 800, press: false })
-        await sleep(500)
+        hideCursor()
         const tab = await waitFor('[data-demo="graph"]')
         if (!tab || !live()) break
-        await press(tab as HTMLElement)
-        await sleep(700)
+        await enter(tab)
+        if (!live()) break
+        await press(tab as HTMLElement, () => (tab as HTMLElement).click())
         const node = await waitFor('[data-demo="node"]')
         if (!node || !live()) break
-        await press(node as HTMLElement)
+        await press(node as HTMLElement, () => (node as HTMLElement).click())
         const edit = await waitFor('[data-demo="edit"]')
         if (!edit || !live()) break
-        await press(edit as HTMLElement)
-        await sleep(450)
+        await press(edit as HTMLElement, () => (edit as HTMLElement).click())
         const country = (await waitFor('[data-demo="country"]')) as HTMLSelectElement | null
         if (!country || !live()) break
-        await glide(country)
-        if (!live()) break
-        setCursor((c) => (c ? { ...c, press: true } : c))
-        await sleep(150)
-        if (!live()) break
-        setSelectValue(country, "China")
-        setCursor((c) => (c ? { ...c, press: false } : c))
-        await sleep(550)
+        await press(country, () => setSelectValue(country, "China"))
         const regen = await waitFor('[data-demo="regenerate"]:not(:disabled)')
         if (!regen || !live()) break
-        await press(regen as HTMLElement)
+        await press(regen as HTMLElement, () => (regen as HTMLElement).click())
         const cont = await waitFor('[data-demo="continue"]')
         if (!cont || !live()) break
-        await press(cont as HTMLElement)
-        await sleep(800)
+        await press(cont as HTMLElement, () => (cont as HTMLElement).click())
         const save = await waitFor('[data-demo="save"]:not(:disabled)')
         if (!save || !live()) break
-        await press(save as HTMLElement)
-        await sleep(1600)
+        await press(save as HTMLElement, () => (save as HTMLElement).click())
+        await sleep(1200)
       }
       if (live()) {
         setTour(false)
-        setCursor(null)
         resetDemo()
       }
     })()
@@ -725,6 +814,7 @@ export function WatershedGraph() {
     return () => {
       stopped = true
       tourToken.current += 1
+      frame()?.querySelectorAll(`.${styles.cursorRing}`).forEach((n) => n.remove())
     }
   }, [tour])
 
@@ -892,9 +982,8 @@ export function WatershedGraph() {
 
         {regenerating === "loading" && <RegeneratingDialog onDone={() => setRegenerating("done")} onStop={() => setRegenerating(null)} />}
         {regenerating === "done" && <ReviewIntroDialog onContinue={startReview} onClose={() => setRegenerating(null)} />}
-        {cursor && (
-          <span className={`${styles.cursor} ${cursor.press ? styles.cursorPress : ""}`} style={{ left: cursor.x, top: cursor.y }} aria-hidden>
-            {cursor.press && <span className={styles.cursorRing} />}
+        {tour && (
+          <span ref={cursorRef} className={styles.cursor} style={{ visibility: "hidden" }} aria-hidden>
             <svg width="32" height="32" viewBox="0 0 32 32">
               <path d="M5 3 L5 24 L11.2 18.4 L16 28.2 L19.6 26.6 L14.8 16.8 L22.4 16.4 Z" fill="#041330" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
             </svg>

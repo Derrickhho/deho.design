@@ -1488,35 +1488,39 @@ button.listRow:hover {
   margin: -3px 0 0 -5px;
   pointer-events: none;
   filter: drop-shadow(0 2px 3px #04133055);
-  transition:
-    left 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-    top 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.cursorPress {
-  translate: 1px 1px;
+/* The press dips and keeps the tip put, then lets go softly */
+.cursor svg {
+  transform-origin: 5px 3px;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cursor[data-pressed="true"] svg {
+  transform: scale(0.9);
+  transition: transform 0.08s ease-out;
 }
 
 .cursorRing {
   position: absolute;
-  left: 4px;
-  top: 2px;
+  z-index: 39;
   width: 36px;
   height: 36px;
   margin: -18px 0 0 -18px;
-  border: 2px solid #265cff;
+  border: 1.5px solid #265cff;
   border-radius: 50%;
-  animation: cursorRing 0.45s ease-out forwards;
+  pointer-events: none;
+  animation: cursorRing 0.55s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
 }
 
 @keyframes cursorRing {
   from {
-    opacity: 0.75;
-    scale: 0.35;
+    opacity: 1;
+    transform: scale(0.2);
   }
 
   to {
     opacity: 0;
-    scale: 1.35;
+    transform: scale(1);
   }
 }

@@ -1483,17 +1483,26 @@ button.listRow:hover {
 .cursor {
   position: absolute;
   z-index: 40;
-  width: 32px;
-  height: 32px;
-  margin: -3px 0 0 -5px;
+  width: 22px;
+  height: 22px;
+  /* The stageshow arrow's tip sits at 4, 3 */
+  margin: -3px 0 0 -4px;
   pointer-events: none;
-  filter: drop-shadow(0 2px 3px #04133055);
 }
 
 /* The press dips and keeps the tip put, then lets go softly */
 .cursor svg {
-  transform-origin: 5px 3px;
+  display: block;
+  transform-origin: 4px 3px;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.18));
   transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cursor path {
+  fill: #111;
+  stroke: #111;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
 }
 
 .cursor[data-pressed="true"] svg {

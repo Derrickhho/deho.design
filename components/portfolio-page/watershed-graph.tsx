@@ -1039,8 +1039,8 @@ export function WatershedGraph() {
         {regenerating === "done" && <ReviewIntroDialog onContinue={startReview} onClose={() => setRegenerating(null)} />}
         {tour && (
           <span ref={cursorRef} className={styles.cursor} style={{ visibility: "hidden" }} aria-hidden>
-            <svg width="32" height="32" viewBox="0 0 32 32">
-              <path d="M5 3 L5 24 L11.2 18.4 L16 28.2 L19.6 26.6 L14.8 16.8 L22.4 16.4 Z" fill="#041330" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
+            <svg width="22" height="22" viewBox="0 0 22 22">
+              <path d="M4 3 18.5 9.6 11.8 11.8 9.6 18.5Z" />
             </svg>
           </span>
         )}

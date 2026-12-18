@@ -1502,8 +1502,8 @@ button.listRow[data-hover] {
 .cursor {
   position: absolute;
   z-index: 40;
-  /* Arrow tip, scaled with the 28px glyph (native hotspot 4, 3 in a 22px box) */
-  margin: -3.82px 0 0 -5.09px;
+  /* Arrow tip, scaled with the 20px glyph (native hotspot 4, 3 in a 22px box) */
+  margin: -2.73px 0 0 -3.64px;
   pointer-events: none;
 }
 
@@ -1513,8 +1513,7 @@ button.listRow[data-hover] {
 }
 
 /* The press dips and keeps the hotspot put, then lets go softly.
-   Both glyphs are enlarged to the same ink height: the arrow's 22px box
-   becomes 28px, and the hand's 26px box becomes 31px. */
+   The hand stays at 31px. The arrow is the smaller glyph, at 20px. */
 .cursorArrow,
 .cursorHand {
   display: block;
@@ -1523,9 +1522,9 @@ button.listRow[data-hover] {
 }
 
 .cursorArrow {
-  width: 28px;
-  height: 28px;
-  transform-origin: 5.09px 3.82px;
+  width: 20px;
+  height: 20px;
+  transform-origin: 3.64px 2.73px;
 }
 
 .cursorHand {

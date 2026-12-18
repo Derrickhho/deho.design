@@ -582,6 +582,23 @@
   box-shadow: 0 0 0 1px var(--blue);
 }
 
+/* Under review */
+
+.nodeAdded {
+  border-color: #93aeff;
+  background: #e5ecff;
+}
+
+.nodeRemoved {
+  border-color: #fddcd5;
+  background: #fff4f1;
+  opacity: 0.5;
+}
+
+.nodeEdited {
+  border-color: #aab4c8;
+}
+
 
 .nodeHead {
   display: flex;
@@ -1056,4 +1073,376 @@ button.listRow:hover {
   text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Regenerating dialog */
+
+.regenBody {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 160px;
+}
+
+.regenProgress {
+  position: relative;
+  width: 394px;
+  height: 64px;
+}
+
+.regenLoader {
+  position: absolute;
+  top: -10.5px;
+  left: 50%;
+  translate: -50% 0;
+}
+
+.regenTrack {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4.75px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #dce4fd;
+}
+
+.regenFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: #657eff;
+  transform-origin: left;
+  animation: regenerate 2.8s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes regenerate {
+  from {
+    transform: scaleX(0.01);
+  }
+}
+
+.regenText,
+.introText p {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 13px;
+  letter-spacing: -0.48px;
+  line-height: 24px;
+}
+
+/* Review dialog */
+
+.introBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 240px;
+  padding: 16px;
+}
+
+.introArt {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.introText {
+  display: flex;
+  flex-direction: column;
+}
+
+.introTitle {
+  color: var(--text-strong);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.48px;
+  line-height: 24px;
+}
+
+/* Review panel */
+
+.review {
+  border-left: 1px solid #ededed;
+  box-shadow: 0 0 16px #00000014;
+}
+
+.reviewSummary {
+  display: grid;
+  flex: none;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #f0fff1;
+  box-shadow: 0 1px 1px #4f596e29, 0 0 8px #4f596e0f;
+  color: var(--text);
+  font-size: 14px;
+  letter-spacing: -0.48px;
+  line-height: 24px;
+}
+
+.reviewFigure {
+  color: #219653;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: right;
+}
+
+.reviewWorse {
+  background: #fff4f1;
+}
+
+.reviewWorse .reviewFigure {
+  color: #b03f23;
+}
+
+.reviewList {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  overflow-y: auto;
+}
+
+.reviewList > * {
+  flex: none;
+}
+
+.suggestion {
+  overflow: hidden;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.suggestionHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.suggestionTitle {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.48px;
+  line-height: 24px;
+}
+
+.chevron {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 24px;
+  transition: rotate 200ms ease;
+}
+
+[aria-expanded="false"] > .chevron {
+  rotate: -90deg;
+}
+
+.counts {
+  display: flex;
+  gap: 12px;
+  padding: 4px 6px;
+  border: 0.5px solid var(--border);
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: -0.64px;
+  line-height: 20px;
+}
+
+.count {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.badge {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 13px;
+  border-radius: 100px;
+}
+
+.added .badge,
+.badge.added {
+  width: 12px;
+  height: 12px;
+  background: var(--blue);
+}
+
+.removed .badge,
+.badge.removed {
+  background: #b03f23;
+}
+
+.edited .badge,
+.badge.edited {
+  background: var(--text-strong);
+}
+
+.changeGroup {
+  --line: #c8d0e0;
+
+  padding: 12px 16px;
+  border-top: 1px solid var(--border-light);
+}
+
+.changeGroup.added {
+  --line: #93aeff;
+}
+
+.changeGroup.removed {
+  --line: #fddcd5;
+}
+
+.changeHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.changeBadge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+}
+
+.changeTitle {
+  flex: 1;
+  color: var(--text-strong);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.48px;
+  line-height: 24px;
+  text-align: left;
+}
+
+.changeItems {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The rail joining a group's badge to its rows */
+.changeItems::before {
+  content: "";
+  position: absolute;
+  top: -15px;
+  bottom: 16px;
+  left: 9.75px;
+  width: 0.5px;
+  background: var(--line);
+}
+
+.changeRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 0;
+}
+
+.changeDot {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 24px;
+}
+
+.addedDot,
+.removedDot,
+.editedDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 100px;
+  background: var(--line);
+}
+
+.changeBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.changeName {
+  color: var(--text);
+  font-size: 13px;
+  letter-spacing: -0.48px;
+  line-height: 24px;
+}
+
+.diff {
+  display: flex;
+  gap: 4px;
+  color: var(--text-faint);
+  font-size: 12px;
+  letter-spacing: -0.48px;
+  line-height: 16px;
+}
+
+.diffLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+.diffValue {
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.decline {
+  width: 28px;
+  height: 24px;
+  border-color: transparent;
+  box-shadow: none;
+  opacity: 0;
+}
+
+.changeRow:hover .decline,
+.decline:focus-visible {
+  opacity: 1;
 }

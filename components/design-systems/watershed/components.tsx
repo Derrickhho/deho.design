@@ -13,10 +13,29 @@ export function Icon({ name, size }: { name: string; size: number }) {
   return <img src={`${ICONS}/${name}.svg`} alt="" width={size} height={size} className={styles.icon} draggable={false} />
 }
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { block?: boolean; danger?: boolean }
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { block?: boolean; danger?: boolean; primary?: boolean }
 
-export function Button({ block, danger, className, ...props }: ButtonProps) {
-  return <button type="button" className={[styles.button, block && styles.buttonBlock, danger && styles.buttonDanger, className].filter(Boolean).join(" ")} {...props} />
+export function Button({ block, danger, primary, className, ...props }: ButtonProps) {
+  const classes = [styles.button, block && styles.buttonBlock, danger && styles.buttonDanger, primary && styles.buttonPrimary, className]
+  return <button type="button" className={classes.filter(Boolean).join(" ")} {...props} />
+}
+
+/** A modal over its nearest positioned ancestor, with a title bar, a body, and an optional footer of actions */
+export function Dialog({ title, onClose, footer, children }: { title: string; onClose: () => void; footer?: ReactNode; children: ReactNode }) {
+  return (
+    <div className={styles.dialogBackdrop}>
+      <div className={styles.dialog} role="dialog" aria-modal aria-label={title}>
+        <div className={styles.dialogHead}>
+          <span className={styles.dialogTitle}>{title}</span>
+          <IconButton aria-label="Close" className={styles.dialogClose} onClick={onClose}>
+            <Icon name="close" size={14} />
+          </IconButton>
+        </div>
+        {children}
+        {footer && <div className={styles.dialogFoot}>{footer}</div>}
+      </div>
+    </div>
+  )
 }
 
 export function IconButton({ className, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { "aria-label": string }) {

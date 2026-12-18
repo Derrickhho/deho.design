@@ -2,7 +2,7 @@
 
 import { ChevronDown, ChevronLeft, Eye, Pencil, RotateCw, X } from "lucide-react"
 import { type PointerEvent, type SyntheticEvent, useEffect, useMemo, useRef, useState } from "react"
-import { Button, Chip, Field, FormSection, Icon, IconButton, Pill, SegmentedControl, Select, Tabs, TextInput, Well, theme } from "../design-systems/watershed/components"
+import { Button, Chip, Dialog, Field, FormSection, Icon, IconButton, Pill, SegmentedControl, Select, Tabs, TextInput, Well, theme } from "../design-systems/watershed/components"
 import styles from "./watershed-graph.module.css"
 
 /*
@@ -22,7 +22,8 @@ const ZOOM = { step: 1.25, min: 0.35, max: 1.6 }
 const ROOT = "xylitol"
 
 type Kind = "city" | "flash" | "object"
-type Input = { id: string; qty: string; unit: string; kg: number }
+/** `removed` keeps an input on screen, at no weight, while a suggestion to drop it is under review */
+type Input = { id: string; qty: string; unit: string; kg: number; removed?: boolean }
 type Activity = {
   id: string
   name: string
@@ -35,6 +36,8 @@ type Activity = {
   rate?: [string, string]
   /** The activity's own emissions, before its inputs */
   direct: number
+  /** Scales the activity's emissions, as moving a grid to a cleaner or dirtier country does */
+  scale?: number
   /** A market mixes many suppliers of one product; anything else is a single facility */
   market?: boolean
   supplier?: [string, string]
@@ -48,7 +51,10 @@ const ACTIVITIES: Activity[] = [
   {
     id: ROOT, name: "Xylitol production", product: "Xylitol", kind: "city", location: "Little Rock, Arkansas, USA, 91273", country: "United States",
     output: ["1", "kg"], direct: 0.42, supplier: ["Acme Co", "DE2918"], facility: ["Factory B", "8974389"],
-    inputs: [input("sorbitol", "1.18", "kg", 3.12), input("hydrogen", "0.04", "kg", 0.86), input("grid", "2.1", "kWh", 0.71), input("gas", "6.2", "MJ", 0.48), input("packaging", "0.06", "kg", 0.19)],
+    inputs: [
+      input("sorbitol", "1.18", "kg", 3.12), input("hydrogen", "0.04", "kg", 0.86), input("grid", "2.1", "kWh", 0.71), input("gas", "6.2", "MJ", 0.48),
+      input("packaging", "0.06", "kg", 0.19), input("truck", "14", "tkm", 0.12),
+    ],
   },
   {
     id: "sorbitol", name: "Sorbitol production", product: "Sorbitol", kind: "city", location: "Little Rock, Arkansas, USA, 91273", country: "United States",
@@ -106,38 +112,18 @@ const ACTIVITIES: Activity[] = [
   { id: "coal", name: "Coal power plant", product: "Electricity", kind: "flash", location: "SERC grid region", country: "United States", output: ["0.8", "kWh"], direct: 0.49, market: true },
   { id: "solar", name: "Solar farm", product: "Electricity", kind: "flash", location: "SERC grid region", country: "United States", output: ["0.52", "kWh"], direct: 0.09, market: true },
   { id: "wind", name: "Wind farm", product: "Electricity", kind: "flash", location: "SERC grid region", country: "United States", output: ["0.28", "kWh"], direct: 0.05, market: true },
+  { id: "truck", name: "Truck transportation", product: "Transport", kind: "object", location: "North America (NA)", country: "United States", output: ["14", "tkm"], direct: 0.12, market: true },
+  // Not in the starting graph: regenerating suggests them when production moves abroad
+  { id: "ship", name: "Ship transportation", product: "Transport", kind: "object", location: "Ocean freight (GLO)", country: "Global", output: ["38", "tkm"], direct: 0.06, market: true },
+  { id: "air", name: "Air transportation", product: "Transport", kind: "object", location: "Air freight (GLO)", country: "Global", output: ["2", "tkm"], direct: 0.31, market: true },
 ]
 
-const byId = new Map(ACTIVITIES.map((activity) => [activity.id, activity]))
-const total = (activity: Activity) => activity.direct + (activity.inputs ?? []).reduce((sum, i) => sum + i.kg, 0)
-const consumers = (id: string) => ACTIVITIES.filter((activity) => activity.inputs?.some((i) => i.id === id))
-const contribution = (from: string, to: string) => byId.get(to)?.inputs?.find((i) => i.id === from)?.kg ?? 0
+type Placed = { key: string; id: string; x: number; y: number }
+/** The nodes on screen, and the one in focus. `fresh` when the whole graph was rebuilt rather than grown upwards. */
+type Graph = { nodes: Placed[]; focus: string; fresh: boolean }
+
 /** Inputs heaviest in the middle, lighter ones fanning out to either side, so what feeds them sits centred */
 const centreOut = (ids: string[]) => ids.reduce<string[]>((row, id, i) => (i % 2 ? [id, ...row] : [...row, id]), [])
-const byKg = (id: string) => centreOut([...(byId.get(id)!.inputs ?? [])].sort((a, b) => b.kg - a.kg).map((i) => i.id))
-
-/**
- * The rows shown around a focused activity: its inputs above (and above them, the inputs of any input carrying
- * at least 30% of its emissions), and below, what it feeds and what those feed.
- */
-function focusRows(focus: string) {
-  const shown = new Set([focus])
-  const take = (ids: string[]) => ids.filter((id) => !shown.has(id) && shown.add(id))
-
-  const up1 = take(byKg(focus))
-  const heavy = up1.filter((id) => contribution(id, focus) >= total(byId.get(focus)!) * 0.3)
-  const up2 = take(heavy.flatMap(byKg)).slice(0, 7)
-
-  const down: string[][] = []
-  let last = [focus]
-  for (let depth = 0; depth < 2; depth++) {
-    const next = take([...new Set(last.flatMap((id) => consumers(id).map((c) => c.id)))])
-    if (!next.length) break
-    down.push(next)
-    last = next
-  }
-  return { rows: [...(up2.length ? [up2] : []), ...(up1.length ? [up1] : []), [focus], ...down], focusRow: (up2.length ? 1 : 0) + (up1.length ? 1 : 0) }
-}
 
 /** Orders a row by where its neighbours sit in the row it connects to, so lines cross less */
 function orderBy(row: string[], neighbours: string[], linked: (a: string, b: string) => boolean) {
@@ -148,57 +134,120 @@ function orderBy(row: string[], neighbours: string[], linked: (a: string, b: str
   return [...row].sort((a, b) => centre(a) - centre(b))
 }
 
-type Placed = { key: string; id: string; x: number; y: number }
-/** The nodes on screen, and the one in focus. `fresh` when the whole graph was rebuilt rather than grown upwards. */
-type Graph = { nodes: Placed[]; focus: string; fresh: boolean }
-
-const feeds = (a: string, b: string) => contribution(a, b) > 0
-
 /** A row of nodes centred on `centre`; keys carry the row so an activity can appear once per row */
 function placeRow(ids: string[], centre: number, y: number): Placed[] {
   const width = ids.length * NODE.w + (ids.length - 1) * NODE.gap
   return ids.map((id, i) => ({ key: `${y}:${id}`, id, x: centre - width / 2 + i * (NODE.w + NODE.gap), y }))
 }
 
-/** A new graph around an activity: its inputs above, what it feeds below */
-function freshGraph(focus: string): Graph {
-  const { rows, focusRow } = focusRows(focus)
-  for (let r = focusRow - 2; r >= 0; r--) rows[r] = orderBy(rows[r], rows[r + 1], feeds)
-  for (let r = focusRow + 1; r < rows.length; r++) rows[r] = orderBy(rows[r], rows[r - 1], (a, b) => feeds(b, a))
-  const nodes = rows.flatMap((row, r) => placeRow(row, 0, (r - focusRow) * NODE.row))
-  return { nodes, focus: `0:${focus}`, fresh: true }
-}
+const sumInputs = (activity: Activity) => activity.direct + (activity.inputs ?? []).reduce((sum, i) => sum + i.kg, 0)
+/** Each activity's emissions in the data as written, which every input's `kg` is measured against */
+const BASE_TOTALS = new Map(ACTIVITIES.map((activity) => [activity.id, sumInputs(activity)]))
 
 /**
- * Focuses a node already on screen. Its row and everything below stay put; only the rows above are replaced
- * with its inputs (and the inputs of any heavy one), unless those inputs are already shown right above it.
+ * The supply chain with any edits laid over it. An input's `kg` is its share at the data's own emissions, so
+ * when an input's emissions change, everything downstream of it moves in proportion.
  */
-function growGraph(graph: Graph, key: string): Graph {
-  const node = graph.nodes.find((n) => n.key === key)!
-  const inputs = byKg(node.id)
-  const above = graph.nodes.filter((n) => n.y === node.y - NODE.row)
-  if (!inputs.length || inputs.every((id) => above.some((n) => n.id === id))) return { ...graph, focus: key, fresh: false }
+function makeModel(activities: Activity[]) {
+  const byId = new Map(activities.map((activity) => [activity.id, activity]))
+  const get = (id: string) => byId.get(id)!
+  const totals = new Map<string, number>()
+  const ratio = (id: string) => total(id) / (BASE_TOTALS.get(id) || total(id) || 1)
+  function total(id: string): number {
+    const known = totals.get(id)
+    if (known !== undefined) return known
+    const activity = get(id)
+    const own = activity.direct + (activity.inputs ?? []).reduce((sum, i) => sum + (i.removed ? 0 : i.kg * ratio(i.id)), 0)
+    totals.set(id, own * (activity.scale ?? 1))
+    return totals.get(id)!
+  }
+  const inputOf = (from: string, to: string) => byId.get(to)?.inputs?.find((i) => i.id === from)
+  const contribution = (from: string, to: string) => {
+    const i = inputOf(from, to)
+    return i && !i.removed ? i.kg * ratio(from) * (get(to).scale ?? 1) : 0
+  }
+  const feeds = (from: string, to: string) => !!inputOf(from, to)
+  const consumers = (id: string) => activities.filter((activity) => activity.inputs?.some((i) => i.id === id))
+  const byKg = (id: string) => centreOut([...(get(id).inputs ?? [])].sort((a, b) => contribution(b.id, id) - contribution(a.id, id)).map((i) => i.id))
 
-  const heavy = inputs.filter((id) => contribution(id, node.id) >= total(byId.get(node.id)!) * 0.3)
-  const up2 = orderBy([...new Set(heavy.flatMap(byKg))].slice(0, 7), inputs, feeds)
-  const centre = node.x + NODE.w / 2
-  const nodes = [
-    ...placeRow(up2, centre, node.y - NODE.row * 2),
-    ...placeRow(inputs, centre, node.y - NODE.row),
-    ...graph.nodes.filter((n) => n.y >= node.y),
-  ]
-  return { nodes, focus: key, fresh: false }
+  /** What the product is made from, all the way up */
+  function chain(id = ROOT, seen = new Set<string>()) {
+    if (seen.has(id)) return seen
+    seen.add(id)
+    for (const i of get(id).inputs ?? []) if (!i.removed) chain(i.id, seen)
+    return seen
+  }
+
+  /**
+   * The rows shown around a focused activity: its inputs above (and above them, the inputs of any input carrying
+   * at least 30% of its emissions), and below, what it feeds and what those feed.
+   */
+  function focusRows(focus: string) {
+    const shown = new Set([focus])
+    const take = (ids: string[]) => ids.filter((id) => !shown.has(id) && shown.add(id))
+
+    const up1 = take(byKg(focus))
+    const heavy = up1.filter((id) => contribution(id, focus) >= total(focus) * 0.3)
+    const up2 = take(heavy.flatMap(byKg)).slice(0, 7)
+
+    const down: string[][] = []
+    let last = [focus]
+    for (let depth = 0; depth < 2; depth++) {
+      const next = take([...new Set(last.flatMap((id) => consumers(id).map((c) => c.id)))])
+      if (!next.length) break
+      down.push(next)
+      last = next
+    }
+    return { rows: [...(up2.length ? [up2] : []), ...(up1.length ? [up1] : []), [focus], ...down], focusRow: (up2.length ? 1 : 0) + (up1.length ? 1 : 0) }
+  }
+
+  /** A new graph around an activity: its inputs above, what it feeds below */
+  function freshGraph(focus: string): Graph {
+    const { rows, focusRow } = focusRows(focus)
+    for (let r = focusRow - 2; r >= 0; r--) rows[r] = orderBy(rows[r], rows[r + 1], feeds)
+    for (let r = focusRow + 1; r < rows.length; r++) rows[r] = orderBy(rows[r], rows[r - 1], (a, b) => feeds(b, a))
+    const nodes = rows.flatMap((row, r) => placeRow(row, 0, (r - focusRow) * NODE.row))
+    return { nodes, focus: `0:${focus}`, fresh: true }
+  }
+
+  /**
+   * Focuses a node already on screen. Its row and everything below stay put; only the rows above are replaced
+   * with its inputs (and the inputs of any heavy one), unless those inputs are already shown right above it.
+   */
+  function growGraph(graph: Graph, key: string): Graph {
+    const node = graph.nodes.find((n) => n.key === key)!
+    const inputs = byKg(node.id)
+    const above = graph.nodes.filter((n) => n.y === node.y - NODE.row)
+    if (!inputs.length || inputs.every((id) => above.some((n) => n.id === id))) return { ...graph, focus: key, fresh: false }
+
+    const heavy = inputs.filter((id) => contribution(id, node.id) >= total(node.id) * 0.3)
+    const up2 = orderBy([...new Set(heavy.flatMap(byKg))].slice(0, 7), inputs, feeds)
+    const centre = node.x + NODE.w / 2
+    const nodes = [
+      ...placeRow(up2, centre, node.y - NODE.row * 2),
+      ...placeRow(inputs, centre, node.y - NODE.row),
+      ...graph.nodes.filter((n) => n.y >= node.y),
+    ]
+    return { nodes, focus: key, fresh: false }
+  }
+
+  function graphEdges(nodes: Placed[]) {
+    return nodes.flatMap((to) =>
+      nodes
+        .filter((from) => from.y === to.y - NODE.row && feeds(from.id, to.id))
+        .map((from) => ({ id: `${from.key}>${to.key}`, from, to, kg: contribution(from.id, to.id), removed: !!inputOf(from.id, to.id)?.removed })),
+    )
+  }
+
+  return { activities, get, total, contribution, consumers, chain, freshGraph, growGraph, graphEdges }
 }
 
-function graphEdges(nodes: Placed[]) {
-  return nodes.flatMap((to) =>
-    nodes
-      .filter((from) => from.y === to.y - NODE.row && feeds(from.id, to.id))
-      .map((from) => ({ id: `${from.key}>${to.key}`, from, to, kg: contribution(from.id, to.id) })),
-  )
-}
+type Model = ReturnType<typeof makeModel>
 
 /** Green → yellow → orange → red, by how much of the heaviest visible edge this one carries */
+const REMOVED_EDGE = "#ffc9bd"
+const STATUS = { added: styles.nodeAdded, removed: styles.nodeRemoved, edited: styles.nodeEdited }
+
 const RAMP: [number, number[]][] = [
   [0, [120, 190, 110]],
   [0.22, [210, 210, 80]],
@@ -278,30 +327,119 @@ function useFitScale() {
 
 /** Changes made in the edit view, by activity id, laid over the activity */
 type Edits = Record<string, Partial<Activity>>
-const withEdits = (edits: Edits) => (id: string): Activity => ({ ...byId.get(id)!, ...edits[id] })
+const BASE = new Map(ACTIVITIES.map((activity) => [activity.id, activity]))
+const withEdits = (edits: Edits) => (id: string): Activity => ({ ...BASE.get(id)!, ...edits[id] })
+const modelOf = (edits: Edits) => makeModel(ACTIVITIES.map((activity) => withEdits(edits)(activity.id)))
 const same = (a: Edits, b: Edits) => JSON.stringify(a) === JSON.stringify(b)
 
-type Page = "overview" | "graph" | "edit"
+/** How much dirtier each country's grid is than the US's */
+const GRID: Record<string, number> = { "United States": 1, Global: 1.1, Canada: 0.45, Mexico: 1.05, Brazil: 0.3, Germany: 0.85, China: 1.45, India: 1.6 }
+const regional = new Set(["Electricity", "Natural gas", "Water"])
+
+type Change = [label: string, from: string, to: string]
+/** What regenerating suggests for one edited activity: nodes to add to its inputs, inputs to drop, and edits */
+type Suggestion = { id: string; title: string; target: string; added: string[]; removed: string[]; edited: { id: string; changes: Change[]; patch: Partial<Activity> }[] }
+
+const FIELDS: [keyof Activity, string, (activity: Activity) => string][] = [
+  ["country", "Country", (a) => a.country],
+  ["location", "Facility location", (a) => a.location],
+  ["output", "Output amount", (a) => a.output.join(" ")],
+  ["rate", "Output rate", (a) => (a.rate ?? ["98%", a.output[1]]).join(" ")],
+  ["supplier", "Supplier", (a) => a.supplier?.[0] ?? "—"],
+  ["facility", "Facility", (a) => a.facility?.[0] ?? "—"],
+]
+
+/**
+ * The regenerated graph's suggestions, one per edited activity. Moving production abroad brings its freight by
+ * ship and air instead of truck, and moves its grid, gas, and water to the new country.
+ */
+function suggest(saved: Edits, draft: Edits): Suggestion[] {
+  const before = withEdits(saved)
+  const after = withEdits(draft)
+  return Object.keys(draft)
+    .filter((id) => !same({ [id]: draft[id] }, { [id]: saved[id] ?? {} }))
+    .flatMap((id): Suggestion[] => {
+      const [was, now] = [before(id), after(id)]
+      const changes = FIELDS.filter(([, , show]) => show(was) !== show(now)).map(([, label, show]): Change => [label, show(was), show(now)])
+      if (!changes.length) return []
+      const own = { id, changes, patch: {} }
+      const inputs = (now.inputs ?? []).map((i) => before(i.id))
+      if (now.country === was.country || now.market) return [{ id, title: `${now.name} updated`, target: id, added: [], removed: [], edited: [own] }]
+
+      const country = now.country
+      const moved = inputs
+        .filter((i) => i.market && regional.has(i.product) && i.country !== country)
+        .map((i) => {
+          const grid = i.product === "Electricity"
+          const location = grid ? `${country} grid` : `${country} (market)`
+          const changes: Change[] = [["Country", i.country, country], ...(grid ? [["Electricity grid", i.location, location] as Change] : [])]
+          const patch: Partial<Activity> = { country, location, ...(grid && { scale: (GRID[country] ?? 1) / (GRID[BASE.get(i.id)!.country] ?? 1) }) }
+          return { id: i.id, changes, patch }
+        })
+      return [
+        {
+          id,
+          title: `Production location updated to ${country}`,
+          target: id,
+          added: ["ship", "air"].filter((n) => !inputs.some((i) => i.id === n)),
+          removed: inputs.filter((i) => i.product === "Transport" && i.id !== "ship" && i.id !== "air").map((i) => i.id),
+          edited: [own, ...moved],
+        },
+      ]
+    })
+}
+
+/**
+ * The draft with the suggestions taken, less any the reviewer turned down (keyed `suggestion:activity`).
+ * While reviewing, dropped inputs stay in the graph, marked, so they can be shown and kept.
+ */
+function accept(draft: Edits, suggestions: Suggestion[], declined: string[], keepRemoved: boolean): Edits {
+  const edits: Edits = { ...draft }
+  const ok = (s: Suggestion, id: string) => !declined.includes(`${s.id}:${id}`)
+  for (const s of suggestions) {
+    const target = withEdits(edits)(s.target)
+    const inputs = (target.inputs ?? [])
+      .map((i) => (s.removed.includes(i.id) && ok(s, i.id) ? { ...i, removed: true } : i))
+      .filter((i) => keepRemoved || !i.removed)
+    const added = s.added.filter((id) => ok(s, id)).map((id) => {
+      const node = BASE.get(id)!
+      return input(id, node.output[0], node.output[1], node.direct)
+    })
+    edits[s.target] = { ...edits[s.target], inputs: [...inputs, ...added] }
+    for (const e of s.edited) if (e.id !== s.target) edits[e.id] = { ...edits[e.id], ...e.patch }
+  }
+  return edits
+}
+
+type Page = "overview" | "graph" | "edit" | "review"
+type Regenerating = "loading" | "done" | null
 
 export function WatershedGraph() {
   const { ref, scale } = useFitScale()
   const [page, setPage] = useState<Page>("overview")
   const [mode, setMode] = useState<"graph" | "table">("graph")
   const [panelTab, setPanelTab] = useState<PanelTab>("io")
-  /** What's saved, what the edit view's form holds, and what the edit view's graph was last regenerated with */
+  /** What's saved, and what the edit view's form holds */
   const [saved, setSaved] = useState<Edits>({})
   const [draft, setDraft] = useState<Edits>({})
-  const [applied, setApplied] = useState<Edits>({})
-  const activityOf = withEdits(page === "edit" ? applied : saved)
-  const [{ graph, panelOpen }, setState] = useState(() => ({ graph: freshGraph(ROOT), panelOpen: false }))
+  const [regenerating, setRegenerating] = useState<Regenerating>(null)
+  /** The regenerated graph's suggestions under review, and the ones turned down */
+  const [review, setReview] = useState<{ suggestions: Suggestion[]; declined: string[] }>({ suggestions: [], declined: [] })
+  const reviewing = page === "review"
+  const shown = useMemo(
+    () => (reviewing ? accept(draft, review.suggestions, review.declined, true) : saved),
+    [reviewing, draft, review, saved],
+  )
+  const model = useMemo(() => modelOf(shown), [shown])
+  const [{ graph, panelOpen }, setState] = useState(() => ({ graph: modelOf({}).freshGraph(ROOT), panelOpen: false }))
   /** Each click's starting point, so clicking the selected node again steps back */
   const [history, setHistory] = useState<{ graph: Graph; panelOpen: boolean }[]>([])
-  const edges = useMemo(() => graphEdges(graph.nodes), [graph])
+  const edges = useMemo(() => model.graphEdges(graph.nodes), [model, graph])
   const focusNode = graph.nodes.find((n) => n.key === graph.focus)!
   const viewportRef = useRef<HTMLDivElement>(null)
   /** The edit view's header is shorter than the material page's, so the viewport is measured */
   const [viewHeight, setViewHeight] = useState(VIEWPORT.h)
-  const viewWidth = VIEWPORT.w - (panelOpen ? PANEL_W : 0)
+  const viewWidth = VIEWPORT.w - (panelOpen || reviewing ? PANEL_W : 0)
   const size = useMemo(() => ({ w: viewWidth, h: viewHeight }), [viewWidth, viewHeight])
   const [view, setView] = useState(() => fitView(graph.nodes, size))
   const [dragging, setDragging] = useState(false)
@@ -328,46 +466,82 @@ export function WatershedGraph() {
     return { x: box.x - EDGE_PAD, y: box.y - EDGE_PAD, w: box.w + EDGE_PAD * 2, h: box.h + EDGE_PAD * 2 }
   }, [graph])
   const heaviest = Math.max(...edges.map((edge) => edge.kg), 0.01)
-  const ranked = [...edges].sort((a, b) => a.kg - b.kg || a.id.localeCompare(b.id))
-  const paths = ranked.map((edge, i) => ({
-    ...edge,
-    d: edgePath(edge.from, edge.to),
-    color: heat(edge.kg / heaviest),
-    width: 1.4 + (7.6 * i) / Math.max(1, ranked.length - 1),
-  }))
+  const ranked = edges.filter((edge) => !edge.removed).sort((a, b) => a.kg - b.kg || a.id.localeCompare(b.id))
+  const paths = [
+    ...edges.filter((edge) => edge.removed).map((edge) => ({ ...edge, d: edgePath(edge.from, edge.to), color: REMOVED_EDGE, width: 3 })),
+    ...ranked.map((edge, i) => ({
+      ...edge,
+      d: edgePath(edge.from, edge.to),
+      color: heat(edge.kg / heaviest),
+      width: 1.4 + (7.6 * i) / Math.max(1, ranked.length - 1),
+    })),
+  ]
+  /** How each node fares under review */
+  const status = useMemo(() => {
+    const marks = new Map<string, "added" | "removed" | "edited">()
+    if (!reviewing) return marks
+    for (const s of review.suggestions) {
+      const ok = (id: string) => !review.declined.includes(`${s.id}:${id}`)
+      for (const e of s.edited) marks.set(e.id, "edited")
+      for (const id of s.added.filter(ok)) marks.set(id, "added")
+      for (const id of s.removed.filter(ok)) marks.set(id, "removed")
+    }
+    return marks
+  }, [reviewing, review])
 
   const go = (next: Graph) => {
     setHistory([...history, { graph, panelOpen }])
     setState({ graph: next, panelOpen: true })
   }
   const back = () => {
-    setState(history.at(-1) ?? { graph: freshGraph(ROOT), panelOpen: false })
+    setState(history.at(-1) ?? { graph: model.freshGraph(ROOT), panelOpen: false })
     setHistory(history.slice(0, -1))
   }
-  const open = (key: string) => (panelOpen && key === graph.focus ? back() : go(growGraph(graph, key)))
+  const open = (key: string) => (panelOpen && key === graph.focus ? back() : go(model.growGraph(graph, key)))
   const setPanelOpen = (open: boolean) => setState({ graph, panelOpen: open })
+  /** Redraws the graph around an activity once what's shown changes underneath it */
+  const rebuild = (edits: Edits, focus: string, open: boolean) => {
+    setState({ graph: modelOf(edits).freshGraph(focus), panelOpen: open })
+    setHistory([])
+  }
 
   /** Opens the edit view on the selected activity, or the material's own, with its attributes to hand */
   const edit = () => {
     setDraft(saved)
-    setApplied(saved)
     setPanelTab("attributes")
     setState({ graph, panelOpen: true })
     setPage("edit")
   }
+  /** Back to the read-only graph, keeping the draft (and any suggestions taken) or dropping them */
   const leaveEdit = (keep: boolean) => {
-    if (keep) setSaved(draft)
+    const next = !keep ? saved : reviewing ? accept(draft, review.suggestions, review.declined, false) : draft
+    setSaved(next)
     setPanelTab("io")
     setPage("graph")
+    if (reviewing || keep) rebuild(next, focusNode.id, false)
   }
   const editActivity = (id: string, patch: Partial<Activity>) => setDraft({ ...draft, [id]: { ...draft[id], ...patch } })
+
+  /** After the regenerate dialogs: the graph with the suggestions in, centred on what was edited */
+  const startReview = () => {
+    const suggestions = suggest(saved, draft)
+    setRegenerating(null)
+    setReview({ suggestions, declined: [] })
+    setPage("review")
+    rebuild(accept(draft, suggestions, [], true), suggestions[0]?.target ?? focusNode.id, false)
+  }
+  const decline = (key: string, redraw: boolean) => {
+    const declined = [...review.declined, key]
+    setReview({ ...review, declined })
+    if (redraw) rebuild(accept(draft, review.suggestions, declined, true), graph.nodes.find((n) => n.key === graph.focus)!.id, panelOpen)
+  }
 
   /** Opens an activity by id: the copy next to the focus if there is one, any copy on screen, or a new graph */
   const select = (id: string) => {
     const copies = graph.nodes.filter((n) => n.id === id)
     const near = copies.find((n) => Math.abs(n.y - focusNode.y) === NODE.row) ?? copies[0]
     if (near) open(near.key)
-    else go(freshGraph(id))
+    else go(model.freshGraph(id))
   }
 
   const zoom = (factor: number) =>
@@ -421,7 +595,7 @@ export function WatershedGraph() {
         </nav>
 
         <div className={styles.main}>
-          {page === "edit" ? (
+          {page === "edit" || reviewing ? (
             <header className={styles.header}>
               <button type="button" className={styles.headerTitle} onClick={() => leaveEdit(false)}>
                 <ChevronLeft size={14} strokeWidth={2.25} />
@@ -437,7 +611,7 @@ export function WatershedGraph() {
               </div>
             </header>
           ) : (
-            <PageHeader page={page} onPage={setPage} />
+            <PageHeader page={page === "overview" ? "overview" : "graph"} onPage={setPage} />
           )}
 
           {page === "overview" ? (
@@ -494,14 +668,14 @@ export function WatershedGraph() {
                         <button
                           key={node.key}
                           type="button"
-                          className={`${styles.node} ${node.key === graph.focus && panelOpen ? styles.nodeSelected : ""}`}
+                          className={[styles.node, node.key === graph.focus && panelOpen && styles.nodeSelected, status.has(node.id) && STATUS[status.get(node.id)!]].filter(Boolean).join(" ")}
                           style={{ transform: `translate(${node.x}px, ${node.y}px)` }}
                           aria-pressed={node.key === graph.focus && panelOpen}
                           onClick={() => {
                             if (!panned.current) open(node.key)
                           }}
                         >
-                          <NodeCard activity={activityOf(node.id)} />
+                          <NodeCard activity={model.get(node.id)} emissions={model.total(node.id)} />
                         </button>
                       ))}
                     </div>
@@ -509,7 +683,7 @@ export function WatershedGraph() {
                     <div className={styles.controls} style={{ left: viewWidth / 2 }} onPointerDown={stop}>
                       {page === "edit" && (
                         <>
-                          <button type="button" className={styles.regenerate} disabled={same(draft, applied)} onClick={() => setApplied(draft)}>
+                          <button type="button" className={styles.regenerate} disabled={same(draft, saved)} onClick={() => setRegenerating("loading")}>
                             <RotateCw size={13} strokeWidth={2} />
                             Regenerate with changes
                           </button>
@@ -529,7 +703,7 @@ export function WatershedGraph() {
                   </div>
                 ) : (
                   <ActivityTable
-                    activityOf={activityOf}
+                    model={model}
                     focus={panelOpen ? focusNode.id : undefined}
                     onSelect={(id) => {
                       select(id)
@@ -538,27 +712,41 @@ export function WatershedGraph() {
                   />
                 )}
 
-                <DetailPanel
-                  activity={activityOf(focusNode.id)}
-                  draft={withEdits(draft)(focusNode.id)}
-                  tabs={page === "edit"}
-                  tab={panelTab}
-                  onTab={setPanelTab}
-                  open={panelOpen}
-                  onClose={() => setPanelOpen(false)}
-                  onSelect={select}
-                  onEdit={(patch) => editActivity(focusNode.id, patch)}
-                />
+                {reviewing ? (
+                  <ReviewPanel
+                    suggestions={review.suggestions}
+                    declined={review.declined}
+                    before={modelOf(saved).total(ROOT)}
+                    after={modelOf(accept(draft, review.suggestions, review.declined, false)).total(ROOT)}
+                    onDecline={decline}
+                  />
+                ) : (
+                  <DetailPanel
+                    model={model}
+                    activity={model.get(focusNode.id)}
+                    draft={withEdits(draft)(focusNode.id)}
+                    tabs={page === "edit"}
+                    tab={panelTab}
+                    onTab={setPanelTab}
+                    open={panelOpen}
+                    onClose={() => setPanelOpen(false)}
+                    onSelect={select}
+                    onEdit={(patch) => editActivity(focusNode.id, patch)}
+                  />
+                )}
               </div>
             </>
           )}
         </div>
+
+        {regenerating === "loading" && <RegeneratingDialog onDone={() => setRegenerating("done")} onStop={() => setRegenerating(null)} />}
+        {regenerating === "done" && <ReviewIntroDialog onContinue={startReview} onClose={() => setRegenerating(null)} />}
       </div>
     </div>
   )
 }
 
-function NodeCard({ activity }: { activity: Activity }) {
+function NodeCard({ activity, emissions }: { activity: Activity; emissions: number }) {
   return (
     <>
       <span className={styles.nodeHead}>
@@ -581,7 +769,7 @@ function NodeCard({ activity }: { activity: Activity }) {
         <span className={styles.nodeRow}>
           <span className={styles.nodeLabel}>Cumulative emissions</span>
           <span className={styles.nodeValue}>
-            <span className={styles.nodeEmissions}>{total(activity).toFixed(2)}</span>
+            <span className={styles.nodeEmissions}>{emissions.toFixed(2)}</span>
             <span className={styles.nodeUnit}>kgCO₂e</span>
           </span>
         </span>
@@ -608,6 +796,7 @@ const INPUTS_SHOWN = 3
 type PanelTab = "io" | "attributes"
 
 type DetailPanelProps = {
+  model: Model
   activity: Activity
   /** The activity as the edit view's form has it */
   draft: Activity
@@ -621,7 +810,7 @@ type DetailPanelProps = {
   onEdit: (patch: Partial<Activity>) => void
 }
 
-function DetailPanel({ activity, draft, tabs, tab, onTab, open, onClose, onSelect, onEdit }: DetailPanelProps) {
+function DetailPanel({ model, activity, draft, tabs, tab, onTab, open, onClose, onSelect, onEdit }: DetailPanelProps) {
   const [more, setMore] = useState(false)
   const [allInputs, setAllInputs] = useState(false)
   useEffect(() => {
@@ -629,7 +818,7 @@ function DetailPanel({ activity, draft, tabs, tab, onTab, open, onClose, onSelec
     setAllInputs(false)
   }, [activity.id])
 
-  const inputs = activity.inputs ?? []
+  const inputs = (activity.inputs ?? []).filter((i) => !i.removed)
   const shown = allInputs ? inputs : inputs.slice(0, INPUTS_SHOWN)
   const description = activity.market
     ? `This is a market activity. Each market represents the consumption mix of a product in a given geography, connecting suppliers with consumers of the same product. Its emissions are the average of the ${activity.product.toLowerCase()} supplied in ${activity.location}.`
@@ -676,13 +865,13 @@ function DetailPanel({ activity, draft, tabs, tab, onTab, open, onClose, onSelec
             {inputs.length ? (
               shown.map((i) => (
                 <button key={i.id} type="button" className={styles.listRow} onClick={() => onSelect(i.id)}>
-                  <span className={styles.listName}>{byId.get(i.id)!.name}</span>
+                  <span className={styles.listName}>{model.get(i.id).name}</span>
                   <span className={styles.listValue}>
                     {i.qty}
                     <span className={styles.nodeUnit}>{i.unit}</span>
                   </span>
                   <span className={styles.listValue}>
-                    <span className={styles.nodeEmissions}>{i.kg.toFixed(2)}</span>
+                    <span className={styles.nodeEmissions}>{model.contribution(i.id, activity.id).toFixed(2)}</span>
                     <span className={styles.nodeUnit}>kgCO₂e</span>
                   </span>
                 </button>
@@ -706,11 +895,11 @@ function DetailPanel({ activity, draft, tabs, tab, onTab, open, onClose, onSelec
                 <span className={styles.nodeUnit}>{activity.output[1]}</span>
               </span>
             </div>
-            {consumers(activity.id).map((c) => (
+            {model.consumers(activity.id).map((c) => (
               <button key={c.id} type="button" className={styles.listRow} onClick={() => onSelect(c.id)}>
                 <span className={styles.listMuted}>Used by {c.name}</span>
                 <span className={styles.listValue}>
-                  <span className={styles.nodeEmissions}>{contribution(activity.id, c.id).toFixed(2)}</span>
+                  <span className={styles.nodeEmissions}>{model.contribution(activity.id, c.id).toFixed(2)}</span>
                   <span className={styles.nodeUnit}>kgCO₂e</span>
                 </span>
               </button>
@@ -959,8 +1148,224 @@ function AttributesForm({ activity, onEdit }: { activity: Activity; onEdit: (pat
   )
 }
 
-function ActivityTable({ activityOf, focus, onSelect }: { activityOf: (id: string) => Activity; focus?: string; onSelect: (id: string) => void }) {
-  const rows = ACTIVITIES.map((activity) => activityOf(activity.id)).sort((a, b) => total(b) - total(a))
+const LOADER = "/design-systems/watershed/images/loader.gif"
+
+/** Plays while the graph regenerates, then hands over to the review dialog */
+function RegeneratingDialog({ onDone, onStop }: { onDone: () => void; onStop: () => void }) {
+  return (
+    <Dialog
+      title="Regenerating production graph"
+      onClose={onStop}
+      footer={
+        <Button danger onClick={onStop}>
+          Stop
+        </Button>
+      }
+    >
+      <div className={styles.regenBody}>
+        <div className={styles.regenProgress}>
+          <img src={LOADER} alt="" width={72} height={72} className={styles.regenLoader} />
+          <span className={styles.regenTrack}>
+            <span className={styles.regenFill} onAnimationEnd={onDone} />
+          </span>
+        </div>
+        <p className={styles.regenText}>Applying changes to your production graph</p>
+      </div>
+    </Dialog>
+  )
+}
+
+const bar = (x: number, y: number) => ({ x, y, cx: x + 20 })
+const ROWS = { top: [120, 172, 224, 276, 328].map((x) => bar(x, 17)), mid: [172, 224].map((x) => bar(x, 59)), low: bar(224, 101) }
+/** Down from one bar, across, and down into another, with rounded elbows */
+function elbow(from: { cx: number; y: number }, to: { cx: number; y: number }) {
+  const [y1, y2] = [from.y + 16, to.y]
+  const bus = (y1 + y2) / 2
+  const r = Math.max(0.01, Math.min(6, Math.abs(to.cx - from.cx) / 2))
+  const s = Math.sign(to.cx - from.cx) || 1
+  return `M${from.cx} ${y1} V${bus - r} Q${from.cx} ${bus} ${from.cx + s * r} ${bus} H${to.cx - s * r} Q${to.cx} ${bus} ${to.cx} ${bus + r} V${y2}`
+}
+
+function ReviewIntroDialog({ onContinue, onClose }: { onContinue: () => void; onClose: () => void }) {
+  const { top, mid, low } = ROWS
+  const links = [
+    [top[0], mid[0]],
+    [top[1], mid[0]],
+    [top[2], mid[1]],
+    [top[3], mid[1]],
+    [mid[0], low],
+    [mid[1], low],
+  ]
+  return (
+    <Dialog
+      title="Review AI edits"
+      onClose={onClose}
+      footer={
+        <Button primary onClick={onContinue}>
+          Continue
+        </Button>
+      }
+    >
+      <div className={styles.introBody}>
+        <svg className={styles.introArt} viewBox="0 0 480 150" aria-hidden>
+          {links.map(([from, to], i) => (
+            <path key={i} d={elbow(from, to)} stroke="#e2e6ee" strokeWidth={2} fill="none" />
+          ))}
+          <path d={elbow(top[4], mid[1])} stroke="#c3cad8" strokeWidth={2.5} fill="none" />
+          {[...top, ...mid, low].map((b, i) => (
+            <rect key={i} x={b.x} y={b.y} width={40} height={16} rx={6} fill={i === 4 ? "#4082c4" : "#afd7ff"} />
+          ))}
+        </svg>
+        <div className={styles.introText}>
+          <span className={styles.introTitle}>Review suggested changes</span>
+          <p>The changes you&apos;ve made to your production graph include further changes beyond yours to ensure accuracy. Review the suggestions at the next step.</p>
+        </div>
+      </div>
+    </Dialog>
+  )
+}
+
+type ChangeKind = "added" | "removed" | "edited"
+const BADGE: Record<ChangeKind, string> = { added: "badge-add", removed: "badge-remove", edited: "badge-edit" }
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`
+
+function Badge({ kind }: { kind: ChangeKind }) {
+  return (
+    <span className={`${styles.badge} ${styles[kind]}`}>
+      <Icon name={BADGE[kind]} size={7} />
+    </span>
+  )
+}
+
+/** The review's side panel: what the changes do to the product's emissions, and each suggestion to keep or drop */
+function ReviewPanel({ suggestions, declined, before, after, onDecline }: { suggestions: Suggestion[]; declined: string[]; before: number; after: number; onDecline: (key: string, redraw: boolean) => void }) {
+  const delta = after - before
+  const signed = (value: string) => `${delta > 0 ? "+" : "-"} ${value}`
+  return (
+    <aside className={`${styles.panel} ${styles.panelOpen} ${styles.review}`}>
+      <div className={`${styles.reviewSummary} ${delta > 0 ? styles.reviewWorse : ""}`}>
+        <span>Change in product emissions:</span>
+        <span className={styles.reviewFigure}>{signed(`${Math.abs(delta).toFixed(2)} kgCO2e`)}</span>
+        <span>Total change to supply chain:</span>
+        <span className={styles.reviewFigure}>{signed(`${Math.abs((delta / before) * 100).toFixed(2)}%`)}</span>
+      </div>
+      <div className={styles.reviewList}>
+        {suggestions.length ? (
+          suggestions.map((s, i) => <SuggestionCard key={s.id} suggestion={s} declined={declined} open={i === 0} onDecline={onDecline} />)
+        ) : (
+          <p className={styles.empty}>Nothing else needs to change.</p>
+        )}
+      </div>
+    </aside>
+  )
+}
+
+function SuggestionCard({ suggestion: s, declined, open: startOpen, onDecline }: { suggestion: Suggestion; declined: string[]; open: boolean; onDecline: (key: string, redraw: boolean) => void }) {
+  const [open, setOpen] = useState(startOpen)
+  const kept = (id: string) => !declined.includes(`${s.id}:${id}`)
+  const added = s.added.filter(kept)
+  const removed = s.removed.filter(kept)
+  const counts: [ChangeKind, number][] = [
+    ["added", added.length],
+    ["removed", removed.length],
+    ["edited", s.edited.length],
+  ]
+  const name = (id: string) => BASE.get(id)!.name
+  return (
+    <section className={styles.suggestion}>
+      <button type="button" className={styles.suggestionHead} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span className={styles.suggestionTitle}>
+          {s.title}
+          {!open && (
+            <span className={styles.counts}>
+              {counts
+                .filter(([, n]) => n)
+                .map(([kind, n]) => (
+                  <span key={kind} className={styles.count}>
+                    {n}
+                    <Badge kind={kind} />
+                  </span>
+                ))}
+            </span>
+          )}
+        </span>
+        <span className={styles.chevron}>
+          <Icon name="chevron-down-14" size={14} />
+        </span>
+      </button>
+      {open && (
+        <>
+          {added.length > 0 && (
+            <ChangeGroup kind="added" title={`${plural(added.length, "node")} added`}>
+              {added.map((id) => (
+                <ChangeRow key={id} kind="added" name={name(id)} onDecline={() => onDecline(`${s.id}:${id}`, true)} />
+              ))}
+            </ChangeGroup>
+          )}
+          {removed.length > 0 && (
+            <ChangeGroup kind="removed" title={`${plural(removed.length, "node")} removed`}>
+              {removed.map((id) => (
+                <ChangeRow key={id} kind="removed" name={name(id)} onDecline={() => onDecline(`${s.id}:${id}`, false)} />
+              ))}
+            </ChangeGroup>
+          )}
+          <ChangeGroup kind="edited" title={`${plural(s.edited.length, "node")} edited`}>
+            {s.edited.map((e) => (
+              <ChangeRow key={e.id} kind="edited" name={name(e.id)}>
+                {e.changes.map(([label, from, to]) => (
+                  <span key={label} className={styles.diff}>
+                    <span className={styles.diffLabel}>{label}:</span>
+                    <span className={styles.diffValue}>{from}</span>→<span className={styles.diffValue}>{to}</span>
+                  </span>
+                ))}
+              </ChangeRow>
+            ))}
+          </ChangeGroup>
+        </>
+      )}
+    </section>
+  )
+}
+
+function ChangeGroup({ kind, title, children }: { kind: ChangeKind; title: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(true)
+  return (
+    <div className={`${styles.changeGroup} ${styles[kind]}`}>
+      <button type="button" className={styles.changeHead} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span className={styles.changeBadge}>
+          <Badge kind={kind} />
+        </span>
+        <span className={styles.changeTitle}>{title}</span>
+        <span className={styles.chevron}>
+          <Icon name="chevron-down-14" size={14} />
+        </span>
+      </button>
+      {open && <ul className={styles.changeItems}>{children}</ul>}
+    </div>
+  )
+}
+
+function ChangeRow({ kind, name, onDecline, children }: { kind: ChangeKind; name: string; onDecline?: () => void; children?: React.ReactNode }) {
+  return (
+    <li className={styles.changeRow}>
+      <span className={styles.changeDot}>
+        <span className={styles[`${kind}Dot`]} />
+      </span>
+      <span className={styles.changeBody}>
+        <span className={styles.changeName}>{name}</span>
+        {children}
+      </span>
+      {onDecline && (
+        <IconButton aria-label={`Don't ${kind === "added" ? "add" : "remove"} ${name}`} className={styles.decline} onClick={onDecline}>
+          <Icon name="close-small" size={12} />
+        </IconButton>
+      )}
+    </li>
+  )
+}
+
+function ActivityTable({ model, focus, onSelect }: { model: Model; focus?: string; onSelect: (id: string) => void }) {
+  const rows = [...model.chain()].map(model.get).sort((a, b) => model.total(b.id) - model.total(a.id))
   return (
     <div className={styles.tableWrap}>
       <table className={styles.table}>
@@ -989,7 +1394,7 @@ function ActivityTable({ activityOf, focus, onSelect }: { activityOf: (id: strin
                 <span className={styles.nodeUnit}>{activity.output[1]}</span>
               </td>
               <td className={`${styles.numeric} ${styles.mono}`}>
-                <span className={styles.nodeEmissions}>{total(activity).toFixed(2)}</span>
+                <span className={styles.nodeEmissions}>{model.total(activity.id).toFixed(2)}</span>
                 <span className={styles.nodeUnit}>kgCO₂e</span>
               </td>
             </tr>

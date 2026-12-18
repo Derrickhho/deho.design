@@ -14,6 +14,8 @@ const FRAME = { w: 1280, h: 880 }
 const VIEWPORT = { w: 1226, h: 724 }
 const PANEL_W = 360
 const NODE = { w: 200, h: 123, gap: 16, row: 210 }
+/** Room around the nodes for the widest edge stroke */
+const EDGE_PAD = 24
 const ZOOM = { step: 1.25, min: 0.35, max: 1.6 }
 const ICONS = "/portfolio/overview/watershed"
 const ROOT = "xylitol"
@@ -291,6 +293,12 @@ export function WatershedGraph() {
 
   useEffect(() => setView((was) => (graph.fresh ? fitView(graph.nodes, viewWidth) : follow(was, graph, viewWidth))), [graph, viewWidth])
 
+  // Chrome sometimes skips repainting SVG content that overflows its box inside a transformed layer, so the
+  // box covers every edge instead of relying on overflow
+  const edgeBox = useMemo(() => {
+    const box = bounds(graph.nodes)
+    return { x: box.x - EDGE_PAD, y: box.y - EDGE_PAD, w: box.w + EDGE_PAD * 2, h: box.h + EDGE_PAD * 2 }
+  }, [graph])
   const heaviest = Math.max(...edges.map((edge) => edge.kg), 0.01)
   const ranked = [...edges].sort((a, b) => a.kg - b.kg || a.id.localeCompare(b.id))
   const paths = ranked.map((edge, i) => ({
@@ -418,7 +426,12 @@ export function WatershedGraph() {
                 onPointerCancel={onPointerUp}
               >
                 <div className={styles.canvas} style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})` }}>
-                  <svg className={styles.edges} width={1} height={1} aria-hidden>
+                  <svg
+                    className={styles.edges}
+                    style={{ left: edgeBox.x, top: edgeBox.y, width: edgeBox.w, height: edgeBox.h }}
+                    viewBox={`${edgeBox.x} ${edgeBox.y} ${edgeBox.w} ${edgeBox.h}`}
+                    aria-hidden
+                  >
                     {paths.map((edge) => (
                       <path key={edge.id} style={{ d: `path("${edge.d}")` } as React.CSSProperties} stroke={edge.color} strokeWidth={edge.width} />
                     ))}

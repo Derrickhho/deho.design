@@ -902,6 +902,21 @@
   transform-origin: 100% 100%;
 }
 
+/* A company's slide screen in the article, on the slide's tinted panel */
+.articleScreen {
+  container-type: inline-size;
+  aspect-ratio: 1014 / 747;
+  padding: 5%;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.articleScreenInner {
+  --px: calc(100cqw / 1014);
+  position: relative;
+  height: 100%;
+}
+
 .reveal {
   width: 100%;
 }

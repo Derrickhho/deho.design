@@ -1,7 +1,8 @@
 import type { ReactNode } from "react"
-import { ArticleHeader, BentoFigure, Figure, P, Section, Subheading } from "../../../components/portfolio-page/article"
+import { ArticleHeader, BentoFigure, P, Section, Subheading } from "../../../components/portfolio-page/article"
 import type { SlideData } from "../../../components/portfolio-page/deck"
 import {
+  CompanyFigure,
   CompanySlide,
   DoodleLibrary,
   type GridPhoto,
@@ -232,7 +233,7 @@ export const overviewContent = (
         <div key={company.id}>
           <Subheading id={company.id}>{company.name}</Subheading>
           <P>{company.description}</P>
-          <Figure ratio="1014 / 747" label={company.name} />
+          <CompanyFigure label={company.name} tint={company.tint} screen={"screen" in company ? company.screen : undefined} />
         </div>
       ))}
     </Section>

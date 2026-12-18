@@ -900,11 +900,11 @@ export function WatershedGraph() {
             </svg>
           </span>
         )}
-        <button type="button" className={styles.play} aria-pressed={tour} onClick={toggleTour}>
-          {tour ? <Square size={11} strokeWidth={2.5} /> : <Play size={14} strokeWidth={2.25} />}
-          {tour ? "Stop" : "Play clickthrough"}
-        </button>
       </div>
+      <button type="button" className={styles.play} aria-pressed={tour} onClick={toggleTour}>
+        {tour ? <Square size={11} strokeWidth={2.5} /> : <Play size={14} strokeWidth={2.25} />}
+        {tour ? "Stop" : "Play clickthrough"}
+      </button>
     </div>
   )
 }

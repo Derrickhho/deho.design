@@ -720,20 +720,41 @@ button.listRow:hover {
 
 .meta dt {
   color: var(--text-strong);
+  white-space: nowrap;
 }
 
+/* Values stay on one line and truncate, so every row keeps the same height */
 .meta dd {
-  justify-content: flex-end;
+  display: block;
+  min-width: 0;
+  overflow: hidden;
   color: var(--text-strong);
+  line-height: 36px;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  max-width: 100%;
   padding: 2px 8px;
   border-radius: 4px;
   background: var(--surface);
+  line-height: normal;
+  vertical-align: middle;
+}
+
+.chipName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chipId {
+  flex: none;
 }
 
 .chipId {

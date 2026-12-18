@@ -633,8 +633,8 @@ function DetailPanel({ activity, open, onClose, onSelect }: { activity: Activity
 
 function Chip({ value: [name, id] }: { value: [string, string] }) {
   return (
-    <span className={styles.chip}>
-      {name}
+    <span className={styles.chip} title={`${name} ${id}`}>
+      <span className={styles.chipName}>{name}</span>
       <span className={styles.chipId}>{id}</span>
     </span>
   )

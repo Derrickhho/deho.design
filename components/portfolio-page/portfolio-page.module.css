@@ -902,7 +902,7 @@
   transform-origin: 100% 100%;
 }
 
-/* A company's slide screen in the article, on the slide's tinted panel. The play button hangs below the screen. */
+/* A company's slide screen in the article, on the slide's tinted panel. On the case study the play control sits outside the screen, at its top-right. */
 .articleScreen {
   container-type: inline-size;
   aspect-ratio: 1014 / 747;
@@ -916,17 +916,27 @@
   height: 100%;
 }
 
-/* On the case study the control is an icon just to the right of the screen, past the column */
+/* On the case study the control is an icon just past the screen's top-right corner, outside the column.
+   It uses the portfolio's white control, not the Watershed pill. */
 :global([data-view="case-study"]) .articleScreen :global([data-tour]) {
-  top: 50%;
+  top: 0;
   left: calc(100% + 5.56% + 28px);
   display: grid;
   width: 36px;
   height: 36px;
   padding: 0;
   place-items: center;
-  translate: 0 -50%;
-  border-radius: 10px;
+  translate: none;
+  border: 1px solid var(--pp-pill-border);
+  border-radius: 8px;
+  background: var(--pp-pill);
+  color: var(--pp-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+:global([data-view="case-study"]) .articleScreen :global([data-tour]):hover {
+  background: var(--pp-surface);
+  color: var(--pp-text);
 }
 
 :global([data-view="case-study"]) .articleScreen :global([data-tour]) svg {

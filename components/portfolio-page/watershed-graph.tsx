@@ -1,6 +1,6 @@
 "use client"
 
-import { ChevronDown, ChevronLeft, Eye, Pencil, RotateCw, X } from "lucide-react"
+import { ChevronDown, ChevronLeft, Eye, Pencil, Play, RotateCw, Square, X } from "lucide-react"
 import { type PointerEvent, type SyntheticEvent, useEffect, useMemo, useRef, useState } from "react"
 import { Button, Chip, Dialog, Field, FormSection, Icon, IconButton, Pill, SegmentedControl, Select, Tabs, TextInput, Well, theme } from "../design-systems/watershed/components"
 import styles from "./watershed-graph.module.css"
@@ -436,6 +436,22 @@ function accept(draft: Edits, suggestions: Suggestion[], declined: string[], kee
 type Page = "overview" | "graph" | "edit" | "review"
 type Regenerating = "loading" | "done" | null
 
+const sleep = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms))
+
+/** A point in the frame's own coordinates, so the cursor lands on a control after the frame is scaled */
+function centerIn(frame: HTMLElement, el: Element) {
+  const a = frame.getBoundingClientRect()
+  const b = el.getBoundingClientRect()
+  const scale = a.width / frame.offsetWidth || 1
+  return { x: (b.left + b.width / 2 - a.left) / scale, y: (b.top + b.height / 2 - a.top) / scale }
+}
+
+/** Sets a controlled select the way a click would, without opening the browser's menu */
+function setSelectValue(select: HTMLSelectElement, value: string) {
+  Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")?.set?.call(select, value)
+  select.dispatchEvent(new Event("change", { bubbles: true }))
+}
+
 export function WatershedGraph() {
   const { ref, scale } = useFitScale()
   const [page, setPage] = useState<Page>("overview")
@@ -600,9 +616,121 @@ export function WatershedGraph() {
 
   const stop = (e: SyntheticEvent) => e.stopPropagation()
 
+  const frameRef = useRef<HTMLDivElement>(null)
+  const [tour, setTour] = useState(false)
+  const [cursor, setCursor] = useState<{ x: number; y: number; press: boolean } | null>(null)
+  const tourToken = useRef(0)
+
+  const resetDemo = () => {
+    setPage("overview")
+    setMode("graph")
+    setPanelTab("io")
+    setSaved({})
+    setDraft({})
+    setRegenerating(null)
+    setReview({ suggestions: [], declined: [] })
+    setHistory([])
+    setState({ graph: modelOf({}).freshGraph(ROOT), panelOpen: false })
+  }
+
+  const toggleTour = () => {
+    if (tour) {
+      tourToken.current += 1
+      setTour(false)
+      setCursor(null)
+      resetDemo()
+    } else setTour(true)
+  }
+
+  useEffect(() => {
+    if (!tour) return
+    const token = ++tourToken.current
+    let stopped = false
+    const live = () => !stopped && tourToken.current === token
+    const frame = () => frameRef.current
+
+    async function waitFor(selector: string) {
+      const start = performance.now()
+      while (live() && performance.now() - start < 8000) {
+        const el = frame()?.querySelector(selector)
+        if (el) return el
+        await sleep(40)
+      }
+      return null
+    }
+
+    async function glide(el: Element) {
+      const box = frame()
+      if (!box || !live()) return
+      setCursor({ ...centerIn(box, el), press: false })
+      await sleep(680)
+    }
+
+    async function press(el: HTMLElement) {
+      await glide(el)
+      if (!live()) return
+      setCursor((c) => (c ? { ...c, press: true } : c))
+      await sleep(130)
+      if (!live()) return
+      el.click()
+      setCursor((c) => (c ? { ...c, press: false } : c))
+      await sleep(320)
+    }
+
+    ;(async () => {
+      while (live()) {
+        resetDemo()
+        setCursor({ x: 640, y: 800, press: false })
+        await sleep(500)
+        const tab = await waitFor('[data-demo="graph"]')
+        if (!tab || !live()) break
+        await press(tab as HTMLElement)
+        await sleep(700)
+        const node = await waitFor('[data-demo="node"]')
+        if (!node || !live()) break
+        await press(node as HTMLElement)
+        const edit = await waitFor('[data-demo="edit"]')
+        if (!edit || !live()) break
+        await press(edit as HTMLElement)
+        await sleep(450)
+        const country = (await waitFor('[data-demo="country"]')) as HTMLSelectElement | null
+        if (!country || !live()) break
+        await glide(country)
+        if (!live()) break
+        setCursor((c) => (c ? { ...c, press: true } : c))
+        await sleep(150)
+        if (!live()) break
+        setSelectValue(country, "China")
+        setCursor((c) => (c ? { ...c, press: false } : c))
+        await sleep(550)
+        const regen = await waitFor('[data-demo="regenerate"]:not(:disabled)')
+        if (!regen || !live()) break
+        await press(regen as HTMLElement)
+        const cont = await waitFor('[data-demo="continue"]')
+        if (!cont || !live()) break
+        await press(cont as HTMLElement)
+        await sleep(800)
+        const save = await waitFor('[data-demo="save"]:not(:disabled)')
+        if (!save || !live()) break
+        await press(save as HTMLElement)
+        await sleep(1600)
+      }
+      if (live()) {
+        setTour(false)
+        setCursor(null)
+        resetDemo()
+      }
+    })()
+
+    return () => {
+      stopped = true
+      tourToken.current += 1
+    }
+  }, [tour])
+
   return (
     <div ref={ref} className={styles.fit} onClick={stop}>
-      <div className={`${theme} ${styles.frame}`} style={{ scale: scale || undefined, visibility: scale ? undefined : "hidden" }}>
+      <div ref={frameRef} className={`${theme} ${styles.frame}`} style={{ scale: scale || undefined, visibility: scale ? undefined : "hidden" }}>
         <nav className={styles.nav} aria-label="Watershed">
           <span className={styles.navLogo}>
             <Icon name="globe" size={20} />
@@ -627,7 +755,7 @@ export function WatershedGraph() {
                 <button type="button" className={`${styles.button} ${styles.buttonCancel}`} onClick={() => leaveEdit(false)}>
                   Cancel
                 </button>
-                <button type="button" className={`${styles.button} ${styles.buttonSave}`} disabled={same(draft, saved)} onClick={() => leaveEdit(true)}>
+                <button type="button" className={`${styles.button} ${styles.buttonSave}`} data-demo="save" disabled={same(draft, saved)} onClick={() => leaveEdit(true)}>
                   Save
                 </button>
               </div>
@@ -656,7 +784,7 @@ export function WatershedGraph() {
                     View options
                   </Button>
                   {page === "graph" && (
-                    <Button onClick={edit}>
+                    <Button data-demo="edit" onClick={edit}>
                       <Icon name="pencil-button" size={14} />
                       Edit
                     </Button>
@@ -692,6 +820,7 @@ export function WatershedGraph() {
                           type="button"
                           className={[styles.node, node.key === graph.focus && panelOpen && styles.nodeSelected, status.has(node.id) && STATUS[status.get(node.id)!]].filter(Boolean).join(" ")}
                           style={{ transform: `translate(${node.x}px, ${node.y}px)` }}
+                          data-demo={node.id === ROOT ? "node" : undefined}
                           aria-pressed={node.key === graph.focus && panelOpen}
                           onClick={() => {
                             if (!panned.current) open(node.key)
@@ -705,7 +834,7 @@ export function WatershedGraph() {
                     <div className={styles.controls} style={{ left: viewWidth / 2 }} onPointerDown={stop}>
                       {page === "edit" && (
                         <>
-                          <button type="button" className={styles.regenerate} disabled={same(draft, saved)} onClick={() => setRegenerating("loading")}>
+                          <button type="button" className={styles.regenerate} data-demo="regenerate" disabled={same(draft, saved)} onClick={() => setRegenerating("loading")}>
                             <RotateCw size={13} strokeWidth={2} />
                             Regenerate with changes
                           </button>
@@ -763,6 +892,18 @@ export function WatershedGraph() {
 
         {regenerating === "loading" && <RegeneratingDialog onDone={() => setRegenerating("done")} onStop={() => setRegenerating(null)} />}
         {regenerating === "done" && <ReviewIntroDialog onContinue={startReview} onClose={() => setRegenerating(null)} />}
+        {cursor && (
+          <span className={`${styles.cursor} ${cursor.press ? styles.cursorPress : ""}`} style={{ left: cursor.x, top: cursor.y }} aria-hidden>
+            {cursor.press && <span className={styles.cursorRing} />}
+            <svg width="32" height="32" viewBox="0 0 32 32">
+              <path d="M5 3 L5 24 L11.2 18.4 L16 28.2 L19.6 26.6 L14.8 16.8 L22.4 16.4 Z" fill="#041330" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
+            </svg>
+          </span>
+        )}
+        <button type="button" className={styles.play} aria-pressed={tour} onClick={toggleTour}>
+          {tour ? <Square size={11} strokeWidth={2.5} /> : <Play size={14} strokeWidth={2.25} />}
+          {tour ? "Stop" : "Play clickthrough"}
+        </button>
       </div>
     </div>
   )
@@ -1129,7 +1270,7 @@ function AttributesForm({ activity, onEdit }: { activity: Activity; onEdit: (pat
     <div className={styles.form}>
       <FormSection title="Geographical">
         <Field label="Country">
-          <Select value={activity.country} options={COUNTRIES} onChange={(country) => onEdit({ country })} />
+          <Select value={activity.country} options={COUNTRIES} demo="country" onChange={(country) => onEdit({ country })} />
         </Field>
       </FormSection>
 
@@ -1174,6 +1315,12 @@ const LOADER = "/design-systems/watershed/images/loader.gif"
 
 /** Plays while the graph regenerates, then hands over to the review dialog */
 function RegeneratingDialog({ onDone, onStop }: { onDone: () => void; onStop: () => void }) {
+  const done = useRef(onDone)
+  done.current = onDone
+  useEffect(() => {
+    const id = window.setTimeout(() => done.current(), 2900)
+    return () => window.clearTimeout(id)
+  }, [])
   return (
     <Dialog
       title="Regenerating production graph"
@@ -1223,7 +1370,7 @@ function ReviewIntroDialog({ onContinue, onClose }: { onContinue: () => void; on
       title="Review AI edits"
       onClose={onClose}
       footer={
-        <Button primary onClick={onContinue}>
+        <Button primary data-demo="continue" onClick={onContinue}>
           Continue
         </Button>
       }

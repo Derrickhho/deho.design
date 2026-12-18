@@ -689,7 +689,7 @@
 
 .controls {
   position: absolute;
-  bottom: 24px;
+  bottom: 76px;
   display: flex;
   gap: 6px;
   padding: 8px;
@@ -1444,4 +1444,73 @@ button.listRow:hover {
 .changeRow:hover .decline,
 .decline:focus-visible {
   opacity: 1;
+}
+
+/* Clickthrough */
+
+.play {
+  position: absolute;
+  z-index: 50;
+  bottom: 16px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px 0 14px;
+  translate: -50% 0;
+  border: 0;
+  border-radius: 999px;
+  background: #041330;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  cursor: pointer;
+  box-shadow: 0 8px 20px #04133033;
+}
+
+.play:hover {
+  background: #0b2471;
+}
+
+.cursor {
+  position: absolute;
+  z-index: 40;
+  width: 32px;
+  height: 32px;
+  margin: -3px 0 0 -5px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px #04133055);
+  transition:
+    left 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cursorPress {
+  translate: 1px 1px;
+}
+
+.cursorRing {
+  position: absolute;
+  left: 4px;
+  top: 2px;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border: 2px solid #265cff;
+  border-radius: 50%;
+  animation: cursorRing 0.45s ease-out forwards;
+}
+
+@keyframes cursorRing {
+  from {
+    opacity: 0.75;
+    scale: 0.35;
+  }
+
+  to {
+    opacity: 0;
+    scale: 1.35;
+  }
 }

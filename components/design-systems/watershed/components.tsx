@@ -59,7 +59,7 @@ export function Tabs<T extends string>({ tabs, active, onChange }: { tabs: [T, s
   return (
     <div className={styles.tabs} role="tablist">
       {tabs.map(([id, label]) => (
-        <button key={id} type="button" role="tab" aria-selected={id === active} className={styles.tab} onClick={() => onChange(id)}>
+        <button key={id} type="button" role="tab" aria-selected={id === active} className={styles.tab} data-demo={id} onClick={() => onChange(id)}>
           {label}
         </button>
       ))}
@@ -128,10 +128,10 @@ export function Field({ label, children }: { label: string; children: ReactNode 
   )
 }
 
-export function Select({ value, options, onChange, narrow }: { value: string; options: string[]; onChange: (value: string) => void; narrow?: boolean }) {
+export function Select({ value, options, onChange, narrow, demo }: { value: string; options: string[]; onChange: (value: string) => void; narrow?: boolean; demo?: string }) {
   return (
     <span className={[styles.input, narrow && styles.inputNarrow].filter(Boolean).join(" ")}>
-      <select value={value} onChange={(e) => onChange(e.target.value)}>
+      <select value={value} data-demo={demo} onChange={(e) => onChange(e.target.value)}>
         {[...new Set([value, ...options])].map((option) => (
           <option key={option}>{option}</option>
         ))}

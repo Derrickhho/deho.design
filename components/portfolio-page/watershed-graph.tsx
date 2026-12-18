@@ -730,6 +730,22 @@ export function WatershedGraph() {
       return null
     }
 
+    /** A node of `id`. With `above`, the one sitting higher on screen than that node. */
+    async function waitForNode(id: string, above?: string) {
+      const start = performance.now()
+      while (live() && performance.now() - start < 8000) {
+        const box = frame()
+        const nodes = [...(box?.querySelectorAll<HTMLElement>(`[data-demo="${id}"]`) ?? [])]
+        if (above) {
+          const anchor = box?.querySelector(`[data-demo="${above}"]`)
+          const higher = anchor ? nodes.filter((n) => n.getBoundingClientRect().top < anchor.getBoundingClientRect().top - 4) : []
+          if (higher.length) return higher.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0]
+        } else if (nodes[0]) return nodes[0]
+        await sleep(40)
+      }
+      return null
+    }
+
     /** `move`: the hand travels in a shallow arc, quicker over a short hop. */
     async function move(el: Element) {
       const box = frame()
@@ -787,15 +803,20 @@ export function WatershedGraph() {
         await enter(tab)
         if (!live()) break
         await press(tab as HTMLElement, () => (tab as HTMLElement).click())
-        const node = await waitFor('[data-demo="node"]')
-        if (!node || !live()) break
-        await press(node as HTMLElement, () => (node as HTMLElement).click())
+        const milling = await waitForNode("starch")
+        if (!milling || !live()) break
+        await press(milling, () => milling.click())
+        // Natural gas sits above Corn wet milling once that node is open. The graph also has a
+        // Natural gas feeding Xylitol, so take the one higher than the mill.
+        const gas = await waitForNode("gas", "starch")
+        if (!gas || !live()) break
+        await press(gas, () => gas.click())
         const edit = await waitFor('[data-demo="edit"]')
         if (!edit || !live()) break
         await press(edit as HTMLElement, () => (edit as HTMLElement).click())
         const country = (await waitFor('[data-demo="country"]')) as HTMLSelectElement | null
         if (!country || !live()) break
-        await press(country, () => setSelectValue(country, "China"))
+        await press(country, () => setSelectValue(country, "Brazil"))
         const regen = await waitFor('[data-demo="regenerate"]:not(:disabled)')
         if (!regen || !live()) break
         await press(regen as HTMLElement, () => (regen as HTMLElement).click())
@@ -911,7 +932,7 @@ export function WatershedGraph() {
                           type="button"
                           className={[styles.node, node.key === graph.focus && panelOpen && styles.nodeSelected, status.has(node.id) && STATUS[status.get(node.id)!]].filter(Boolean).join(" ")}
                           style={{ transform: `translate(${node.x}px, ${node.y}px)` }}
-                          data-demo={node.id === ROOT ? "node" : undefined}
+                          data-demo={node.id}
                           aria-pressed={node.key === graph.focus && panelOpen}
                           onClick={() => {
                             if (!panned.current) open(node.key)

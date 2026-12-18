@@ -145,12 +145,12 @@ export function Figure({
   )
 }
 
-const BENTO_CELLS = 4
+const BENTO_CELLS = 3
 
 export type BentoPhoto = { src?: string; alt?: string } & Partial<BentoDoodle>
 
 /**
- * Four tiles of mixed size. Pass `photos` to fill cells from the top; a photo without a `src`, and any cell
+ * Three tiles of mixed size. Pass `photos` to fill cells from the top; a photo without a `src`, and any cell
  * past the last photo, stays a placeholder. A photo's `doodle` draws over its tile once the grid scrolls into
  * view, placed by the photo's `frame` on its slide.
  */
@@ -163,7 +163,7 @@ export function BentoFigure({ caption, photos = [] }: { caption?: React.ReactNod
           photo?.src ? (
             <img key={i} src={photo.src} alt={photo.alt ?? ""} className={styles.bentoImage} />
           ) : (
-            <Placeholder key={i} height="100%" strong={i === 3} />
+            <Placeholder key={i} height="100%" strong={i === 2} />
           ),
         )}
       </Bento>

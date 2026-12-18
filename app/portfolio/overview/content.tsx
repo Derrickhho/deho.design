@@ -218,9 +218,12 @@ export const overviewContent = (
       </P>
       <BentoFigure
         caption="A few photos, from childhood to now."
-        photos={photos
-          .filter((photo): photo is PhotoRect & { src: string } => Boolean(photo.src))
-          .map((photo, i) => ({ src: photo.src, alt: `Photo ${i + 1}` }))}
+        photos={photos.map((photo, i) => ({
+          src: photo.src,
+          alt: `Photo ${i + 1}`,
+          frame: photo,
+          doodle: story.find((step) => step.photo === i)?.doodle,
+        }))}
       />
     </Section>
 

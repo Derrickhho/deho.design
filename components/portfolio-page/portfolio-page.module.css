@@ -916,6 +916,57 @@
   height: 100%;
 }
 
+/* On the case study the control is an icon just to the right of the screen, past the column */
+:global([data-view="case-study"]) .articleScreen :global([data-tour]) {
+  top: 50%;
+  left: calc(100% + 5.56% + 28px);
+  display: grid;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  place-items: center;
+  translate: 0 -50%;
+  border-radius: 10px;
+}
+
+:global([data-view="case-study"]) .articleScreen :global([data-tour]) svg {
+  width: 16px;
+  height: 16px;
+}
+
+:global([data-view="case-study"]) .articleScreen :global([data-tour]) span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 720px) {
+  :global([data-view="case-study"]) .articleScreen :global([data-tour]) {
+    top: calc(100% + 12px);
+    left: 50%;
+    width: auto;
+    height: 36px;
+    padding: 0 14px;
+    translate: -50% 0;
+    border-radius: 999px;
+  }
+
+  :global([data-view="case-study"]) .articleScreen :global([data-tour]) span {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+  }
+}
+
 .reveal {
   width: 100%;
 }

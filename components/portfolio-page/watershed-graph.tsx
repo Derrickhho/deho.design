@@ -901,9 +901,9 @@ export function WatershedGraph() {
           </span>
         )}
       </div>
-      <button type="button" className={styles.play} aria-pressed={tour} onClick={toggleTour}>
+      <button type="button" className={styles.play} data-tour aria-pressed={tour} aria-label={tour ? "Stop clickthrough" : "Play clickthrough"} onClick={toggleTour}>
         {tour ? <Square size={11} strokeWidth={2.5} /> : <Play size={14} strokeWidth={2.25} />}
-        {tour ? "Stop" : "Play clickthrough"}
+        <span className={styles.playLabel}>{tour ? "Stop" : "Play clickthrough"}</span>
       </button>
     </div>
   )

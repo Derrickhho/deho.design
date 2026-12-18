@@ -774,6 +774,8 @@ export function WatershedGraph() {
       cursor?.removeAttribute("data-pressed")
       if (!live()) return
       act()
+      // A beat after the step, so the result can be read before the cursor moves on
+      if (live()) await sleep(800)
     }
 
     ;(async () => {
@@ -803,7 +805,6 @@ export function WatershedGraph() {
         const save = await waitFor('[data-demo="save"]:not(:disabled)')
         if (!save || !live()) break
         await press(save as HTMLElement, () => (save as HTMLElement).click())
-        await sleep(1200)
       }
       if (live()) {
         setTour(false)

@@ -28,7 +28,9 @@
 }
 
 .button:hover,
-.iconButton:hover {
+.button[data-hover],
+.iconButton:hover,
+.iconButton[data-hover] {
   background: var(--surface);
 }
 
@@ -51,7 +53,8 @@
   color: #fff;
 }
 
-.buttonPrimary:hover {
+.buttonPrimary:hover,
+.buttonPrimary[data-hover] {
   background: #1246e0;
 }
 
@@ -167,6 +170,11 @@
   cursor: pointer;
 }
 
+.segment:hover:not([aria-selected="true"]),
+.segment[data-hover]:not([aria-selected="true"]) {
+  background: #fff;
+}
+
 .segment[aria-selected="true"] {
   border-color: var(--border-light);
   background: #fff;
@@ -204,11 +212,25 @@
   opacity: 0;
 }
 
-.tab[aria-selected="true"] {
+.tab:hover,
+.tab[data-hover] {
+  color: var(--text-strong);
+}
+
+.tab:hover::after,
+.tab[data-hover]::after {
+  opacity: 0.4;
+}
+
+.tab[aria-selected="true"],
+.tab[aria-selected="true"]:hover,
+.tab[aria-selected="true"][data-hover] {
   color: var(--blue);
 }
 
-.tab[aria-selected="true"]::after {
+.tab[aria-selected="true"]::after,
+.tab[aria-selected="true"]:hover::after,
+.tab[aria-selected="true"][data-hover]::after {
   opacity: 1;
 }
 
@@ -259,7 +281,8 @@
   cursor: pointer;
 }
 
-.wellAction:hover {
+.wellAction:hover,
+.wellAction[data-hover] {
   background: var(--border-light);
 }
 
@@ -340,6 +363,11 @@
   transition: rotate 200ms ease;
 }
 
+.formSectionHead:hover,
+.formSectionHead[data-hover] {
+  color: var(--text-strong);
+}
+
 .formSectionHead[aria-expanded="false"] .formSectionChevron {
   rotate: -90deg;
 }
@@ -386,6 +414,13 @@
   color: var(--text-strong);
   font-size: 14px;
   line-height: 24px;
+}
+
+.input:hover,
+.input[data-hover],
+.input:has([data-hover]) {
+  border-color: #c5cde0;
+  background: var(--surface);
 }
 
 .input:focus-within {

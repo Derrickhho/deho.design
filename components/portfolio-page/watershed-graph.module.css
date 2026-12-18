@@ -128,7 +128,8 @@
   color: #fff;
 }
 
-.buttonCancel:hover {
+.buttonCancel:hover,
+.buttonCancel[data-hover] {
   background: #1f4fe0;
 }
 
@@ -136,6 +137,11 @@
   border-color: transparent;
   background: #fff;
   color: var(--blue);
+}
+
+.buttonSave:hover:not(:disabled),
+.buttonSave[data-hover]:not(:disabled) {
+  background: var(--surface);
 }
 
 .buttonSave:disabled {
@@ -193,7 +199,8 @@
   cursor: pointer;
 }
 
-.breadcrumbParent:hover {
+.breadcrumbParent:hover,
+.breadcrumbParent[data-hover] {
   color: var(--text-strong);
 }
 
@@ -571,13 +578,15 @@
     box-shadow 150ms ease;
 }
 
-.node:hover {
+.node:hover,
+.node[data-hover] {
   border-color: #c5cde0;
   box-shadow: 0 4px 12px -4px #4f596e29;
 }
 
 .nodeSelected,
-.nodeSelected:hover {
+.nodeSelected:hover,
+.nodeSelected[data-hover] {
   border-color: var(--blue);
   box-shadow: 0 0 0 1px var(--blue);
 }
@@ -717,6 +726,11 @@
   cursor: pointer;
 }
 
+.regenerate:hover:not(:disabled),
+.regenerate[data-hover]:not(:disabled) {
+  background: #1246e0;
+}
+
 .regenerate:disabled {
   background: var(--border-light);
   color: var(--text-faint);
@@ -774,12 +788,14 @@
   border-bottom: 0;
 }
 
-.table tbody tr:hover td {
+.table tbody tr:hover td,
+.table tbody tr:has([data-hover]) td {
   background: var(--surface);
 }
 
 .table .rowSelected td,
-.table .rowSelected:hover td {
+.table .rowSelected:hover td,
+.table .rowSelected:has([data-hover]) td {
   background: #eef3ff;
 }
 
@@ -904,7 +920,8 @@
   cursor: pointer;
 }
 
-.panelClose:hover {
+.panelClose:hover,
+.panelClose[data-hover] {
   background: var(--border-light);
 }
 
@@ -1003,7 +1020,8 @@ button.listRow {
   cursor: pointer;
 }
 
-button.listRow:hover {
+button.listRow:hover,
+button.listRow[data-hover] {
   background: #eef3ff;
 }
 
@@ -1442,6 +1460,7 @@ button.listRow:hover {
 }
 
 .changeRow:hover .decline,
+.changeRow:has([data-hover]) .decline,
 .decline:focus-visible {
   opacity: 1;
 }
@@ -1483,29 +1502,62 @@ button.listRow:hover {
 .cursor {
   position: absolute;
   z-index: 40;
-  width: 22px;
-  height: 22px;
-  /* The stageshow arrow's tip sits at 4, 3 */
-  margin: -3px 0 0 -4px;
+  /* Arrow tip, scaled with the 28px glyph (native hotspot 4, 3 in a 22px box) */
+  margin: -3.82px 0 0 -5.09px;
   pointer-events: none;
 }
 
-/* The press dips and keeps the tip put, then lets go softly */
-.cursor svg {
+/* Fingertip, scaled with the 31px hand (native hotspot 9.75, 3.25 in a 26px box) */
+.cursor[data-kind="hand"] {
+  margin: -3.88px 0 0 -11.63px;
+}
+
+/* The press dips and keeps the hotspot put, then lets go softly.
+   Both glyphs are enlarged to the same ink height: the arrow's 22px box
+   becomes 28px, and the hand's 26px box becomes 31px. */
+.cursorArrow,
+.cursorHand {
   display: block;
-  transform-origin: 4px 3px;
   filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.18));
   transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.cursor path {
+.cursorArrow {
+  width: 28px;
+  height: 28px;
+  transform-origin: 5.09px 3.82px;
+}
+
+.cursorHand {
+  display: none;
+  width: 31px;
+  height: 31px;
+  transform-origin: 11.63px 3.88px;
+}
+
+.cursorHand svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cursor[data-kind="hand"] .cursorArrow {
+  display: none;
+}
+
+.cursor[data-kind="hand"] .cursorHand {
+  display: block;
+}
+
+.cursorArrow path {
   fill: #111;
   stroke: #111;
   stroke-width: 2.4;
   stroke-linejoin: round;
 }
 
-.cursor[data-pressed="true"] svg {
+.cursor[data-pressed="true"] .cursorArrow,
+.cursor[data-pressed="true"] .cursorHand {
   transform: scale(0.9);
   transition: transform 0.08s ease-out;
 }

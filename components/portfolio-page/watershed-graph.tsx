@@ -3,6 +3,7 @@
 import { ChevronDown, ChevronLeft, Eye, Pencil, Play, RotateCw, Square, X } from "lucide-react"
 import { type PointerEvent, type SyntheticEvent, useEffect, useMemo, useRef, useState } from "react"
 import { Button, Chip, Dialog, Field, FormSection, Icon, IconButton, Pill, SegmentedControl, Select, Tabs, TextInput, Well, theme } from "../design-systems/watershed/components"
+import { MacPointingHand } from "../stageshow/kit/cursors"
 import { bezier } from "../stageshow/kit/ease"
 import { clamp, easeInOutCubic } from "../stageshow/kit/util"
 import styles from "./watershed-graph.module.css"
@@ -713,6 +714,29 @@ export function WatershedGraph() {
     const live = () => !stopped && tourToken.current === token
     const frame = () => frameRef.current
 
+    let hovered: Element | null = null
+    const setHover = (next: Element | null) => {
+      if (next instanceof HTMLButtonElement && next.disabled) next = null
+      if (next === hovered) return
+      hovered?.removeAttribute("data-hover")
+      next?.setAttribute("data-hover", "")
+      hovered = next
+    }
+    /** The control under the cursor, so it shows its hover state as the pointer passes over it. */
+    const hoverAt = (p: Point) => {
+      const box = frame()
+      const cursor = cursorRef.current
+      if (!box || !cursor) return
+      const rect = box.getBoundingClientRect()
+      const scale = rect.width / box.offsetWidth || 1
+      const hit = document.elementFromPoint(rect.left + p.x * scale, rect.top + p.y * scale)
+      const control = hit?.closest("button, a, select, input, textarea, summary, [role='tab'], [data-field]") ?? null
+      setHover(control && box.contains(control) ? control : null)
+      const clickable = control?.closest("button, a[href], select, summary, [role='tab'], [role='button'], [role='menuitem'], [role='option']")
+      const hand = !!clickable && box.contains(clickable) && !(clickable instanceof HTMLButtonElement && clickable.disabled)
+      cursor.dataset.kind = hand ? "hand" : "arrow"
+    }
+
     const place = (p: Point) => {
       cursorAt.current = p
       const el = cursorRef.current
@@ -720,6 +744,7 @@ export function WatershedGraph() {
       el.style.visibility = "visible"
       el.style.left = `${p.x}px`
       el.style.top = `${p.y}px`
+      hoverAt(p)
     }
 
     const hideCursor = () => {
@@ -727,6 +752,8 @@ export function WatershedGraph() {
       if (!el) return
       el.style.visibility = "hidden"
       el.removeAttribute("data-pressed")
+      el.dataset.kind = "arrow"
+      setHover(null)
     }
 
     /** A ring that spreads from the click and fades, and stays where the click was. */
@@ -870,6 +897,7 @@ export function WatershedGraph() {
       stopped = true
       tourToken.current += 1
       frame()?.querySelectorAll(`.${styles.cursorRing}`).forEach((n) => n.remove())
+      frame()?.querySelectorAll("[data-hover]").forEach((n) => n.removeAttribute("data-hover"))
     }
   }, [tour])
 
@@ -1038,10 +1066,13 @@ export function WatershedGraph() {
         {regenerating === "loading" && <RegeneratingDialog onDone={() => setRegenerating("done")} onStop={() => setRegenerating(null)} />}
         {regenerating === "done" && <ReviewIntroDialog onContinue={startReview} onClose={() => setRegenerating(null)} />}
         {tour && (
-          <span ref={cursorRef} className={styles.cursor} style={{ visibility: "hidden" }} aria-hidden>
-            <svg width="22" height="22" viewBox="0 0 22 22">
+          <span ref={cursorRef} className={styles.cursor} data-kind="arrow" style={{ visibility: "hidden" }} aria-hidden>
+            <svg className={styles.cursorArrow} width="22" height="22" viewBox="0 0 22 22">
               <path d="M4 3 18.5 9.6 11.8 11.8 9.6 18.5Z" />
             </svg>
+            <span className={styles.cursorHand}>
+              <MacPointingHand />
+            </span>
           </span>
         )}
       </div>

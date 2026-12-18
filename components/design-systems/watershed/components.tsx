@@ -130,7 +130,7 @@ export function Field({ label, children }: { label: string; children: ReactNode 
 
 export function Select({ value, options, onChange, narrow, demo }: { value: string; options: string[]; onChange: (value: string) => void; narrow?: boolean; demo?: string }) {
   return (
-    <span className={[styles.input, narrow && styles.inputNarrow].filter(Boolean).join(" ")}>
+    <span data-field className={[styles.input, narrow && styles.inputNarrow].filter(Boolean).join(" ")}>
       <select value={value} data-demo={demo} onChange={(e) => onChange(e.target.value)}>
         {[...new Set([value, ...options])].map((option) => (
           <option key={option}>{option}</option>
@@ -145,7 +145,7 @@ export function Select({ value, options, onChange, narrow, demo }: { value: stri
 
 export function TextInput({ value, suffix, onChange }: { value: string; suffix?: string; onChange: (value: string) => void }) {
   return (
-    <span className={styles.input}>
+    <span data-field className={styles.input}>
       <input value={value} onChange={(e) => onChange(e.target.value)} />
       {suffix && <span className={styles.inputSuffix}>{suffix}</span>}
     </span>

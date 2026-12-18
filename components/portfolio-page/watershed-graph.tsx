@@ -1,23 +1,24 @@
 "use client"
 
-import { ChevronDown, ChevronLeft, Eye, Pencil, X } from "lucide-react"
+import { ChevronDown, ChevronLeft, Eye, Pencil, RotateCw, X } from "lucide-react"
 import { type PointerEvent, type SyntheticEvent, useEffect, useMemo, useRef, useState } from "react"
+import { Button, Chip, Field, FormSection, Icon, IconButton, Pill, SegmentedControl, Select, Tabs, TextInput, Well, theme } from "../design-systems/watershed/components"
 import styles from "./watershed-graph.module.css"
 
 /*
  * Watershed's production graph, at the Figma frame's own 1280 × 880, scaled to fit whatever box it's given.
+ * It opens on the material's overview page. Its Production graph tab shows the graph, and Edit opens the edit view.
  * Clicking a node focuses the graph on it: its inputs above, what it feeds below, and its details in a panel.
  */
 
 const FRAME = { w: 1280, h: 880 }
-/** The graph viewport: the frame less the nav, header, and toolbar */
+/** The graph viewport: the frame less the nav, header, and toolbar. Its height is measured once it's on screen. */
 const VIEWPORT = { w: 1226, h: 724 }
 const PANEL_W = 360
 const NODE = { w: 200, h: 123, gap: 16, row: 210 }
 /** Room around the nodes for the widest edge stroke */
 const EDGE_PAD = 24
 const ZOOM = { step: 1.25, min: 0.35, max: 1.6 }
-const ICONS = "/portfolio/overview/watershed"
 const ROOT = "xylitol"
 
 type Kind = "city" | "flash" | "object"
@@ -30,6 +31,8 @@ type Activity = {
   location: string
   country: string
   output: [string, string]
+  /** How much of what goes in comes out; 98% unless edited */
+  rate?: [string, string]
   /** The activity's own emissions, before its inputs */
   direct: number
   /** A market mixes many suppliers of one product; anything else is a single facility */
@@ -225,6 +228,7 @@ function edgePath(from: { x: number; y: number }, to: { x: number; y: number }) 
 }
 
 type View = { k: number; x: number; y: number }
+type Size = { w: number; h: number }
 const PAD = { x: 40, top: 36, bottom: 96 }
 
 function bounds(nodes: Placed[]) {
@@ -234,31 +238,27 @@ function bounds(nodes: Placed[]) {
 }
 
 /** Centres a box in the viewport, at no more than `most` zoom */
-function frameBox(box: ReturnType<typeof bounds>, width: number, most = 1): View {
-  const k = Math.max(ZOOM.min, Math.min(most, (width - PAD.x * 2) / box.w, (VIEWPORT.h - PAD.top - PAD.bottom) / box.h))
-  const free = VIEWPORT.h - PAD.top - PAD.bottom - box.h * k
-  return { k, x: (width - box.w * k) / 2 - box.x * k, y: PAD.top + Math.max(0, free / 2) - box.y * k }
+function frameBox(box: ReturnType<typeof bounds>, size: Size, most = 1): View {
+  const k = Math.max(ZOOM.min, Math.min(most, (size.w - PAD.x * 2) / box.w, (size.h - PAD.top - PAD.bottom) / box.h))
+  const free = size.h - PAD.top - PAD.bottom - box.h * k
+  return { k, x: (size.w - box.w * k) / 2 - box.x * k, y: PAD.top + Math.max(0, free / 2) - box.y * k }
 }
 
-const fitView = (nodes: Placed[], width: number) => frameBox(bounds(nodes), width)
+const fitView = (nodes: Placed[], size: Size) => frameBox(bounds(nodes), size)
 
 /** Leaves the view alone if the focused node and everything above it are in sight; otherwise brings them in */
-function follow(view: View, graph: Graph, width: number): View {
+function follow(view: View, graph: Graph, size: Size): View {
   const focus = graph.nodes.find((n) => n.key === graph.focus)!
   const box = bounds([focus, ...graph.nodes.filter((n) => n.y < focus.y)])
   const inSight =
     box.x * view.k + view.x >= PAD.x &&
-    (box.x + box.w) * view.k + view.x <= width - PAD.x &&
+    (box.x + box.w) * view.k + view.x <= size.w - PAD.x &&
     box.y * view.k + view.y >= PAD.top &&
-    (box.y + box.h) * view.k + view.y <= VIEWPORT.h - PAD.bottom
-  return inSight ? view : frameBox(box, width, view.k)
+    (box.y + box.h) * view.k + view.y <= size.h - PAD.bottom
+  return inSight ? view : frameBox(box, size, view.k)
 }
 
 const NAV = ["nav-home", "nav-tasks", "nav-facilities", "nav-data", "nav-formulas", "nav-layers", "nav-chart", "nav-report", "nav-reductions", "nav-clean-power"]
-
-function Icon({ name, size }: { name: string; size: number }) {
-  return <img src={`${ICONS}/${name}.svg`} alt="" width={size} height={size} className={styles.icon} draggable={false} />
-}
 
 /** Fits the fixed-size frame inside its box, centred */
 function useFitScale() {
@@ -276,22 +276,50 @@ function useFitScale() {
   return { ref, scale }
 }
 
+/** Changes made in the edit view, by activity id, laid over the activity */
+type Edits = Record<string, Partial<Activity>>
+const withEdits = (edits: Edits) => (id: string): Activity => ({ ...byId.get(id)!, ...edits[id] })
+const same = (a: Edits, b: Edits) => JSON.stringify(a) === JSON.stringify(b)
+
+type Page = "overview" | "graph" | "edit"
+
 export function WatershedGraph() {
   const { ref, scale } = useFitScale()
+  const [page, setPage] = useState<Page>("overview")
   const [mode, setMode] = useState<"graph" | "table">("graph")
+  const [panelTab, setPanelTab] = useState<PanelTab>("io")
+  /** What's saved, what the edit view's form holds, and what the edit view's graph was last regenerated with */
+  const [saved, setSaved] = useState<Edits>({})
+  const [draft, setDraft] = useState<Edits>({})
+  const [applied, setApplied] = useState<Edits>({})
+  const activityOf = withEdits(page === "edit" ? applied : saved)
   const [{ graph, panelOpen }, setState] = useState(() => ({ graph: freshGraph(ROOT), panelOpen: false }))
   /** Each click's starting point, so clicking the selected node again steps back */
   const [history, setHistory] = useState<{ graph: Graph; panelOpen: boolean }[]>([])
   const edges = useMemo(() => graphEdges(graph.nodes), [graph])
   const focusNode = graph.nodes.find((n) => n.key === graph.focus)!
+  const viewportRef = useRef<HTMLDivElement>(null)
+  /** The edit view's header is shorter than the material page's, so the viewport is measured */
+  const [viewHeight, setViewHeight] = useState(VIEWPORT.h)
   const viewWidth = VIEWPORT.w - (panelOpen ? PANEL_W : 0)
-  const [view, setView] = useState(() => fitView(graph.nodes, viewWidth))
+  const size = useMemo(() => ({ w: viewWidth, h: viewHeight }), [viewWidth, viewHeight])
+  const [view, setView] = useState(() => fitView(graph.nodes, size))
   const [dragging, setDragging] = useState(false)
   const drag = useRef<{ x: number; y: number; view: typeof view; moved: boolean } | null>(null)
   /** Set when a pan ends, so the click that follows doesn't also select a node */
   const panned = useRef(false)
 
-  useEffect(() => setView((was) => (graph.fresh ? fitView(graph.nodes, viewWidth) : follow(was, graph, viewWidth))), [graph, viewWidth])
+  useEffect(() => {
+    const el = viewportRef.current
+    if (!el) return
+    const measure = () => setViewHeight(el.clientHeight)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [page, mode])
+
+  useEffect(() => setView((was) => (graph.fresh ? fitView(graph.nodes, size) : follow(was, graph, size))), [graph, size])
 
   // Chrome sometimes skips repainting SVG content that overflows its box inside a transformed layer, so the
   // box covers every edge instead of relying on overflow
@@ -318,11 +346,21 @@ export function WatershedGraph() {
   }
   const open = (key: string) => (panelOpen && key === graph.focus ? back() : go(growGraph(graph, key)))
   const setPanelOpen = (open: boolean) => setState({ graph, panelOpen: open })
-  const reset = () => {
-    setState({ graph: freshGraph(ROOT), panelOpen: false })
-    setHistory([])
-    setMode("graph")
+
+  /** Opens the edit view on the selected activity, or the material's own, with its attributes to hand */
+  const edit = () => {
+    setDraft(saved)
+    setApplied(saved)
+    setPanelTab("attributes")
+    setState({ graph, panelOpen: true })
+    setPage("edit")
   }
+  const leaveEdit = (keep: boolean) => {
+    if (keep) setSaved(draft)
+    setPanelTab("io")
+    setPage("graph")
+  }
+  const editActivity = (id: string, patch: Partial<Activity>) => setDraft({ ...draft, [id]: { ...draft[id], ...patch } })
 
   /** Opens an activity by id: the copy next to the focus if there is one, any copy on screen, or a new graph */
   const select = (id: string) => {
@@ -336,7 +374,7 @@ export function WatershedGraph() {
     setView((was) => {
       const k = Math.min(ZOOM.max, Math.max(ZOOM.min, was.k * factor))
       const cx = viewWidth / 2
-      const cy = VIEWPORT.h / 2
+      const cy = viewHeight / 2
       return { k, x: cx - ((cx - was.x) * k) / was.k, y: cy - ((cy - was.y) * k) / was.k }
     })
 
@@ -368,10 +406,10 @@ export function WatershedGraph() {
 
   return (
     <div ref={ref} className={styles.fit} onClick={stop}>
-      <div className={styles.frame} style={{ scale: scale || undefined, visibility: scale ? undefined : "hidden" }}>
+      <div className={`${theme} ${styles.frame}`} style={{ scale: scale || undefined, visibility: scale ? undefined : "hidden" }}>
         <nav className={styles.nav} aria-label="Watershed">
           <span className={styles.navLogo}>
-            <img src={`${ICONS}/globe.svg`} alt="" width={20} height={20} className={styles.icon} />
+            <Icon name="globe" size={20} />
           </span>
           <span className={styles.navItems}>
             {NAV.map((icon) => (
@@ -383,99 +421,137 @@ export function WatershedGraph() {
         </nav>
 
         <div className={styles.main}>
-          <header className={styles.header}>
-            <div className={styles.headerTitle}>
-              <ChevronLeft size={14} strokeWidth={2.25} />
-              Edit production graph
-            </div>
-            <div className={styles.headerActions}>
-              <button type="button" className={`${styles.button} ${styles.buttonCancel}`} onClick={reset}>
-                Cancel
+          {page === "edit" ? (
+            <header className={styles.header}>
+              <button type="button" className={styles.headerTitle} onClick={() => leaveEdit(false)}>
+                <ChevronLeft size={14} strokeWidth={2.25} />
+                Edit production graph
               </button>
-              <button type="button" className={`${styles.button} ${styles.buttonSave}`} disabled>
-                Save
-              </button>
-            </div>
-          </header>
+              <div className={styles.headerActions}>
+                <button type="button" className={`${styles.button} ${styles.buttonCancel}`} onClick={() => leaveEdit(false)}>
+                  Cancel
+                </button>
+                <button type="button" className={`${styles.button} ${styles.buttonSave}`} disabled={same(draft, saved)} onClick={() => leaveEdit(true)}>
+                  Save
+                </button>
+              </div>
+            </header>
+          ) : (
+            <PageHeader page={page} onPage={setPage} />
+          )}
 
-          <div className={styles.toolbar}>
-            <div className={styles.segmented} role="tablist" aria-label="View">
-              <button type="button" role="tab" aria-selected={mode === "table"} className={styles.segment} onClick={() => setMode("table")}>
-                <Icon name="table" size={14} />
-                Table
-              </button>
-              <button type="button" role="tab" aria-selected={mode === "graph"} className={styles.segment} onClick={() => setMode("graph")}>
-                <Icon name="node" size={14} />
-                Graph
-              </button>
-            </div>
-            <button type="button" className={styles.outlineButton}>
-              <Eye size={13} strokeWidth={2} />
-              View options
-            </button>
-          </div>
-
-          <div className={styles.body}>
-            {mode === "graph" ? (
-              <div
-                className={`${styles.viewport} ${dragging ? styles.viewportDragging : ""}`}
-                style={{ backgroundPosition: `${view.x}px ${view.y}px`, backgroundSize: `${24 * view.k}px ${24 * view.k}px` }}
-                onPointerDown={onPointerDown}
-                onPointerMove={onPointerMove}
-                onPointerUp={onPointerUp}
-                onPointerCancel={onPointerUp}
-              >
-                <div className={styles.canvas} style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})` }}>
-                  <svg
-                    className={styles.edges}
-                    style={{ left: edgeBox.x, top: edgeBox.y, width: edgeBox.w, height: edgeBox.h }}
-                    viewBox={`${edgeBox.x} ${edgeBox.y} ${edgeBox.w} ${edgeBox.h}`}
-                    aria-hidden
-                  >
-                    {paths.map((edge) => (
-                      <path key={edge.id} style={{ d: `path("${edge.d}")` } as React.CSSProperties} stroke={edge.color} strokeWidth={edge.width} />
-                    ))}
-                  </svg>
-                  {graph.nodes.map((node) => (
-                    <button
-                      key={node.key}
-                      type="button"
-                      className={`${styles.node} ${node.key === graph.focus && panelOpen ? styles.nodeSelected : ""}`}
-                      style={{ transform: `translate(${node.x}px, ${node.y}px)` }}
-                      aria-pressed={node.key === graph.focus && panelOpen}
-                      onClick={() => {
-                        if (!panned.current) open(node.key)
-                      }}
-                    >
-                      <NodeCard activity={byId.get(node.id)!} />
-                    </button>
-                  ))}
-                </div>
-
-                <div className={styles.controls} style={{ left: viewWidth / 2 }} onPointerDown={stop}>
-                  <button type="button" className={styles.iconButton} aria-label="Zoom in" onClick={() => zoom(ZOOM.step)}>
-                    <Icon name="zoom-in" size={14} />
-                  </button>
-                  <button type="button" className={styles.iconButton} aria-label="Zoom out" onClick={() => zoom(1 / ZOOM.step)}>
-                    <Icon name="zoom-out" size={14} />
-                  </button>
-                  <button type="button" className={styles.iconButton} aria-label="Zoom to fit" onClick={() => setView(fitView(graph.nodes, viewWidth))}>
-                    <Icon name="zoom-to-fit" size={14} />
-                  </button>
+          {page === "overview" ? (
+            <MaterialOverview />
+          ) : (
+            <>
+              <div className={styles.toolbar}>
+                <SegmentedControl
+                  label="View"
+                  options={[
+                    ["table", "Table", "table"],
+                    ["graph", "Graph", "node"],
+                  ]}
+                  value={mode}
+                  onChange={setMode}
+                />
+                <div className={styles.toolbarActions}>
+                  <Button>
+                    <Eye size={13} strokeWidth={2} />
+                    View options
+                  </Button>
+                  {page === "graph" && (
+                    <Button onClick={edit}>
+                      <Icon name="pencil-button" size={14} />
+                      Edit
+                    </Button>
+                  )}
                 </div>
               </div>
-            ) : (
-              <ActivityTable
-                focus={panelOpen ? focusNode.id : undefined}
-                onSelect={(id) => {
-                  select(id)
-                  setMode("graph")
-                }}
-              />
-            )}
 
-            <DetailPanel activity={byId.get(focusNode.id)!} open={panelOpen} onClose={() => setPanelOpen(false)} onSelect={select} />
-          </div>
+              <div className={styles.body}>
+                {mode === "graph" ? (
+                  <div
+                    ref={viewportRef}
+                    className={`${styles.viewport} ${dragging ? styles.viewportDragging : ""}`}
+                    style={{ backgroundPosition: `${view.x}px ${view.y}px`, backgroundSize: `${24 * view.k}px ${24 * view.k}px` }}
+                    onPointerDown={onPointerDown}
+                    onPointerMove={onPointerMove}
+                    onPointerUp={onPointerUp}
+                    onPointerCancel={onPointerUp}
+                  >
+                    <div className={styles.canvas} style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})` }}>
+                      <svg
+                        className={styles.edges}
+                        style={{ left: edgeBox.x, top: edgeBox.y, width: edgeBox.w, height: edgeBox.h }}
+                        viewBox={`${edgeBox.x} ${edgeBox.y} ${edgeBox.w} ${edgeBox.h}`}
+                        aria-hidden
+                      >
+                        {paths.map((edge) => (
+                          <path key={edge.id} style={{ d: `path("${edge.d}")` } as React.CSSProperties} stroke={edge.color} strokeWidth={edge.width} />
+                        ))}
+                      </svg>
+                      {graph.nodes.map((node) => (
+                        <button
+                          key={node.key}
+                          type="button"
+                          className={`${styles.node} ${node.key === graph.focus && panelOpen ? styles.nodeSelected : ""}`}
+                          style={{ transform: `translate(${node.x}px, ${node.y}px)` }}
+                          aria-pressed={node.key === graph.focus && panelOpen}
+                          onClick={() => {
+                            if (!panned.current) open(node.key)
+                          }}
+                        >
+                          <NodeCard activity={activityOf(node.id)} />
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className={styles.controls} style={{ left: viewWidth / 2 }} onPointerDown={stop}>
+                      {page === "edit" && (
+                        <>
+                          <button type="button" className={styles.regenerate} disabled={same(draft, applied)} onClick={() => setApplied(draft)}>
+                            <RotateCw size={13} strokeWidth={2} />
+                            Regenerate with changes
+                          </button>
+                          <span className={styles.controlsDivider} />
+                        </>
+                      )}
+                      <IconButton aria-label="Zoom in" onClick={() => zoom(ZOOM.step)}>
+                        <Icon name="zoom-in" size={14} />
+                      </IconButton>
+                      <IconButton aria-label="Zoom out" onClick={() => zoom(1 / ZOOM.step)}>
+                        <Icon name="zoom-out" size={14} />
+                      </IconButton>
+                      <IconButton aria-label="Zoom to fit" onClick={() => setView(fitView(graph.nodes, size))}>
+                        <Icon name="zoom-to-fit" size={14} />
+                      </IconButton>
+                    </div>
+                  </div>
+                ) : (
+                  <ActivityTable
+                    activityOf={activityOf}
+                    focus={panelOpen ? focusNode.id : undefined}
+                    onSelect={(id) => {
+                      select(id)
+                      setMode("graph")
+                    }}
+                  />
+                )}
+
+                <DetailPanel
+                  activity={activityOf(focusNode.id)}
+                  draft={withEdits(draft)(focusNode.id)}
+                  tabs={page === "edit"}
+                  tab={panelTab}
+                  onTab={setPanelTab}
+                  open={panelOpen}
+                  onClose={() => setPanelOpen(false)}
+                  onSelect={select}
+                  onEdit={(patch) => editActivity(focusNode.id, patch)}
+                />
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>
@@ -529,7 +605,23 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 const INPUTS_SHOWN = 3
 
-function DetailPanel({ activity, open, onClose, onSelect }: { activity: Activity; open: boolean; onClose: () => void; onSelect: (id: string) => void }) {
+type PanelTab = "io" | "attributes"
+
+type DetailPanelProps = {
+  activity: Activity
+  /** The activity as the edit view's form has it */
+  draft: Activity
+  /** The edit view's tabs, between the activity's inputs and outputs and its attributes */
+  tabs: boolean
+  tab: PanelTab
+  onTab: (tab: PanelTab) => void
+  open: boolean
+  onClose: () => void
+  onSelect: (id: string) => void
+  onEdit: (patch: Partial<Activity>) => void
+}
+
+function DetailPanel({ activity, draft, tabs, tab, onTab, open, onClose, onSelect, onEdit }: DetailPanelProps) {
   const [more, setMore] = useState(false)
   const [allInputs, setAllInputs] = useState(false)
   useEffect(() => {
@@ -544,7 +636,7 @@ function DetailPanel({ activity, open, onClose, onSelect }: { activity: Activity
     : `This is a production activity. It turns its material inputs into ${activity.product.toLowerCase()} at a single facility, and its cumulative emissions add the facility's own ${activity.direct.toFixed(2)} kgCO₂e to everything it takes in.`
 
   return (
-    <aside className={`${styles.panel} ${open ? styles.panelOpen : ""}`} aria-hidden={!open}>
+    <aside className={`${styles.panel} ${open ? styles.panelOpen : ""} ${tabs ? styles.panelEditing : ""}`} aria-hidden={!open}>
       <div className={styles.panelHead}>
         <span className={styles.nodeIcon}>
           <Icon name={activity.kind} size={12} />
@@ -556,92 +648,319 @@ function DetailPanel({ activity, open, onClose, onSelect }: { activity: Activity
         </button>
       </div>
 
-      <div className={styles.panelScroll}>
-        <div>
-          <p className={`${styles.panelDescription} ${more ? "" : styles.panelDescriptionClamped}`}>{description}</p>
-          <button type="button" className={styles.link} onClick={() => setMore(!more)}>
-            {more ? "See less" : "See more"}
-          </button>
+      {tabs && (
+        <div className={styles.panelTabs}>
+          <Tabs
+            tabs={[
+              ["io", "Inputs/outputs"],
+              ["attributes", "Edit attributes"],
+            ]}
+            active={tab}
+            onChange={onTab}
+          />
         </div>
+      )}
 
-        <Section title="Material inputs">
-          {inputs.length ? (
-            shown.map((i) => (
-              <button key={i.id} type="button" className={styles.listRow} onClick={() => onSelect(i.id)}>
-                <span className={styles.listName}>{byId.get(i.id)!.name}</span>
+      {tabs && tab === "attributes" ? (
+        <AttributesForm key={activity.id} activity={draft} onEdit={onEdit} />
+      ) : (
+        <div className={styles.panelScroll}>
+          <div>
+            <p className={`${styles.panelDescription} ${more ? "" : styles.panelDescriptionClamped}`}>{description}</p>
+            <button type="button" className={styles.link} onClick={() => setMore(!more)}>
+              {more ? "See less" : "See more"}
+            </button>
+          </div>
+
+          <Section title="Material inputs">
+            {inputs.length ? (
+              shown.map((i) => (
+                <button key={i.id} type="button" className={styles.listRow} onClick={() => onSelect(i.id)}>
+                  <span className={styles.listName}>{byId.get(i.id)!.name}</span>
+                  <span className={styles.listValue}>
+                    {i.qty}
+                    <span className={styles.nodeUnit}>{i.unit}</span>
+                  </span>
+                  <span className={styles.listValue}>
+                    <span className={styles.nodeEmissions}>{i.kg.toFixed(2)}</span>
+                    <span className={styles.nodeUnit}>kgCO₂e</span>
+                  </span>
+                </button>
+              ))
+            ) : (
+              <p className={styles.empty}>No inputs. This is where the chain starts.</p>
+            )}
+            {inputs.length > INPUTS_SHOWN && (
+              <button type="button" className={styles.link} onClick={() => setAllInputs(!allInputs)}>
+                {allInputs ? "Show less" : `Show ${inputs.length - INPUTS_SHOWN} more`}
+                <ChevronDown size={12} strokeWidth={2.5} style={{ rotate: allInputs ? "180deg" : undefined }} />
+              </button>
+            )}
+          </Section>
+
+          <Section title="Outputs">
+            <div className={styles.listRow}>
+              <span className={styles.listName}>{activity.product}</span>
+              <span className={styles.listValue}>
+                {activity.output[0]}
+                <span className={styles.nodeUnit}>{activity.output[1]}</span>
+              </span>
+            </div>
+            {consumers(activity.id).map((c) => (
+              <button key={c.id} type="button" className={styles.listRow} onClick={() => onSelect(c.id)}>
+                <span className={styles.listMuted}>Used by {c.name}</span>
                 <span className={styles.listValue}>
-                  {i.qty}
-                  <span className={styles.nodeUnit}>{i.unit}</span>
-                </span>
-                <span className={styles.listValue}>
-                  <span className={styles.nodeEmissions}>{i.kg.toFixed(2)}</span>
+                  <span className={styles.nodeEmissions}>{contribution(activity.id, c.id).toFixed(2)}</span>
                   <span className={styles.nodeUnit}>kgCO₂e</span>
                 </span>
               </button>
-            ))
-          ) : (
-            <p className={styles.empty}>No inputs. This is where the chain starts.</p>
-          )}
-          {inputs.length > INPUTS_SHOWN && (
-            <button type="button" className={styles.link} onClick={() => setAllInputs(!allInputs)}>
-              {allInputs ? "Show less" : `Show ${inputs.length - INPUTS_SHOWN} more`}
-              <ChevronDown size={12} strokeWidth={2.5} style={{ rotate: allInputs ? "180deg" : undefined }} />
-            </button>
-          )}
-        </Section>
+            ))}
+          </Section>
 
-        <Section title="Outputs">
-          <div className={styles.listRow}>
-            <span className={styles.listName}>{activity.product}</span>
-            <span className={styles.listValue}>
-              {activity.output[0]}
-              <span className={styles.nodeUnit}>{activity.output[1]}</span>
-            </span>
-          </div>
-          {consumers(activity.id).map((c) => (
-            <button key={c.id} type="button" className={styles.listRow} onClick={() => onSelect(c.id)}>
-              <span className={styles.listMuted}>Used by {c.name}</span>
-              <span className={styles.listValue}>
-                <span className={styles.nodeEmissions}>{contribution(activity.id, c.id).toFixed(2)}</span>
+          <Section title="Metadata">
+            <dl className={styles.meta}>
+              <dt>Supplier</dt>
+              <dd>{activity.supplier ? <Chip value={activity.supplier} /> : "Market average"}</dd>
+              <dt>Supplier country</dt>
+              <dd>{activity.country}</dd>
+              <dt>Facility</dt>
+              <dd>{activity.facility ? <Chip value={activity.facility} /> : "—"}</dd>
+              <dt>Facility country</dt>
+              <dd>{activity.facility ? activity.country : "—"}</dd>
+              <dt>Direct emissions</dt>
+              <dd className={styles.mono}>
+                {activity.direct.toFixed(2)}
                 <span className={styles.nodeUnit}>kgCO₂e</span>
-              </span>
-            </button>
-          ))}
-        </Section>
-
-        <Section title="Metadata">
-          <dl className={styles.meta}>
-            <dt>Supplier</dt>
-            <dd>{activity.supplier ? <Chip value={activity.supplier} /> : "Market average"}</dd>
-            <dt>Supplier country</dt>
-            <dd>{activity.country}</dd>
-            <dt>Facility</dt>
-            <dd>{activity.facility ? <Chip value={activity.facility} /> : "—"}</dd>
-            <dt>Facility country</dt>
-            <dd>{activity.facility ? activity.country : "—"}</dd>
-            <dt>Direct emissions</dt>
-            <dd className={styles.mono}>
-              {activity.direct.toFixed(2)}
-              <span className={styles.nodeUnit}>kgCO₂e</span>
-            </dd>
-          </dl>
-        </Section>
-      </div>
+              </dd>
+            </dl>
+          </Section>
+        </div>
+      )}
     </aside>
   )
 }
 
-function Chip({ value: [name, id] }: { value: [string, string] }) {
+/** The material page's header: breadcrumb, measurement, and the Overview and Production graph tabs */
+function PageHeader({ page, onPage }: { page: Exclude<Page, "edit">; onPage: (page: Page) => void }) {
   return (
-    <span className={styles.chip} title={`${name} ${id}`}>
-      <span className={styles.chipName}>{name}</span>
-      <span className={styles.chipId}>{id}</span>
-    </span>
+    <header className={styles.pageHeader}>
+      <div className={styles.pageHeaderRow}>
+        <div className={styles.breadcrumb}>
+          <button type="button" className={styles.breadcrumbParent} onClick={() => onPage("overview")}>
+            Materials
+          </button>
+          <Icon name="chevron-right" size={16} />
+          <span className={styles.breadcrumbCurrent}>Xylitol</span>
+        </div>
+        <span className={styles.select}>
+          <Icon name="check-circle" size={12} />
+          2024 GHG Measurement
+          <Icon name="caret-down" size={10} />
+        </span>
+      </div>
+      <Tabs
+        tabs={[
+          ["overview", "Overview"],
+          ["graph", "Production graph"],
+        ]}
+        active={page}
+        onChange={onPage}
+      />
+    </header>
   )
 }
 
-function ActivityTable({ focus, onSelect }: { focus?: string; onSelect: (id: string) => void }) {
-  const rows = [...ACTIVITIES].sort((a, b) => total(b) - total(a))
+const VARIANTS = [
+  { name: "SD Acid Sanitary Cleaner - Sure 1.4L (138611)", cost: "$1.31/kg", emissions: "3.65 kgCO2e/kg" },
+  { name: "Floor cleaner SD - Sure 1.4 L (138612)", cost: "$2.50/kg", emissions: "3.56 kgCO2e/kg" },
+]
+const PURCHASES = [80, 92, 65, 94, 86, 98, 115, 98, 71, 69, 90, 103]
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+const LCA: [string, [string, string][]][] = [
+  ["General Information", [["Per unit emissions", "1.74 kgCO2e"], ["Boundaries", "Cradle to gate"], ["A1 (Raw material)", "0.38473 kgCO2e"]]],
+  ["Interpretation", [["Compliance Standards", "ISO 14044"], ["Peer Review Status", "Third-party reviewed"], ["Version", "1.2"]]],
+  ["Inventory Data", [["Objective", "Product footprint"], ["Functional Unit", "1 kg xylitol"], ["System Boundaries", "Cradle to gate"]]],
+]
+const DETAILS: [string, [string, React.ReactNode][]][] = [
+  ["Overview", [["Material", "Xylitol"], ["Material ID", "SRB123"], ["Unit", "kg"], ["Supplier", <Pill key="s">BUNZL CLEANING &amp; HYGIENE SUPPLIES (V0001640 - UK_005 Facility Services Ltd)</Pill>]]],
+  ["Business activity", [["Units purchased", "2,000"], ["Cost per unit", "$1.29"], ["Total cost", "$2,580"], ["Purchase dates", "1/1/24 - 12/31/24"]]],
+  ["Emissions factor", [["Source", <Pill key="f" icon="factor">AutoBOM</Pill>], ["Per unit emissions", "1.74 kgCO2e"], ["Boundaries", "Cradle to gate"], ["A1 (Raw material)", "0.38473 kgCO2e"], ["A2 (Transportation)", "0.58372 kgCO2e"]]],
+]
+
+/** The material's overview page, where the walkthrough starts */
+function MaterialOverview() {
+  return (
+    <div className={styles.overview}>
+      <div className={styles.overviewMain}>
+        <Well title="Overview" action="Edit" icon="pencil">
+          <div className={styles.stats}>
+            {[
+              ["$1.29", "Cost per kg"],
+              ["4.56", "Emissions per unit"],
+              ["3%", "Spend of supplier revenue"],
+            ].map(([value, label]) => (
+              <div key={label} className={styles.stat}>
+                <span className={styles.statValue}>{value}</span>
+                <span className={styles.statLabel}>{label}</span>
+              </div>
+            ))}
+          </div>
+        </Well>
+
+        <Well title="Similar material variants" action="Compare" icon="commitment">
+          <ul className={styles.variants}>
+            {VARIANTS.map((variant) => (
+              <li key={variant.name} className={styles.variant}>
+                <span className={styles.variantIcon}>
+                  <Icon name="object" size={12} />
+                </span>
+                <span className={styles.variantName}>{variant.name}</span>
+                <span className={styles.variantFigure}>{variant.cost}</span>
+                <span className={styles.variantFigure}>{variant.emissions}</span>
+                <Button>
+                  View
+                  <Icon name="arrow-right" size={14} />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </Well>
+
+        <Well title="Purchase history" action="View in drilldown" icon="arrow-ne">
+          <div className={styles.chart}>
+            <div className={styles.chartAxis}>
+              {["30,000", "20,000", "10,000"].map((tick) => (
+                <span key={tick}>{tick}</span>
+              ))}
+            </div>
+            <div className={styles.chartPlot}>
+              {PURCHASES.map((height, i) => (
+                <span key={MONTHS[i]} className={styles.chartColumn}>
+                  <span className={styles.chartBar} style={{ height }} />
+                </span>
+              ))}
+            </div>
+            <div className={styles.chartMonths}>
+              {MONTHS.map((month) => (
+                <span key={month}>{month}</span>
+              ))}
+            </div>
+          </div>
+        </Well>
+
+        <Well title="SRB_LCA_1">
+          {LCA.map(([title, rows]) => (
+            <div key={title} className={styles.lcaCard}>
+              <span className={styles.lcaTitle}>{title}</span>
+              <div>
+                {rows.map(([label, value]) => (
+                  <div key={label} className={styles.lcaRow}>
+                    <span className={styles.lcaLabel}>{label}</span>
+                    <span>{value}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </Well>
+      </div>
+
+      <Well title="Details">
+        <div className={styles.details}>
+          <div className={styles.detailsIntro}>
+            <span className={styles.detailsTitle}>Xylitol</span>
+            <p className={styles.detailsDescription}>
+              Diversey TASKI Sani SmartDose 4-in-1 washroom cleaner super-concentrate bottle. Formulated for professional use, this solution will quickly clean, descale,
+              disinfect and deodorise all of your acid-resistant washroom surfaces. As such, this solution will make it easy for you to keep your washroom surfaces
+              spotlessly clean, incredibly hygienic and smelling fresh at all times.
+            </p>
+          </div>
+          {DETAILS.map(([title, rows]) => (
+            <DetailsSection key={title} title={title} rows={rows} />
+          ))}
+        </div>
+      </Well>
+    </div>
+  )
+}
+
+function DetailsSection({ title, rows }: { title: string; rows: [string, React.ReactNode][] }) {
+  const [open, setOpen] = useState(true)
+  return (
+    <div className={styles.detailsSection}>
+      <button type="button" className={styles.detailsHead} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Icon name="chevron-down" size={12} />
+        {title}
+      </button>
+      {open && (
+        <dl className={styles.detailsRows}>
+          {rows.map(([label, value]) => (
+            <div key={label} className={styles.detailsRow}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  )
+}
+
+const COUNTRIES = ["Global", "United States", "Canada", "Mexico", "Brazil", "Germany", "China", "India"]
+const RATES = ["100%", "98%", "95%", "90%", "85%"]
+const UNITS = ["kg", "L", "kWh", "MJ", "tkm"]
+
+/** The edit view's form: changes here show on the graph once it's regenerated, and stick once saved */
+function AttributesForm({ activity, onEdit }: { activity: Activity; onEdit: (patch: Partial<Activity>) => void }) {
+  const [amount, unit] = activity.output
+  const [rate, rateUnit] = activity.rate ?? ["98%", unit]
+  return (
+    <div className={styles.form}>
+      <FormSection title="Geographical">
+        <Field label="Country">
+          <Select value={activity.country} options={COUNTRIES} onChange={(country) => onEdit({ country })} />
+        </Field>
+      </FormSection>
+
+      <FormSection title="Output">
+        <Field label="Output rate">
+          <Select value={rate} options={RATES} onChange={(next) => onEdit({ rate: [next, rateUnit] })} />
+          <Select value={rateUnit} options={UNITS} narrow onChange={(next) => onEdit({ rate: [rate, next] })} />
+        </Field>
+        <Field label="Output amount">
+          <TextInput value={amount} onChange={(next) => onEdit({ output: [next, unit] })} />
+          <Select value={unit} options={UNITS} narrow onChange={(next) => onEdit({ output: [amount, next] })} />
+        </Field>
+      </FormSection>
+
+      <FormSection title={activity.market ? "Market" : "Supplier"}>
+        {activity.supplier && (
+          <Field label="Supplier">
+            <TextInput value={activity.supplier[0]} suffix={activity.supplier[1]} onChange={(name) => onEdit({ supplier: [name, activity.supplier![1]] })} />
+          </Field>
+        )}
+        {activity.facility && (
+          <Field label="Facility">
+            <TextInput value={activity.facility[0]} suffix={activity.facility[1]} onChange={(name) => onEdit({ facility: [name, activity.facility![1]] })} />
+          </Field>
+        )}
+        <Field label={activity.market ? "Market location" : "Facility location"}>
+          <TextInput value={activity.location} onChange={(location) => onEdit({ location })} />
+        </Field>
+      </FormSection>
+
+      <div className={styles.formActions}>
+        <Button block>Add input</Button>
+        <Button block danger>
+          Remove node
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+function ActivityTable({ activityOf, focus, onSelect }: { activityOf: (id: string) => Activity; focus?: string; onSelect: (id: string) => void }) {
+  const rows = ACTIVITIES.map((activity) => activityOf(activity.id)).sort((a, b) => total(b) - total(a))
   return (
     <div className={styles.tableWrap}>
       <table className={styles.table}>

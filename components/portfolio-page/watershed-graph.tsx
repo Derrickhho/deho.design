@@ -795,42 +795,39 @@ export function WatershedGraph() {
     }
 
     ;(async () => {
-      while (live()) {
-        resetDemo()
-        hideCursor()
-        const tab = await waitFor('[data-demo="graph"]')
-        if (!tab || !live()) break
-        await enter(tab)
-        if (!live()) break
-        await press(tab as HTMLElement, () => (tab as HTMLElement).click())
-        const milling = await waitForNode("starch")
-        if (!milling || !live()) break
-        await press(milling, () => milling.click())
-        // Natural gas sits above Corn wet milling once that node is open. The graph also has a
-        // Natural gas feeding Xylitol, so take the one higher than the mill.
-        const gas = await waitForNode("gas", "starch")
-        if (!gas || !live()) break
-        await press(gas, () => gas.click())
-        const edit = await waitFor('[data-demo="edit"]')
-        if (!edit || !live()) break
-        await press(edit as HTMLElement, () => (edit as HTMLElement).click())
-        const country = (await waitFor('[data-demo="country"]')) as HTMLSelectElement | null
-        if (!country || !live()) break
-        await press(country, () => setSelectValue(country, "Brazil"))
-        const regen = await waitFor('[data-demo="regenerate"]:not(:disabled)')
-        if (!regen || !live()) break
-        await press(regen as HTMLElement, () => (regen as HTMLElement).click())
-        const cont = await waitFor('[data-demo="continue"]')
-        if (!cont || !live()) break
-        await press(cont as HTMLElement, () => (cont as HTMLElement).click())
-        const save = await waitFor('[data-demo="save"]:not(:disabled)')
-        if (!save || !live()) break
-        await press(save as HTMLElement, () => (save as HTMLElement).click())
-      }
-      if (live()) {
-        setTour(false)
-        resetDemo()
-      }
+      resetDemo()
+      hideCursor()
+      const tab = await waitFor('[data-demo="graph"]')
+      if (!tab || !live()) return
+      await enter(tab)
+      if (!live()) return
+      await press(tab as HTMLElement, () => (tab as HTMLElement).click())
+      const milling = await waitForNode("starch")
+      if (!milling || !live()) return
+      await press(milling, () => milling.click())
+      // Natural gas sits above Corn wet milling once that node is open. The graph also has a
+      // Natural gas feeding Xylitol, so take the one higher than the mill.
+      const gas = await waitForNode("gas", "starch")
+      if (!gas || !live()) return
+      await press(gas, () => gas.click())
+      const edit = await waitFor('[data-demo="edit"]')
+      if (!edit || !live()) return
+      await press(edit as HTMLElement, () => (edit as HTMLElement).click())
+      const country = (await waitFor('[data-demo="country"]')) as HTMLSelectElement | null
+      if (!country || !live()) return
+      await press(country, () => setSelectValue(country, "Brazil"))
+      const regen = await waitFor('[data-demo="regenerate"]:not(:disabled)')
+      if (!regen || !live()) return
+      await press(regen as HTMLElement, () => (regen as HTMLElement).click())
+      const cont = await waitFor('[data-demo="continue"]')
+      if (!cont || !live()) return
+      await press(cont as HTMLElement, () => (cont as HTMLElement).click())
+      const save = await waitFor('[data-demo="save"]:not(:disabled)')
+      if (!save || !live()) return
+      await press(save as HTMLElement, () => (save as HTMLElement).click())
+      if (!live()) return
+      hideCursor()
+      setTour(false)
     })()
 
     return () => {

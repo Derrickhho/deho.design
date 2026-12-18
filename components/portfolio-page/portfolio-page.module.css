@@ -95,7 +95,7 @@
   color: var(--pp-text);
   font: inherit;
   letter-spacing: inherit;
-  cursor: pointer;
+  cursor: default;
 }
 
 .projectName {
@@ -163,6 +163,7 @@
   color: var(--pp-muted);
   font-size: 13px;
   text-decoration: none;
+  cursor: default;
 }
 
 .root .projectItem:hover {
@@ -205,7 +206,7 @@
   font: inherit;
   letter-spacing: inherit;
   text-align: left;
-  cursor: pointer;
+  cursor: default;
   transition: color 150ms ease;
 }
 
@@ -280,7 +281,7 @@
   border-radius: 6px;
   background: none;
   color: var(--pp-faint);
-  cursor: pointer;
+  cursor: default;
   transition:
     color 150ms ease,
     background-color 150ms ease;

@@ -853,9 +853,13 @@ export function WatershedGraph() {
       await press(regen as HTMLElement, () => (regen as HTMLElement).click())
       const cont = await waitFor('[data-demo="continue"]')
       if (!cont || !live()) return
+      await sleep(1200)
+      if (!live()) return
       await press(cont as HTMLElement, () => (cont as HTMLElement).click())
       const save = await waitFor('[data-demo="save"]:not(:disabled)')
       if (!save || !live()) return
+      await sleep(1200)
+      if (!live()) return
       await press(save as HTMLElement, () => (save as HTMLElement).click())
       if (!live()) return
       hideCursor()

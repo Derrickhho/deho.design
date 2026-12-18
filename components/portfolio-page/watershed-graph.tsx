@@ -209,20 +209,52 @@ function makeModel(activities: Activity[]) {
     return path.reverse()
   }
 
+  /** Shortest number of steps from an activity down to the product. */
+  function stepsToProduct(id: string): number {
+    if (id === ROOT) return 0
+    const queue: [string, number][] = [[id, 0]]
+    const seen = new Set([id])
+    while (queue.length) {
+      const [cur, d] = queue.shift()!
+      for (const consumer of consumers(cur)) {
+        if (consumer.id === ROOT) return d + 1
+        if (seen.has(consumer.id)) continue
+        seen.add(consumer.id)
+        queue.push([consumer.id, d + 1])
+      }
+    }
+    return 1
+  }
+
   /**
-   * The rows shown around a focused activity: its inputs above (and above them, the inputs of any input carrying
-   * at least 30% of its emissions), and below, the chain down to the product.
+   * The rows around a focused activity. Its own inputs sit above it, and any input carrying at least 30% of a
+   * step's emissions opens one more row. Below, the chain runs to the product, and each step keeps its other
+   * inputs, so a leaf such as Natural gas still shows the product's branches instead of a single line of two nodes.
    */
   function focusRows(focus: string) {
-    const shown = new Set([focus])
-    const take = (ids: string[]) => ids.filter((id) => !shown.has(id) && shown.add(id))
-
-    const up1 = take(byKg(focus))
-    const heavy = up1.filter((id) => contribution(id, focus) >= total(focus) * 0.3)
-    const up2 = take(heavy.flatMap(byKg)).slice(0, 7)
-    const down = chainToProduct(focus).filter((id) => take([id]).length)
-
-    return { rows: [...(up2.length ? [up2] : []), ...(up1.length ? [up1] : []), [focus], ...down.map((id) => [id])], focusRow: (up2.length ? 1 : 0) + (up1.length ? 1 : 0) }
+    const spine = [focus, ...chainToProduct(focus)]
+    const include = new Set(spine)
+    for (const id of spine) for (const input of byKg(id)) include.add(input)
+    let extra = 0
+    for (const id of spine) {
+      for (const heavy of byKg(id).filter((input) => contribution(input, id) >= total(id) * 0.3)) {
+        for (const up of byKg(heavy)) {
+          if (include.has(up) || extra >= 7) continue
+          include.add(up)
+          extra++
+        }
+      }
+    }
+    const depth = new Map([...include].map((id) => [id, stepsToProduct(id)]))
+    const max = Math.max(...depth.values())
+    const rows = Array.from({ length: max + 1 }, (_, fromTop) => {
+      const at = max - fromTop
+      const ids = [...include].filter((id) => depth.get(id) === at)
+      const below = [...include].filter((id) => depth.get(id) === at - 1)
+      const weight = (id: string) => Math.max(0, ...below.map((b) => (feeds(id, b) ? contribution(id, b) : 0)))
+      return centreOut(ids.sort((a, b) => weight(b) - weight(a) || a.localeCompare(b)))
+    })
+    return { rows, focusRow: rows.findIndex((row) => row.includes(focus)) }
   }
 
   /** A new graph around an activity: its inputs above, and below it the chain down to the product */

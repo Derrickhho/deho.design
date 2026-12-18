@@ -179,8 +179,37 @@ function makeModel(activities: Activity[]) {
   }
 
   /**
+   * The shortest chain from an activity down to the product. The product comes last, so a rebuilt graph ends at
+   * Xylitol rather than at whatever it feeds along the way, such as Sorbitol.
+   */
+  function chainToProduct(from: string): string[] {
+    if (from === ROOT) return []
+    const parent = new Map<string, string>()
+    const queue = [from]
+    const seen = new Set([from])
+    let found = false
+    while (queue.length && !found) {
+      const id = queue.shift()!
+      for (const consumer of consumers(id)) {
+        if (seen.has(consumer.id)) continue
+        seen.add(consumer.id)
+        parent.set(consumer.id, id)
+        if (consumer.id === ROOT) {
+          found = true
+          break
+        }
+        queue.push(consumer.id)
+      }
+    }
+    if (!found) return []
+    const path = [ROOT]
+    for (let id = parent.get(ROOT); id && id !== from; id = parent.get(id)) path.push(id)
+    return path.reverse()
+  }
+
+  /**
    * The rows shown around a focused activity: its inputs above (and above them, the inputs of any input carrying
-   * at least 30% of its emissions), and below, what it feeds and what those feed.
+   * at least 30% of its emissions), and below, the chain down to the product.
    */
   function focusRows(focus: string) {
     const shown = new Set([focus])
@@ -189,19 +218,12 @@ function makeModel(activities: Activity[]) {
     const up1 = take(byKg(focus))
     const heavy = up1.filter((id) => contribution(id, focus) >= total(focus) * 0.3)
     const up2 = take(heavy.flatMap(byKg)).slice(0, 7)
+    const down = chainToProduct(focus).filter((id) => take([id]).length)
 
-    const down: string[][] = []
-    let last = [focus]
-    for (let depth = 0; depth < 2; depth++) {
-      const next = take([...new Set(last.flatMap((id) => consumers(id).map((c) => c.id)))])
-      if (!next.length) break
-      down.push(next)
-      last = next
-    }
-    return { rows: [...(up2.length ? [up2] : []), ...(up1.length ? [up1] : []), [focus], ...down], focusRow: (up2.length ? 1 : 0) + (up1.length ? 1 : 0) }
+    return { rows: [...(up2.length ? [up2] : []), ...(up1.length ? [up1] : []), [focus], ...down.map((id) => [id])], focusRow: (up2.length ? 1 : 0) + (up1.length ? 1 : 0) }
   }
 
-  /** A new graph around an activity: its inputs above, what it feeds below */
+  /** A new graph around an activity: its inputs above, and below it the chain down to the product */
   function freshGraph(focus: string): Graph {
     const { rows, focusRow } = focusRows(focus)
     for (let r = focusRow - 2; r >= 0; r--) rows[r] = orderBy(rows[r], rows[r + 1], feeds)

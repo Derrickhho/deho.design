@@ -231,6 +231,26 @@ export function ProjectFigure({ label, visual, code, note, href }: { label: stri
   )
 }
 
+/**
+ * A company's slide screen for the article, on its tinted panel: an image, or live UI. Without one, a
+ * placeholder stands in.
+ */
+export function CompanyFigure({ label, tint, screen }: { label: string; tint: string; screen?: string | React.ReactElement }) {
+  return (
+    <figure className={styles.figure}>
+      {screen ? (
+        <div className={styles.articleScreen} style={{ backgroundColor: tint }}>
+          <div className={styles.articleScreenInner}>
+            {typeof screen === "string" ? <img src={screen} alt={label} className={styles.ovPhotoImage} /> : screen}
+          </div>
+        </div>
+      ) : (
+        <Placeholder ratio="1014 / 747" label={label} />
+      )}
+    </figure>
+  )
+}
+
 /** The art box each doodle is fitted to; the cell scales it to whatever size the container allows */
 const LIBRARY_MARK = 130
 

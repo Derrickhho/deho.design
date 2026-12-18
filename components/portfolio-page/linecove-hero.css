@@ -78,6 +78,8 @@
 
 /* The slot's shape follows the screen. The stage covers it from the top left, so any crop falls on the right and bottom, where the window already runs off. */
 .lc-hero {
+  position: relative;
+  isolation: isolate;
   container-type: size;
   display: flex;
   flex: 1;
@@ -88,6 +90,17 @@
   border-radius: calc(18 * var(--px, 1px));
   background: #f5f5f4;
   cursor: pointer;
+}
+
+/* Zoomed in, the window fills the frame and would run into the page, so the frame keeps an edge. Drawn over the stage, which fills it. */
+.lc-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 1px solid var(--pp-rule, rgba(0, 0, 0, 0.07));
+  border-radius: inherit;
+  pointer-events: none;
 }
 
 .lc-hero:focus-visible {

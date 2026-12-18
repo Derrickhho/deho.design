@@ -1,0 +1,29 @@
+/* Watershed's design tokens, from its Figma library. Put .theme on the root of anything drawn in Watershed's UI. */
+
+.theme {
+  --border: #e2e6ee;
+  --border-light: #ebeff7;
+  --border-control: #d1d8e5;
+  --text: #4f596e;
+  --text-strong: #041330;
+  --text-faint: #7a8499;
+  --surface: #f7f9fc;
+  --well: #f5f7fa;
+  --page: #fbfcfd;
+  --blue: #265cff;
+  --navy: #0b2471;
+  --danger: #e77054;
+  --emissions: #b26d27;
+  --mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  color: var(--text);
+  font-feature-settings: "lnum" 1, "tnum" 1;
+  letter-spacing: -0.3px;
+  text-align: left;
+}
+
+:where(.theme button, .theme input, .theme select) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}

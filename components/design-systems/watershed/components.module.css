@@ -1,0 +1,465 @@
+/* Watershed's core components, at the Figma library's own sizes. They read the tokens set by .theme. */
+
+.icon {
+  display: block;
+  flex: none;
+  max-width: none;
+}
+
+/* Button */
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border: 0.5px solid var(--border-control);
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 1px 0 #4f596e0d;
+  color: var(--text-strong);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 24px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button:hover,
+.button[data-hover],
+.iconButton:hover,
+.iconButton[data-hover] {
+  background: var(--surface);
+}
+
+.button:disabled,
+.iconButton:disabled {
+  cursor: default;
+}
+
+.buttonBlock {
+  width: 100%;
+}
+
+.buttonDanger {
+  color: var(--danger);
+}
+
+.buttonPrimary {
+  border-color: #1246e0;
+  background: var(--blue);
+  color: #fff;
+}
+
+.buttonPrimary:hover,
+.buttonPrimary[data-hover] {
+  background: #1246e0;
+}
+
+/* Dialog */
+
+.dialogBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #04133052;
+  animation: fadeIn 200ms ease both;
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  width: 512px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow:
+    0 24px 56px -12px #4f596e33,
+    0 8px 24px -18px #4f596e3d,
+    0 0 24px 2px #4f596e29;
+  animation: dialogIn 260ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.dialogHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.dialogTitle {
+  flex: 1;
+  color: var(--text-strong);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.48px;
+  line-height: 24px;
+}
+
+.dialogClose {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.dialogFoot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  height: 56px;
+  padding: 12px;
+  border-top: 0.5px solid var(--border);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dialogIn {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+.iconButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 1px 0 #4f596e0d;
+  cursor: pointer;
+}
+
+/* Segmented control */
+
+.segmented {
+  display: flex;
+  height: 36px;
+  padding: 3px;
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  background: linear-gradient(#f7f9fc80, #f7f9fc80), #fff;
+}
+
+.segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 80px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: #000;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 24px;
+  cursor: pointer;
+}
+
+.segment:hover:not([aria-selected="true"]),
+.segment[data-hover]:not([aria-selected="true"]) {
+  background: #fff;
+}
+
+.segment[aria-selected="true"] {
+  border-color: var(--border-light);
+  background: #fff;
+  box-shadow: 0 1px 0.5px #4f596e0a;
+}
+
+/* Tabs */
+
+.tabs {
+  display: flex;
+  gap: 16px;
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  padding: 12px 0 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 24px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab::after {
+  content: "";
+  height: 2px;
+  border-radius: 100px;
+  background: var(--blue);
+  opacity: 0;
+}
+
+.tab:hover,
+.tab[data-hover] {
+  color: var(--text-strong);
+}
+
+.tab:hover::after,
+.tab[data-hover]::after {
+  opacity: 0.4;
+}
+
+.tab[aria-selected="true"],
+.tab[aria-selected="true"]:hover,
+.tab[aria-selected="true"][data-hover] {
+  color: var(--blue);
+}
+
+.tab[aria-selected="true"]::after,
+.tab[aria-selected="true"]:hover::after,
+.tab[aria-selected="true"][data-hover]::after {
+  opacity: 1;
+}
+
+/* Well: a titled tray that groups cards */
+
+.well {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+  overflow: hidden;
+  border: 0.5px solid var(--border);
+  border-radius: 10px;
+  background: var(--well);
+}
+
+.wellHead {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 0 0 8px;
+}
+
+.wellTitle {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.wellAction {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.wellAction:hover,
+.wellAction[data-hover] {
+  background: var(--border-light);
+}
+
+/* Pill and chip */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 160px;
+  padding: 0 8px;
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  background: var(--border-light);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.pillText,
+.chipName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--surface);
+  line-height: normal;
+  vertical-align: middle;
+}
+
+.chipId {
+  flex: none;
+  color: var(--text-faint);
+}
+
+/* Form */
+
+.formSection {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+  border: 0.5px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.formSectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 32px;
+  padding: 0 0 0 12px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 24px;
+  cursor: pointer;
+}
+
+.formSectionChevron {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  transition: rotate 200ms ease;
+}
+
+.formSectionHead:hover,
+.formSectionHead[data-hover] {
+  color: var(--text-strong);
+}
+
+.formSectionHead[aria-expanded="false"] .formSectionChevron {
+  rotate: -90deg;
+}
+
+.formSectionBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border: 0.5px solid var(--surface);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fieldLabel {
+  color: var(--text-strong);
+  font-size: 13px;
+  line-height: 24px;
+}
+
+.fieldControls {
+  display: flex;
+  gap: 8px;
+}
+
+.input {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+  border: 0.5px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--text-strong);
+  font-size: 14px;
+  line-height: 24px;
+}
+
+.input:hover,
+.input[data-hover],
+.input:has([data-hover]) {
+  border-color: #c5cde0;
+  background: var(--surface);
+}
+
+.input:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px #265cff26;
+}
+
+.inputNarrow {
+  flex: none;
+  width: 89px;
+}
+
+.input input,
+.input select {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  appearance: none;
+}
+
+.input select {
+  /* The whole box opens the menu, with room left for the caret */
+  position: absolute;
+  inset: 0;
+  padding: 0 26px 0 8px;
+  cursor: pointer;
+}
+
+.inputCaret {
+  position: absolute;
+  right: 8px;
+  pointer-events: none;
+}
+
+.inputSuffix {
+  flex: none;
+  opacity: 0.4;
+}

@@ -1,0 +1,486 @@
+/* Watershed's look on the kit: its blue, navy ink, cool grays and 6px controls */
+.wsd .ss-stage {
+  --ss-accent: #265cff;
+  --ss-accent-soft: #e5ecff;
+  --ss-surface: #fff;
+  --ss-text-strong: #041330;
+  --ss-text: #4f596e;
+  --ss-text-faint: #7a8499;
+  --ss-line: #e2e6ee;
+  --ss-line-faint: #ebeff7;
+  --ss-radius-sm: 4px;
+  --ss-radius-md: 6px;
+  --ss-radius-lg: 8px;
+  --ss-row: 28px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #e4f1ff;
+  font-family: inherit;
+  letter-spacing: -0.2px;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+
+/* One window, one 40px gutter, off the bottom under the graph's controls */
+.wsd-win {
+  position: absolute;
+  top: 40px;
+  left: 40px;
+  width: 580px;
+}
+
+.wsd .ss-stage[data-layout="compact"] .wsd-win {
+  top: 16px;
+  left: 16px;
+  width: 360px;
+}
+
+.wsd-app {
+  display: flex;
+  flex-direction: column;
+  height: 460px;
+  background: #f5f7fa;
+  color: var(--ss-text);
+}
+
+.wsd-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 12px 0 10px;
+  background: var(--ss-accent);
+}
+
+.wsd-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.wsd-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.wsd-ghost,
+.wsd-save {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.16);
+}
+
+.wsd-save {
+  background: #fff;
+}
+
+.wsd-ghost .ss-bar {
+  background: rgb(255 255 255 / 0.7);
+}
+
+.wsd .ss-stage[data-layout="compact"] .wsd-ghost {
+  display: none;
+}
+
+.wsd-body {
+  position: relative;
+  flex: 1;
+}
+
+/* The graph */
+
+.wsd-canvas {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, #d6dce8 1px, transparent 1.2px) 0 0 / 16px 16px;
+}
+
+.wsd-edges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: #aab4c8;
+  stroke-width: 1.25px;
+}
+
+.wsd-node {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 146px;
+  height: 100px;
+  padding: 6px 3px 3px;
+  border: 1px solid var(--ss-line);
+  border-radius: 10px;
+  background: #f7f9fc;
+  transition: border-color 0.3s ease;
+}
+
+.wsd-node--gas {
+  top: 20px;
+  left: 20px;
+}
+
+.wsd-node--filler {
+  top: 20px;
+  left: 180px;
+}
+
+.wsd-node--root {
+  top: 164px;
+  left: 100px;
+}
+
+.wsd .ss-stage[data-layout="compact"] .wsd-node {
+  width: 142px;
+  left: 12px;
+}
+
+.wsd .ss-stage[data-layout="compact"] .wsd-node--gas {
+  top: 16px;
+}
+
+.wsd .ss-stage[data-layout="compact"] .wsd-node--root {
+  top: 150px;
+}
+
+.wsd-node[data-edited] {
+  border-color: #aab4c8;
+}
+
+/* One wash on the node whose total changed, then gone */
+.wsd-node::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 3px var(--ss-accent-soft), inset 0 0 0 1px var(--ss-accent);
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  pointer-events: none;
+}
+
+.wsd-node[data-wash]::before {
+  opacity: 1;
+  transition-duration: 0.15s;
+}
+
+.wsd-node-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 7px;
+}
+
+.wsd-node--filler .wsd-node-head {
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.wsd-node-name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.wsd-node-icon {
+  display: flex;
+  flex: none;
+  opacity: 0.6;
+}
+
+.wsd-node-location {
+  overflow: hidden;
+  color: var(--ss-text-faint);
+  font-size: 10.5px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.wsd-node-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 0 7px;
+  border: 0.5px solid var(--ss-line);
+  border-radius: 7px;
+  background: #fff;
+}
+
+.wsd-node--filler .wsd-node-body {
+  gap: 8px;
+}
+
+.wsd-node-label {
+  font-size: 10.5px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.wsd-node-value {
+  display: flex;
+  align-items: baseline;
+  color: #b26d27;
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.wsd-node-unit {
+  margin-left: 4px;
+  color: var(--ss-text);
+  font-size: 10px;
+  opacity: 0.55;
+}
+
+.wsd-controls {
+  position: absolute;
+  top: 290px;
+  left: 172px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow:
+    0 12px 24px -8px #4f596e40,
+    0 0 0 0.5px #4f596e1f;
+  translate: -50% 0;
+}
+
+.wsd .ss-stage[data-layout="compact"] .wsd-controls {
+  top: 276px;
+  left: 83px;
+}
+
+.wsd-zoom {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--ss-text);
+}
+
+.wsd-divider {
+  width: 0.5px;
+  height: 22px;
+  margin: 0 2px;
+  background: var(--ss-line);
+}
+
+.wsd-regen {
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.wsd-regen[data-off] {
+  background: #ebeff7;
+  color: var(--ss-text-faint);
+  box-shadow: none;
+}
+
+.wsd-regen[data-hover]:not([data-off]) {
+  background: #1246e0;
+}
+
+.wsd-regen .ss-spinner {
+  color: #fff;
+}
+
+/* The side panel */
+
+.wsd-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 236px;
+  border-left: 0.5px solid var(--ss-line);
+  background: #fff;
+}
+
+.wsd .ss-stage[data-layout="compact"] .wsd-panel {
+  width: 194px;
+}
+
+.wsd-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 12px 0 14px;
+  border-bottom: 0.5px solid var(--ss-line);
+}
+
+.wsd-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.wsd-panel-title svg,
+.wsd-panel-close {
+  opacity: 0.6;
+}
+
+.wsd-panel-body {
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+}
+
+.wsd-label {
+  display: flex;
+  align-items: center;
+  height: 16px;
+  margin-bottom: 6px;
+}
+
+.wsd-label--real {
+  color: var(--ss-text-strong);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.wsd-input {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 30px;
+  margin-bottom: 14px;
+  padding: 0 10px;
+  border: 1px solid #d1d8e5;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.wsd-select {
+  color: var(--ss-text-strong);
+  font-size: 12.5px;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.wsd-select[data-hover] {
+  border-color: #c5cde0;
+  background: #f7f9fc;
+}
+
+.wsd-select[data-open] {
+  border-color: var(--ss-accent);
+  box-shadow: 0 0 0 3px var(--ss-accent-soft);
+  background: #fff;
+}
+
+.wsd-chevron {
+  flex: none;
+  opacity: 0.6;
+}
+
+/* The country menu, under its field */
+
+.wsd-menu {
+  position: absolute;
+  --ss-popover-bg: #fff;
+  --ss-popover-shadow: 0 12px 28px -8px #4f596e4d, 0 0 0 0.5px #4f596e33;
+  border-radius: 8px;
+}
+
+.wsd-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  color: var(--ss-text-strong);
+  font-size: 12.5px;
+}
+
+.wsd-tick {
+  color: var(--ss-accent);
+}
+
+/* Replay, in the host: the portfolio's white control just past the stage's top-right corner */
+
+.wsd-replay {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 28px);
+  display: grid;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--pp-pill-border, #e5e5e5);
+  border-radius: 8px;
+  background: var(--pp-pill, #fff);
+  color: var(--pp-text, #111);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  cursor: pointer;
+}
+
+.wsd-replay:hover {
+  background: var(--pp-surface, #f5f5f5);
+}
+
+.wsd-replay span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .wsd-replay {
+    top: calc(100% + 12px);
+    left: 50%;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    width: auto;
+    padding: 0 14px;
+    translate: -50% 0;
+    border-radius: 999px;
+    font-size: 14px;
+  }
+
+  .wsd-replay span {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+  }
+}

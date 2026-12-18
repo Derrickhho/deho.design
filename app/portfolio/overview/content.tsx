@@ -1,7 +1,8 @@
 import type { ReactNode } from "react"
-import { ArticleHeader, BentoFigure, Figure, P, Section, Subheading } from "../../../components/portfolio-page/article"
+import { ArticleHeader, BentoFigure, P, Section, Subheading } from "../../../components/portfolio-page/article"
 import type { SlideData } from "../../../components/portfolio-page/deck"
 import {
+  CompanyFigure,
   CompanySlide,
   DoodleLibrary,
   type GridPhoto,
@@ -26,15 +27,13 @@ export const overview = {
 const photos: PhotoRect[] = [
   { x: 331, y: 115, w: 1258, h: 851, src: "/portfolio/overview/about-1.png" },
   { x: 654, y: 167, w: 1092, h: 724, src: "/portfolio/overview/about-2.png" },
-  { x: 199, y: 257, w: 910, h: 697 },
   { x: 483, y: 126, w: 1252, h: 705 },
 ]
 
 const story: { photo: number; doodle: Doodle }[] = [
   { photo: 0, doodle: shape("circle", { x: 794.05, y: 448.74 }) },
   { photo: 1, doodle: fan({ at: [675.9, 192.5], angle: -135, spread: 25, gap: 57, length: 48 }) },
-  { photo: 2, doodle: shape("heart", { x: 1145.22, y: 910, rotate: 11.92 }) },
-  { photo: 3, doodle: shape("glasses", { x: 535, y: 204 }) },
+  { photo: 2, doodle: shape("glasses", { x: 535, y: 204 }) },
 ]
 
 const companies = [
@@ -218,9 +217,12 @@ export const overviewContent = (
       </P>
       <BentoFigure
         caption="A few photos, from childhood to now."
-        photos={photos
-          .filter((photo): photo is PhotoRect & { src: string } => Boolean(photo.src))
-          .map((photo, i) => ({ src: photo.src, alt: `Photo ${i + 1}` }))}
+        photos={photos.map((photo, i) => ({
+          src: photo.src,
+          alt: `Photo ${i + 1}`,
+          frame: photo,
+          doodle: story.find((step) => step.photo === i)?.doodle,
+        }))}
       />
     </Section>
 
@@ -229,7 +231,7 @@ export const overviewContent = (
         <div key={company.id}>
           <Subheading id={company.id}>{company.name}</Subheading>
           <P>{company.description}</P>
-          <Figure ratio="1014 / 747" label={company.name} />
+          <CompanyFigure label={company.name} tint={company.tint} screen={"screen" in company ? company.screen : undefined} />
         </div>
       ))}
     </Section>

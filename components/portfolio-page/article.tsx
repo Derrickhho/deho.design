@@ -1,6 +1,7 @@
 import type React from "react"
 import { Caveat } from "next/font/google"
 import Link from "next/link"
+import { Bento, type BentoDoodle } from "./bento"
 import styles from "./portfolio-page.module.css"
 
 export const handwriting = Caveat({ subsets: ["latin"], weight: ["400"] })
@@ -144,19 +145,28 @@ export function Figure({
   )
 }
 
-const BENTO_CELLS = 4
+const BENTO_CELLS = 3
 
-/** Four tiles of mixed size. Pass `photos` to fill cells from the top; the rest stay placeholders. */
-export function BentoFigure({ caption, photos = [] }: { caption?: React.ReactNode; photos?: { src: string; alt?: string }[] }) {
+export type BentoPhoto = { src?: string; alt?: string } & Partial<BentoDoodle>
+
+/**
+ * Three tiles of mixed size. Pass `photos` to fill cells from the top; a photo without a `src`, and any cell
+ * past the last photo, stays a placeholder. A photo's `doodle` draws over its tile once the grid scrolls into
+ * view, placed by the photo's `frame` on its slide.
+ */
+export function BentoFigure({ caption, photos = [] }: { caption?: React.ReactNode; photos?: BentoPhoto[] }) {
+  const cells = Array.from({ length: BENTO_CELLS }, (_, i) => photos[i])
   return (
     <figure className={styles.figure}>
-      <div className={styles.bento}>
-        {Array.from({ length: BENTO_CELLS }, (_, i) => {
-          const photo = photos[i]
-          if (photo) return <img key={`${photo.src}-${i}`} src={photo.src} alt={photo.alt ?? ""} className={styles.bentoImage} />
-          return <Placeholder key={i} height="100%" strong={i === 3} />
-        })}
-      </div>
+      <Bento doodles={cells.map((p) => (p?.frame && p.doodle ? { frame: p.frame, doodle: p.doodle } : undefined))}>
+        {cells.map((photo, i) =>
+          photo?.src ? (
+            <img key={i} src={photo.src} alt={photo.alt ?? ""} className={styles.bentoImage} />
+          ) : (
+            <Placeholder key={i} height="100%" strong={i === 2} />
+          ),
+        )}
+      </Bento>
       {caption && <Caption>{caption}</Caption>}
     </figure>
   )

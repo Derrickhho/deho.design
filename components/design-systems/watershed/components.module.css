@@ -32,6 +32,11 @@
   background: var(--surface);
 }
 
+.button:disabled,
+.iconButton:disabled {
+  cursor: default;
+}
+
 .buttonBlock {
   width: 100%;
 }
